@@ -24,6 +24,56 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
   const [activeTab, setActiveTab] = useState<'courses' | 'lectures' | 'gpa' | 'assignments'>('courses');
   const [isPlayingLecture, setIsPlayingLecture] = useState(false);
   const [activeLectureTitle, setActiveLectureTitle] = useState('Neural Networks & Transformer Architectures (Lecture 14)');
+  const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
+  const [assignments, setAssignments] = useState([
+    { id: 'asg-1', title: 'Assignment 3: Fine-tuning LLaMA Model with LoRA', course: 'CS-401', deadline: 'Due in 3 Days (August 17, 2026)', status: 'Pending Upload', maxMarks: 50, feedback: '' },
+    { id: 'asg-2', title: 'Lab Project: Penetration Testing of E-Commerce Web API', course: 'CYB-405', deadline: 'Submitted on August 10', status: 'Graded (48/50)', maxMarks: 50, feedback: 'Thorough OWASP API Top-10 coverage and clean remediation checklist. Deduction of 2 points for missing rate-limit header proof.' },
+    { id: 'asg-3', title: 'Case Study: Kubernetes Cluster Deployment on AWS EKS', course: 'SE-302', deadline: 'Submitted on August 05', status: 'Graded (49/50)', maxMarks: 50, feedback: 'Excellent Helm chart architecture, HPA autoscaling rules, and zero-downtime rolling update manifest.' }
+  ]);
+  const [selectedAssignmentId, setSelectedAssignmentId] = useState<string | null>(null);
+  const [solutionNotes, setSolutionNotes] = useState('');
+  const [solutionFileName, setSolutionFileName] = useState('');
+
+  const handleDownloadLectureSlides = () => {
+    const safeTitle = activeLectureTitle.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${activeLectureTitle}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;padding:24px;color:#0f172a;line-height:1.6}h1{color:#8B0000}</style></head><body><h1>ZRA Lecture Notes: ${activeLectureTitle}</h1><p><strong>Instructor:</strong> Faculty of Computing & AI | Zaitoon Roots Academy</p><hr/><h2>Key Modules Covered</h2><ul><li>Scaled Dot-Product Attention & Multi-Head Projection</li><li>Positional Encodings & Layer Normalization</li><li>Fine-Tuning & Parameter-Efficient Adaptation (LoRA/QLoRA)</li><li>Practical GPU Inference Optimization</li></ul></body></html>`;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ZRA_Slides_${safeTitle}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setDownloadNotice('Lecture notes downloaded!');
+    setTimeout(() => setDownloadNotice(null), 3000);
+  };
+
+  const handleDownloadNotebook = () => {
+    const notebook = {
+      cells: [
+        { cell_type: 'markdown', metadata: {}, source: [`# ${activeLectureTitle}\n`, 'Zaitoon Roots Academy — Interactive AI Lab Notebook'] },
+        { cell_type: 'code', execution_count: null, metadata: {}, outputs: [], source: ['import math\n', 'print("ZRA Deep Learning Lab Environment Ready")'] }
+      ],
+      metadata: { kernelspec: { display_name: 'Python 3', language: 'python', name: 'python3' } },
+      nbformat: 4,
+      nbformat_minor: 5
+    };
+    const blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ZRA_Lecture_Lab_Notebook.ipynb';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setDownloadNotice('Jupyter Notebook (.ipynb) downloaded!');
+    setTimeout(() => setDownloadNotice(null), 3000);
+  };
+
+  const selectedAssignment = assignments.find((a) => a.id === selectedAssignmentId) || null;
 
   // GPA Calculator State
   const [gpaCourses, setGpaCourses] = useState([
@@ -179,7 +229,7 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
                       setActiveLectureTitle(course.title);
                       setActiveTab('lectures');
                     }}
-                    className="text-red-700 font-bold hover:underline"
+                    className="text-red-700 font-bold hover:underline cursor-pointer"
                   >
                     View Lectures
                   </button>
@@ -212,7 +262,7 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
                   </div>
                   <h4 className="text-lg font-bold">Lecture Streaming Active</h4>
                   <p className="text-xs text-slate-400">
-                    &ldquo;Attention Mechanisms in Vision Transformers & Generative Multi-Modal Models&rdquo;
+                    &ldquo;Attention Mechanisms in Vision Transformers &amp; Generative Multi-Modal Models&rdquo;
                   </p>
                   <button
                     onClick={() => setIsPlayingLecture(false)}
@@ -236,20 +286,31 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
 
             {/* Lecture Downloads & Notes */}
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-              <div className="flex gap-2">
-                <button className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={handleDownloadLectureSlides}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
                   <Download className="w-4 h-4" />
-                  <span>Download Lecture Slides (PDF)</span>
+                  <span>Download Lecture Notes</span>
                 </button>
-                <button className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5">
+                <button
+                  onClick={handleDownloadNotebook}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
                   <Download className="w-4 h-4" />
                   <span>Download Python Jupyter Notebook (.ipynb)</span>
                 </button>
+                {downloadNotice && (
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+                    {downloadNotice}
+                  </span>
+                )}
               </div>
 
               <button
                 onClick={() => onNavigate('library')}
-                className="text-xs font-bold text-red-700 hover:underline"
+                className="text-xs font-bold text-red-700 hover:underline cursor-pointer"
               >
                 Access Digital E-Library Book Bank →
               </button>
@@ -260,14 +321,10 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
         {/* Tab 3: Assignments & Quizzes */}
         {activeTab === 'assignments' && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-            <h3 className="text-xl font-bold text-slate-900">Current Semester Assignments & Submissions</h3>
+            <h3 className="text-xl font-bold text-slate-900">Current Semester Assignments &amp; Submissions</h3>
             <div className="divide-y divide-slate-100">
-              {[
-                { title: 'Assignment 3: Fine-tuning LLaMA Model with LoRA', course: 'CS-401', deadline: 'Due in 3 Days (August 17, 2026)', status: 'Pending Upload', maxMarks: 50 },
-                { title: 'Lab Project: Penetration Testing of E-Commerce Web API', course: 'CYB-405', deadline: 'Submitted on August 10', status: 'Graded (48/50)', maxMarks: 50 },
-                { title: 'Case Study: Kubernetes Cluster Deployment on AWS EKS', course: 'SE-302', deadline: 'Submitted on August 05', status: 'Graded (49/50)', maxMarks: 50 }
-              ].map((item, idx) => (
-                <div key={idx} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              {assignments.map((item) => (
+                <div key={item.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 mr-2">
                       {item.course}
@@ -278,17 +335,100 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
 
                   <div className="flex items-center gap-3">
                     <span className={`text-xs font-bold px-3 py-1 rounded-full ${
-                      item.status.includes('Graded') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                      item.status.includes('Graded') || item.status === 'Submitted'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-amber-100 text-amber-800'
                     }`}>
                       {item.status}
                     </span>
-                    <button className="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-red-700 text-white font-bold text-xs transition-colors">
-                      {item.status.includes('Graded') ? 'View Feedback' : 'Submit Solution'}
+                    <button
+                      onClick={() => {
+                        setSelectedAssignmentId(item.id);
+                        setSolutionNotes('');
+                        setSolutionFileName('');
+                      }}
+                      className="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-red-700 text-white font-bold text-xs transition-colors cursor-pointer"
+                    >
+                      {item.status.includes('Graded') ? 'View Feedback' : item.status === 'Submitted' ? 'View Submission' : 'Submit Solution'}
                     </button>
                   </div>
                 </div>
               ))}
             </div>
+
+            {selectedAssignment && (
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <span className="text-xs font-bold text-red-700 uppercase">{selectedAssignment.course}</span>
+                    <h4 className="text-base font-bold text-slate-900">{selectedAssignment.title}</h4>
+                  </div>
+                  <button
+                    onClick={() => setSelectedAssignmentId(null)}
+                    className="text-xs font-bold text-slate-500 hover:text-slate-900 cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                {selectedAssignment.status.includes('Graded') ? (
+                  <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                    <div className="font-bold">Instructor Evaluation ({selectedAssignment.status})</div>
+                    <p>{selectedAssignment.feedback}</p>
+                  </div>
+                ) : selectedAssignment.status === 'Submitted' ? (
+                  <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                    <strong>Submission Recorded:</strong> {selectedAssignment.feedback || 'Your solution has been queued for grading.'}
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setAssignments((prev) =>
+                        prev.map((a) =>
+                          a.id === selectedAssignment.id
+                            ? {
+                                ...a,
+                                status: 'Submitted',
+                                deadline: `Submitted just now`,
+                                feedback: solutionFileName
+                                  ? `File "${solutionFileName}" uploaded.`
+                                  : solutionNotes || 'Online text solution submitted.'
+                              }
+                            : a
+                        )
+                      );
+                    }}
+                    className="space-y-3"
+                  >
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Attach Solution File (PDF / ZIP / IPYNB)</label>
+                      <input
+                        type="file"
+                        onChange={(e) => setSolutionFileName(e.target.files?.[0]?.name || '')}
+                        className="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white file:font-bold file:text-xs cursor-pointer"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Submission Notes / Git Repository Link</label>
+                      <textarea
+                        rows={2}
+                        value={solutionNotes}
+                        onChange={(e) => setSolutionNotes(e.target.value)}
+                        placeholder="Paste solution link or notes for instructor..."
+                        className="w-full p-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-red-600"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="px-5 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-xs cursor-pointer"
+                    >
+                      Confirm Upload &amp; Submit
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
           </div>
         )}
 

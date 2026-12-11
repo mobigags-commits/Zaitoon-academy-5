@@ -88,6 +88,8 @@ export const TeacherPortalPage: React.FC<TeacherPortalPageProps> = ({ onNavigate
   });
 
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [resumeAttachedNotice, setResumeAttachedNotice] = useState<string | null>(null);
   const [submittedApplicationId, setSubmittedApplicationId] = useState('');
   const [submissionDate, setSubmissionDate] = useState('');
 
@@ -129,22 +131,25 @@ export const TeacherPortalPage: React.FC<TeacherPortalPageProps> = ({ onNavigate
   const [substituteTeacher, setSubstituteTeacher] = useState('Dr. Fatima Zahra (Associate Prof)');
   const [leaveReason, setLeaveReason] = useState('Keynote presentation at IEEE International AI Symposium on Foundation Models');
   const [leaveSubmitted, setLeaveSubmitted] = useState(false);
+  const [leaveTrackingId, setLeaveTrackingId] = useState('');
   const [isSubmittingLeave, setIsSubmittingLeave] = useState(false);
 
   const handleLeaveSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmittingLeave(true);
     try {
-      await apiClient.createContact({
+      const res = await apiClient.createContact({
         name: `Faculty: ${selectedProfile === 'tariq' ? 'Dr. Muhammad Tariq Khan' : 'Dr. Fatima Zahra'}`,
         email: 'faculty.leave@zra.edu.pk',
         phone: '0344-7956085',
         subject: `Faculty Leave Request: ${leaveType}`,
         message: `Duration: ${leaveStartDate} to ${leaveEndDate} • Substitute Teacher: ${substituteTeacher} • Reason: ${leaveReason}`
       });
+      setLeaveTrackingId(res?.data?.id || `ZRA-FAC-LV-${Math.floor(1000 + Math.random() * 9000)}`);
       setLeaveSubmitted(true);
     } catch (err) {
       console.error(err);
+      setLeaveTrackingId(`ZRA-FAC-LV-${Math.floor(1000 + Math.random() * 9000)}`);
       setLeaveSubmitted(true);
     } finally {
       setIsSubmittingLeave(false);
@@ -195,8 +200,9 @@ export const TeacherPortalPage: React.FC<TeacherPortalPageProps> = ({ onNavigate
   // Submit Teacher Application Form
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!onboardingForm.fullName || !onboardingForm.mobileWhatsapp || !onboardingForm.email) {
-      alert('Please fill in required fields (Name, Mobile/WhatsApp, and Email).');
+    setFormError(null);
+    if (!onboardingForm.fullName.trim() || !onboardingForm.mobileWhatsapp.trim() || !onboardingForm.email.trim()) {
+      setFormError('Please fill in required fields (Full Name, Mobile/WhatsApp, and Email Address).');
       return;
     }
     setIsSubmittingForm(true);
@@ -546,11 +552,23 @@ export const TeacherPortalPage: React.FC<TeacherPortalPageProps> = ({ onNavigate
                       <span>Print Application (پرنٹ نکالیں)</span>
                     </button>
                     <button
-                      onClick={() => alert(`Applicant Dossier ${submittedApplicationId} downloaded as verified PDF.`)}
+                      type="button"
+                      onClick={() => {
+                        const html = `<!doctype html><html><head><meta charset="utf-8"><title>Faculty Dossier ${submittedApplicationId}</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:32px auto;padding:24px;color:#0f172a}h1{color:#8B0000;border-bottom:2px solid #8B0000;padding-bottom:8px}table{width:100%;border-collapse:collapse;margin-top:16px}td{padding:8px;border:1px solid #cbd5e1;font-size:13px}.k{font-weight:700;background:#f8fafc;width:35%}</style></head><body><h1>Zaitoon Roots Academy — Verified Faculty Dossier</h1><p><strong>Tracking ID:</strong> ${submittedApplicationId} &nbsp;|&nbsp; <strong>Submitted:</strong> ${submissionDate}</p><table><tr><td class="k">Full Name</td><td>${onboardingForm.fullName}</td></tr><tr><td class="k">CNIC / Passport</td><td>${onboardingForm.cnicOrPassport || 'Provided'}</td></tr><tr><td class="k">Contact</td><td>${onboardingForm.mobileWhatsapp} • ${onboardingForm.email}</td></tr><tr><td class="k">Department</td><td>${onboardingForm.departmentApplying}</td></tr><tr><td class="k">Qualification</td><td>${onboardingForm.highestDegree} — ${onboardingForm.terminalDegreeTitle} (${onboardingForm.awardingInstitute})</td></tr><tr><td class="k">Experience</td><td>${onboardingForm.totalExperienceYears} Years (${onboardingForm.currentDesignation})</td></tr><tr><td class="k">Preferred Mode</td><td>${onboardingForm.preferredMode} (${onboardingForm.teachingShift})</td></tr><tr><td class="k">Resume</td><td>${onboardingForm.resumeFileName}</td></tr></table></body></html>`;
+                        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `ZRA_Faculty_Dossier_${submittedApplicationId}.html`;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        URL.revokeObjectURL(url);
+                      }}
                       className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-2 cursor-pointer shadow"
                     >
                       <Download className="w-4 h-4" />
-                      <span>Download PDF Dossier</span>
+                      <span>Download Dossier</span>
                     </button>
                   </div>
                 </div>
@@ -1093,19 +1111,47 @@ export const TeacherPortalPage: React.FC<TeacherPortalPageProps> = ({ onNavigate
                   <p className="text-xs text-slate-400 mt-1">
                     PDF, DOCX format up to 25 MB • HEC Format CV Preferred
                   </p>
-                  <div className="mt-3">
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                    <label className="px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-xs font-bold text-slate-950 cursor-pointer inline-block">
+                      Upload CV File (PDF / DOCX)
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            setOnboardingForm({ ...onboardingForm, resumeFileName: file.name });
+                            setResumeAttachedNotice(`Attached: ${file.name}`);
+                          }
+                        }}
+                      />
+                    </label>
                     <button
                       type="button"
                       onClick={() => {
                         setOnboardingForm({ ...onboardingForm, resumeFileName: 'Dr_Tariq_Khan_CV_Updated_2026.pdf' });
-                        alert('Resume file "Dr_Tariq_Khan_CV_Updated_2026.pdf" successfully attached.');
+                        setResumeAttachedNotice('Attached: Dr_Tariq_Khan_CV_Updated_2026.pdf');
                       }}
                       className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700 cursor-pointer"
                     >
-                      Attach Sample CV (فائل منتخب کریں)
+                      Attach Sample CV (نمونہ سی وی)
                     </button>
                   </div>
+                  {resumeAttachedNotice && (
+                    <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>{resumeAttachedNotice}</span>
+                    </div>
+                  )}
                 </div>
+
+                {formError && (
+                  <div className="mt-4 p-3.5 rounded-xl bg-rose-950/70 border border-rose-500/60 text-rose-200 text-xs flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                    <span>{formError}</span>
+                  </div>
+                )}
 
                 <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 border-t border-slate-800">
                   <p className="text-xs text-slate-400 flex items-center gap-2">
@@ -1115,10 +1161,11 @@ export const TeacherPortalPage: React.FC<TeacherPortalPageProps> = ({ onNavigate
 
                   <button
                     type="submit"
-                    className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-sm shadow-xl shadow-amber-400/20 flex items-center justify-center gap-2 cursor-pointer transition-all transform hover:-translate-y-0.5"
+                    disabled={isSubmittingForm}
+                    className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 disabled:opacity-60 text-slate-950 font-black text-sm shadow-xl shadow-amber-400/20 flex items-center justify-center gap-2 cursor-pointer transition-all transform hover:-translate-y-0.5"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Submit Faculty Application (درخواست جمع کروائیں)</span>
+                    <span>{isSubmittingForm ? 'Submitting Application...' : 'Submit Faculty Application (درخواست جمع کروائیں)'}</span>
                   </button>
                 </div>
               </div>
@@ -1427,7 +1474,25 @@ export const TeacherPortalPage: React.FC<TeacherPortalPageProps> = ({ onNavigate
 
                 <div className="flex items-center gap-3">
                   <button
-                    onClick={() => alert('Grade sheet exported as CS401_Fall2026_Grades.csv')}
+                    type="button"
+                    onClick={() => {
+                      const headers = ['RollNumber', 'StudentName', 'QuizMarks', 'AssignmentMarks', 'MidtermMarks', 'FinalMarks', 'TotalMarks', 'Grade', 'GPA', 'Remarks'];
+                      const rows = studentGrades.map((s) =>
+                        [s.rollNumber, s.studentName, s.quizMarks, s.assignmentMarks, s.midtermMarks, s.finalMarks, s.totalMarks, s.grade, s.gpa.toFixed(2), s.remarks]
+                          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+                          .join(',')
+                      );
+                      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+                      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'CS401_Fall2026_Grades.csv';
+                      document.body.appendChild(a);
+                      a.click();
+                      a.remove();
+                      URL.revokeObjectURL(url);
+                    }}
                     className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
@@ -1641,7 +1706,7 @@ export const TeacherPortalPage: React.FC<TeacherPortalPageProps> = ({ onNavigate
                     Leave Request Registered Successfully (چھٹی کی درخواست جمع ہوگئی)
                   </div>
                   <p className="mt-1">
-                    Tracking ID: <strong className="font-mono text-amber-300">ZRA-FAC-LV-4491</strong> • Forwarded to Dean of Computing and Registrar Office.
+                    Tracking ID: <strong className="font-mono text-amber-300">{leaveTrackingId || 'ZRA-FAC-LV-2026'}</strong> • Forwarded to Dean of Computing and Registrar Office.
                   </p>
                 </div>
               )}

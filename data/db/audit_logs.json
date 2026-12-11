@@ -1,5 +1,14 @@
 [
   {
+    "id": "LOG-1796964345538",
+    "timestamp": "2026-12-11 04:45:45",
+    "action": "Executive Admin Login",
+    "actor": "Super Admin",
+    "module": "Security",
+    "status": "Success",
+    "details": "Successful authenticated login session generated."
+  },
+  {
     "id": "LOG-1793743329311",
     "timestamp": "2026-11-03 22:02:09",
     "action": "New Admission Submitted",

@@ -105,6 +105,7 @@ export const GlobalPaymentPortalPage: React.FC<GlobalPaymentPortalPageProps> = (
 
   // Submission state
   const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const [submissionResult, setSubmissionResult] = useState<PaymentSubmission | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [showChallanModal, setShowChallanModal] = useState(false);
@@ -147,9 +148,10 @@ export const GlobalPaymentPortalPage: React.FC<GlobalPaymentPortalPageProps> = (
   // Submit payment form
   const handleProcessPayment = (e: React.FormEvent) => {
     e.preventDefault();
+    setPaymentError(null);
 
     if (!studentName.trim() || !phone.trim()) {
-      alert('براہ کرم طالب علم کا نام اور واٹس ایپ نمبر درج کریں۔ Please provide student name and contact number.');
+      setPaymentError('براہ کرم طالب علم کا نام اور واٹس ایپ نمبر درج کریں۔ Please provide student name and contact number.');
       return;
     }
 
@@ -862,6 +864,13 @@ export const GlobalPaymentPortalPage: React.FC<GlobalPaymentPortalPageProps> = (
                     Rs. {customAmountPkr.toLocaleString()} PKR
                   </span>
                 </div>
+
+                {paymentError && (
+                  <div className="p-3 rounded-xl bg-rose-950/70 border border-rose-500/60 text-rose-200 text-xs flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                    <span>{paymentError}</span>
+                  </div>
+                )}
 
                 <button
                   type="submit"

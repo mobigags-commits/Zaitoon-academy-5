@@ -443,6 +443,18 @@ async function startServer() {
     }
 
     saveCollection('admissions.json', currentList);
+    const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+    logs.unshift({
+      id: `LOG-${Date.now()}`,
+      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      action: 'Admission Record Deleted',
+      actor: 'Super Admin',
+      module: 'Admissions',
+      status: 'Warning',
+      details: `Admission application ${id} removed from database.`
+    });
+    saveCollection('audit_logs.json', logs);
+
     res.json({ success: true, message: `Admission record ${id} successfully removed.` });
   });
 
@@ -455,11 +467,16 @@ async function startServer() {
   app.post('/api/treasury', (req: Request, res: Response) => {
     try {
       const txnData = req.body;
+      const numericAmount = Number(txnData.amount);
+      if (!txnData || isNaN(numericAmount) || numericAmount <= 0) {
+        return res.status(400).json({ success: false, message: 'Valid positive transaction amount is required.' });
+      }
       const currentList = loadCollection('treasury.json', INITIAL_TREASURY);
       const newId = txnData.id || `TXN-${Math.floor(10000 + Math.random() * 90000)}`;
 
       const newRecord = {
         ...txnData,
+        amount: numericAmount,
         id: newId,
         date: txnData.date || new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' }),
         status: txnData.status || (txnData.type === 'deposit' ? 'Completed' : 'Pending Verification')
@@ -477,7 +494,7 @@ async function startServer() {
         actor: txnData.studentName || txnData.accountTitle || 'Desk Officer',
         module: 'Treasury',
         status: 'Success',
-        details: `Amount PKR ${Number(txnData.amount).toLocaleString()} via ${txnData.gateway || 'Direct Gateway'}`
+        details: `Amount PKR ${numericAmount.toLocaleString()} via ${txnData.gateway || 'Direct Gateway'}`
       });
       saveCollection('audit_logs.json', logs);
 
@@ -500,6 +517,18 @@ async function startServer() {
     currentList[index] = { ...currentList[index], ...updates };
     saveCollection('treasury.json', currentList);
 
+    const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+    logs.unshift({
+      id: `LOG-${Date.now()}`,
+      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      action: 'Treasury Transaction Updated',
+      actor: 'Super Admin',
+      module: 'Treasury',
+      status: updates.status === 'Rejected' ? 'Warning' : 'Success',
+      details: `Transaction ${id} updated to status: ${updates.status || 'Modified'}.`
+    });
+    saveCollection('audit_logs.json', logs);
+
     res.json({ success: true, data: currentList[index] });
   });
 
@@ -514,6 +543,18 @@ async function startServer() {
     }
 
     saveCollection('treasury.json', currentList);
+    const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+    logs.unshift({
+      id: `LOG-${Date.now()}`,
+      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      action: 'Treasury Transaction Deleted',
+      actor: 'Super Admin',
+      module: 'Treasury',
+      status: 'Warning',
+      details: `Transaction ${id} permanently deleted.`
+    });
+    saveCollection('audit_logs.json', logs);
+
     res.json({ success: true, message: `Transaction ${id} deleted.` });
   });
 
@@ -526,6 +567,9 @@ async function startServer() {
   app.post('/api/contacts', (req: Request, res: Response) => {
     try {
       const contactData = req.body;
+      if (!contactData?.name || (!contactData?.email && !contactData?.phone)) {
+        return res.status(400).json({ success: false, message: 'Name and contact email or phone are required.' });
+      }
       const currentList = loadCollection('contacts.json', INITIAL_CONTACTS);
       const newId = `CNT-${Math.floor(100 + Math.random() * 900)}`;
 
@@ -538,6 +582,18 @@ async function startServer() {
 
       currentList.unshift(newRecord);
       saveCollection('contacts.json', currentList);
+
+      const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+      logs.unshift({
+        id: `LOG-${Date.now()}`,
+        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        action: 'New Inquiry / Request Logged',
+        actor: contactData.name,
+        module: 'Contacts',
+        status: 'Success',
+        details: `Record ${newId}: ${contactData.subject || 'General Inquiry'}`
+      });
+      saveCollection('audit_logs.json', logs);
 
       res.status(201).json({ success: true, data: newRecord });
     } catch (err: any) {
@@ -565,7 +621,11 @@ async function startServer() {
   app.delete('/api/contacts/:id', (req: Request, res: Response) => {
     const { id } = req.params;
     let currentList = loadCollection('contacts.json', INITIAL_CONTACTS);
+    const initialLen = currentList.length;
     currentList = currentList.filter((item: any) => item.id !== id);
+    if (currentList.length === initialLen) {
+      return res.status(404).json({ success: false, message: 'Inquiry not found.' });
+    }
     saveCollection('contacts.json', currentList);
     res.json({ success: true, message: 'Inquiry removed.' });
   });
@@ -579,8 +639,11 @@ async function startServer() {
   app.post('/api/faculty', (req: Request, res: Response) => {
     try {
       const facData = req.body;
+      if (!facData?.fullName || !facData?.email) {
+        return res.status(400).json({ success: false, message: 'Faculty full name and email are required.' });
+      }
       const currentList = loadCollection('faculty.json', INITIAL_FACULTY);
-      const newId = `FAC-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
+      const newId = facData.applicationId || `FAC-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
 
       const newRecord = {
         ...facData,
@@ -591,6 +654,18 @@ async function startServer() {
 
       currentList.unshift(newRecord);
       saveCollection('faculty.json', currentList);
+
+      const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+      logs.unshift({
+        id: `LOG-${Date.now()}`,
+        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        action: 'Faculty Onboarding Submitted',
+        actor: facData.fullName,
+        module: 'Faculty',
+        status: 'Success',
+        details: `Dossier ${newId} received for ${facData.departmentApplying || 'Academic Wing'}.`
+      });
+      saveCollection('audit_logs.json', logs);
 
       res.status(201).json({ success: true, data: newRecord });
     } catch (err: any) {
@@ -611,13 +686,29 @@ async function startServer() {
     currentList[index] = { ...currentList[index], ...updates };
     saveCollection('faculty.json', currentList);
 
+    const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+    logs.unshift({
+      id: `LOG-${Date.now()}`,
+      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      action: 'Faculty Dossier Updated',
+      actor: 'Super Admin',
+      module: 'Faculty',
+      status: 'Success',
+      details: `Dossier ${id} updated to status: ${updates.status || 'Modified'}.`
+    });
+    saveCollection('audit_logs.json', logs);
+
     res.json({ success: true, data: currentList[index] });
   });
 
   app.delete('/api/faculty/:id', (req: Request, res: Response) => {
     const { id } = req.params;
     let currentList = loadCollection('faculty.json', INITIAL_FACULTY);
+    const initialLen = currentList.length;
     currentList = currentList.filter((item: any) => item.applicationId !== id);
+    if (currentList.length === initialLen) {
+      return res.status(404).json({ success: false, message: 'Faculty application not found.' });
+    }
     saveCollection('faculty.json', currentList);
     res.json({ success: true, message: 'Faculty record removed.' });
   });
@@ -630,6 +721,9 @@ async function startServer() {
 
   app.post('/api/verifications', (req: Request, res: Response) => {
     const verData = req.body;
+    if (!verData?.studentName || !verData?.rollNumber) {
+      return res.status(400).json({ success: false, message: 'Student name and roll number are required.' });
+    }
     const currentList = loadCollection('verifications.json', INITIAL_VERIFICATIONS);
     const newId = `VER-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
 
@@ -641,6 +735,19 @@ async function startServer() {
 
     currentList.unshift(newRecord);
     saveCollection('verifications.json', currentList);
+
+    const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+    logs.unshift({
+      id: `LOG-${Date.now()}`,
+      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      action: 'Credential Verification Issued',
+      actor: 'Controller of Examinations',
+      module: 'Verification',
+      status: 'Success',
+      details: `Verification ${newId} registered for ${verData.studentName} (${verData.rollNumber}).`
+    });
+    saveCollection('audit_logs.json', logs);
+
     res.status(201).json({ success: true, data: newRecord });
   });
 
@@ -689,7 +796,7 @@ async function startServer() {
   app.get('/api/export-csv/:collection', (req: Request, res: Response) => {
     const { collection } = req.params;
     let data: any[] = [];
-    let filename = `${collection}_export_${Date.now()}.csv`;
+    const filename = `${collection}_export_${Date.now()}.csv`;
 
     switch (collection) {
       case 'admissions':
@@ -715,8 +822,15 @@ async function startServer() {
       return res.status(200).send('No records found.');
     }
 
-    // Generate CSV string
-    const headers = Object.keys(data[0]);
+    // Collect union of all keys across all records so optional fields are never dropped
+    const headerSet = new Set<string>();
+    data.forEach((row) => {
+      if (row && typeof row === 'object') {
+        Object.keys(row).forEach((k) => headerSet.add(k));
+      }
+    });
+    const headers = Array.from(headerSet);
+
     const csvRows = [
       headers.join(','),
       ...data.map((row) =>
@@ -732,9 +846,9 @@ async function startServer() {
       )
     ];
 
-    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-    res.send(csvRows.join('\r\n'));
+    res.send('\uFEFF' + csvRows.join('\r\n'));
   });
 
   // Vite Integration: Dev vs Production

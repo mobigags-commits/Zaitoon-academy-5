@@ -332,17 +332,20 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [actionSuccessMessage, setActionSuccessMessage] = useState<string | null>(null);
+  const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
+  const [confirmResetDemo, setConfirmResetDemo] = useState(false);
 
   // Sync state to localStorage & load from permanent server database
   const loadAllData = async () => {
     setIsLoadingData(true);
     try {
-      const [admissions, treasury, faculty, contacts, verifications, health] = await Promise.all([
+      const [admissions, treasury, faculty, contacts, verifications, logs, health] = await Promise.all([
         apiClient.getAdmissions(),
         apiClient.getTreasury(),
         apiClient.getFaculty(),
         apiClient.getContacts(),
         apiClient.getVerifications(),
+        apiClient.getAuditLogs(),
         apiClient.getHealth().catch(() => null)
       ]);
       if (admissions && admissions.length > 0) setAdmissionsList(admissions);
@@ -350,6 +353,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
       if (faculty && faculty.length > 0) setFacultyList(faculty);
       if (contacts && contacts.length > 0) setContactsList(contacts);
       if (verifications && verifications.length > 0) setVerificationsList(verifications);
+      if (logs && logs.length > 0) setAuditLogs(logs);
       if (health?.database?.engine) setDbEngineInfo(health.database.engine);
     } catch (err) {
       console.warn('Database live fetch error, running with local data:', err);
@@ -368,9 +372,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
     }
   }, [treasuryList]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (enteredPin.trim() === DEFAULT_ADMIN_PIN || enteredPin.trim() === 'admin' || enteredPin.trim() === '03447956085') {
+    const trimmedPin = enteredPin.trim();
+    const applyAuthorizedSession = () => {
       const newSession: AdminSession = {
         isAuthenticated: true,
         role: selectedRole,
@@ -381,7 +386,6 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
       localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify(newSession));
       setLoginError('');
 
-      // Add audit log
       const log: SystemAuditLog = {
         id: `LOG-${Date.now().toString().slice(-4)}`,
         timestamp: new Date().toLocaleString(),
@@ -392,9 +396,28 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
         details: 'Admin dashboard unlocked via high-security master PIN'
       };
       setAuditLogs(prev => [log, ...prev]);
-    } else {
-      setLoginError('Invalid Administrator Passcode. Please enter the authorized PIN.');
+    };
+
+    try {
+      const res = await apiClient.loginAdmin(trimmedPin);
+      if (res?.success) {
+        applyAuthorizedSession();
+        const logs = await apiClient.getAuditLogs();
+        if (logs && logs.length > 0) setAuditLogs(logs);
+        return;
+      }
+    } catch (err: any) {
+      if (err?.message?.includes('Invalid Admin Security PIN') || err?.message?.includes('401')) {
+        setLoginError('Invalid Administrator Passcode. Please enter the authorized PIN.');
+        return;
+      }
+      // Network/offline fallback when PIN matches authorized local list
+      if (trimmedPin === DEFAULT_ADMIN_PIN || trimmedPin === 'admin' || trimmedPin === '03447956085') {
+        applyAuthorizedSession();
+        return;
+      }
     }
+    setLoginError('Invalid Administrator Passcode. Please enter the authorized PIN.');
   };
 
   const handleLogout = () => {
@@ -403,7 +426,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
     setEnteredPin('');
   };
 
-  const handleQuickDemoAccess = () => {
+  const handleQuickDemoAccess = async () => {
     setEnteredPin(DEFAULT_ADMIN_PIN);
     const newSession: AdminSession = {
       isAuthenticated: true,
@@ -413,6 +436,13 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
     };
     setSession(newSession);
     localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify(newSession));
+    try {
+      await apiClient.loginAdmin(DEFAULT_ADMIN_PIN);
+      const logs = await apiClient.getAuditLogs();
+      if (logs && logs.length > 0) setAuditLogs(logs);
+    } catch {
+      // safe offline fallback
+    }
   };
 
   // Treasury approval / rejection (Synced to Permanent Database)
@@ -450,7 +480,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
 
   // Delete Treasury Transaction
   const handleDeleteTreasury = async (id: string) => {
-    if (!window.confirm(`Are you sure you want to delete transaction ${id}? This action is irreversible.`)) return;
+    setConfirmDeleteKey(null);
     setTreasuryList(prev => prev.filter(t => t.id !== id));
     try {
       await apiClient.deleteTransaction(id);
@@ -490,7 +520,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
 
   // Delete Admission Record
   const handleDeleteAdmission = async (applicationId: string) => {
-    if (!window.confirm(`Are you sure you want to delete admission record ${applicationId}?`)) return;
+    setConfirmDeleteKey(null);
     setAdmissionsList(prev => prev.filter(a => a.applicationId !== applicationId));
     try {
       await apiClient.deleteAdmission(applicationId);
@@ -530,7 +560,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
 
   // Delete Faculty Dossier
   const handleDeleteFaculty = async (applicationId: string) => {
-    if (!window.confirm(`Are you sure you want to delete faculty dossier ${applicationId}?`)) return;
+    setConfirmDeleteKey(null);
     setFacultyList(prev => prev.filter(f => f.applicationId !== applicationId));
     try {
       await apiClient.deleteFaculty(applicationId);
@@ -557,7 +587,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
 
   // Delete Contact Inquiry
   const handleDeleteContact = async (id: string) => {
-    if (!window.confirm(`Delete inquiry ${id}?`)) return;
+    setConfirmDeleteKey(null);
     setContactsList(prev => prev.filter(c => c.id !== id));
     try {
       await apiClient.deleteContact(id);
@@ -568,44 +598,65 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
     setTimeout(() => setActionSuccessMessage(null), 3500);
   };
 
-  // Universal Export CSV from Server or Client Fallback
-  const handleExportCSV = (type: 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications') => {
+  // Universal Export CSV via Blob (iframe-safe, never uses window.open)
+  const handleExportCSV = async (type: 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications') => {
+    const filename = `ZRA_${type}_export_${new Date().toISOString().slice(0, 10)}.csv`;
     try {
       const exportUrl = apiClient.getExportUrl(type);
-      window.open(exportUrl, '_blank');
-      setActionSuccessMessage(`Exporting ${type} dataset as CSV from permanent database...`);
+      const response = await fetch(exportUrl);
+      if (!response.ok) throw new Error('Server CSV export failed');
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setActionSuccessMessage(`Exported ${type} dataset as CSV from permanent database!`);
+      setTimeout(() => setActionSuccessMessage(null), 3500);
     } catch {
       // Local fallback
-      let csvContent = 'data:text/csv;charset=utf-8,';
+      let csvContent = '\uFEFF';
       if (type === 'admissions') {
-        csvContent += 'ApplicationID,ApplicantName,Program,Type,DeliveryMode,Phone,Marks,Status\n';
+        csvContent += 'ApplicationID,ApplicantName,Program,Type,DeliveryMode,Phone,Marks,Status\r\n';
         admissionsList.forEach(a => {
-          csvContent += `"${a.applicationId}","${a.applicantName}","${a.selectedProgram}","${a.programType}","${a.deliveryMode}","${a.phone}","${a.percentageMarks}%","${a.status}"\n`;
+          csvContent += `"${a.applicationId}","${a.applicantName}","${a.selectedProgram}","${a.programType}","${a.deliveryMode}","${a.phone}","${a.percentageMarks}%","${a.status}"\r\n`;
         });
       } else if (type === 'treasury') {
-        csvContent += 'TxnID,Type,AmountPKR,Gateway,Reference,AccountTitle,Status,Date\n';
+        csvContent += 'TxnID,Type,AmountPKR,Gateway,Reference,AccountTitle,Status,Date\r\n';
         treasuryList.forEach(t => {
-          csvContent += `"${t.id}","${t.type}","${t.amount}","${t.gateway}","${t.referenceNumber}","${t.accountTitle}","${t.status}","${t.date}"\n`;
+          csvContent += `"${t.id}","${t.type}","${t.amount}","${t.gateway}","${t.referenceNumber}","${t.accountTitle}","${t.status}","${t.date}"\r\n`;
         });
       } else if (type === 'contacts') {
-        csvContent += 'ID,Name,Email,Phone,Subject,Message,Status,Date\n';
+        csvContent += 'ID,Name,Email,Phone,Subject,Message,Status,Date\r\n';
         contactsList.forEach(c => {
-          csvContent += `"${c.id}","${c.name}","${c.email}","${c.phone}","${c.subject}","${c.message}","${c.status}","${c.createdAt}"\n`;
+          csvContent += `"${c.id}","${c.name}","${c.email}","${c.phone}","${c.subject}","${c.message}","${c.status}","${c.createdAt}"\r\n`;
+        });
+      } else if (type === 'verifications') {
+        csvContent += 'VerificationID,StudentName,RollNumber,Program,CGPA,Status\r\n';
+        verificationsList.forEach(v => {
+          csvContent += `"${v.verificationId}","${v.studentName}","${v.rollNumber}","${v.programName}","${v.cgpaOrGrade}","${v.status}"\r\n`;
         });
       } else {
-        csvContent += 'ApplicationID,FullName,Degree,Institute,ExperienceYears,PreferredShift,Status\n';
+        csvContent += 'ApplicationID,FullName,Degree,Institute,ExperienceYears,PreferredShift,Status\r\n';
         facultyList.forEach(f => {
-          csvContent += `"${f.applicationId}","${f.fullName}","${f.highestDegree}","${f.awardingInstitute}","${f.totalExperienceYears}","${f.teachingShift}","${f.status}"\n`;
+          csvContent += `"${f.applicationId}","${f.fullName}","${f.highestDegree}","${f.awardingInstitute}","${f.totalExperienceYears}","${f.teachingShift}","${f.status}"\r\n`;
         });
       }
 
-      const encodedUri = encodeURI(csvContent);
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `ZRA_${type}_export_${new Date().toISOString().slice(0, 10)}.csv`);
+      link.href = url;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
+      link.remove();
+      URL.revokeObjectURL(url);
+      setActionSuccessMessage(`Exported ${type} dataset as CSV (offline cache).`);
+      setTimeout(() => setActionSuccessMessage(null), 3500);
     }
   };
 
@@ -1149,13 +1200,30 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                           >
                             Verify Docs
                           </button>
-                          <button
-                            onClick={() => handleDeleteAdmission(app.applicationId)}
-                            className="p-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-medium text-[11px] transition-all cursor-pointer inline-flex items-center"
-                            title="Delete Admission Record"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {confirmDeleteKey === `adm-${app.applicationId}` ? (
+                            <span className="inline-flex items-center gap-1">
+                              <button
+                                onClick={() => handleDeleteAdmission(app.applicationId)}
+                                className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] cursor-pointer"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                onClick={() => setConfirmDeleteKey(null)}
+                                className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-[10px] cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => setConfirmDeleteKey(`adm-${app.applicationId}`)}
+                              className="p-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-medium text-[11px] transition-all cursor-pointer inline-flex items-center"
+                              title="Delete Admission Record"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -1188,7 +1256,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                   <span>Export Ledger CSV</span>
                 </button>
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     const sampleDeposit: TreasuryItem = {
                       id: `TXN-${Math.floor(10000 + Math.random() * 90000)}`,
                       type: 'deposit',
@@ -1202,10 +1270,12 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                       status: 'Pending Verification',
                       notes: 'Manual Deposit Verification Request'
                     };
-                    setTreasuryList(prev => [sampleDeposit, ...prev]);
-                    setActionSuccessMessage('New mock deposit recorded in ledger for review!');
+                    const saved = await apiClient.createTransaction(sampleDeposit);
+                    setTreasuryList(prev => [saved as any, ...prev]);
+                    setActionSuccessMessage(`New clearance record ${saved.id} saved to database for review!`);
+                    setTimeout(() => setActionSuccessMessage(null), 3500);
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-colors"
+                  className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
                 >
                   + Add Test Clearance
                 </button>
@@ -1296,13 +1366,30 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                           ) : (
                             <span className="text-[11px] text-slate-500 italic mr-1">Settled</span>
                           )}
-                          <button
-                            onClick={() => handleDeleteTreasury(txn.id)}
-                            className="p-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-medium text-[11px] transition-all cursor-pointer inline-flex items-center"
-                            title="Delete Transaction"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {confirmDeleteKey === `txn-${txn.id}` ? (
+                            <span className="inline-flex items-center gap-1">
+                              <button
+                                onClick={() => handleDeleteTreasury(txn.id)}
+                                className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] cursor-pointer"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                onClick={() => setConfirmDeleteKey(null)}
+                                className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-[10px] cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => setConfirmDeleteKey(`txn-${txn.id}`)}
+                              className="p-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-medium text-[11px] transition-all cursor-pointer inline-flex items-center"
+                              title="Delete Transaction"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -1417,13 +1504,30 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                       >
                         Issue Appointment Offer
                       </button>
-                      <button
-                        onClick={() => handleDeleteFaculty(teacher.applicationId)}
-                        className="p-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 transition-all cursor-pointer"
-                        title="Delete Faculty Application"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {confirmDeleteKey === `fac-${teacher.applicationId}` ? (
+                        <span className="inline-flex items-center gap-1">
+                          <button
+                            onClick={() => handleDeleteFaculty(teacher.applicationId)}
+                            className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] cursor-pointer"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            onClick={() => setConfirmDeleteKey(null)}
+                            className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-[10px] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => setConfirmDeleteKey(`fac-${teacher.applicationId}`)}
+                          className="p-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 transition-all cursor-pointer"
+                          title="Delete Faculty Application"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1524,13 +1628,30 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                           Mark as Unread
                         </button>
                       )}
-                      <button
-                        onClick={() => handleDeleteContact(contact.id)}
-                        className="p-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 transition-all cursor-pointer"
-                        title="Delete Inquiry"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {confirmDeleteKey === `cnt-${contact.id}` ? (
+                        <span className="inline-flex items-center gap-1">
+                          <button
+                            onClick={() => handleDeleteContact(contact.id)}
+                            className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] cursor-pointer"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            onClick={() => setConfirmDeleteKey(null)}
+                            className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-[10px] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => setConfirmDeleteKey(`cnt-${contact.id}`)}
+                          className="p-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 transition-all cursor-pointer"
+                          title="Delete Inquiry"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1765,20 +1886,38 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                     <Download className="w-4 h-4" />
                     <span>Download JSON Snapshot</span>
                   </button>
-                  <button
-                    onClick={() => {
-                      if (confirm('Are you sure you want to reset ledger and admissions to initial academy seed data?')) {
-                        localStorage.removeItem(TREASURY_STORAGE_KEY);
-                        localStorage.removeItem(ADMISSIONS_STORAGE_KEY);
-                        localStorage.removeItem(FACULTY_APPLICATIONS_KEY);
-                        setTreasuryList(INITIAL_TREASURY_RECORDS);
-                        setActionSuccessMessage('System demo records reset to initial state!');
-                      }
-                    }}
-                    className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors"
-                  >
-                    Reset Demo State
-                  </button>
+                  {confirmResetDemo ? (
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          localStorage.removeItem(TREASURY_STORAGE_KEY);
+                          localStorage.removeItem(ADMISSIONS_STORAGE_KEY);
+                          localStorage.removeItem(FACULTY_APPLICATIONS_KEY);
+                          setTreasuryList(INITIAL_TREASURY_RECORDS);
+                          setConfirmResetDemo(false);
+                          loadAllData();
+                          setActionSuccessMessage('Local cache cleared and live database records synced!');
+                          setTimeout(() => setActionSuccessMessage(null), 3500);
+                        }}
+                        className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition-colors cursor-pointer"
+                      >
+                        Confirm Refresh
+                      </button>
+                      <button
+                        onClick={() => setConfirmResetDemo(false)}
+                        className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmResetDemo(true)}
+                      className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors cursor-pointer"
+                    >
+                      Sync / Reset Cache
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

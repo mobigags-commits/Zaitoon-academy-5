@@ -20,8 +20,43 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onNavigate }) => {
     { id: '8', title: 'Research Ethical Committee (REC) Approval Application Template', size: '1.5 MB', type: 'DOCX Template', category: 'Research' }
   ];
 
-  const handleDownload = (id: string) => {
-    setDownloadedId(id);
+  const handleDownload = (doc: typeof docs[number]) => {
+    const safeName = doc.title.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+    const htmlContent = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>${doc.title}</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:40px auto;padding:24px;color:#0f172a;line-height:1.6}h1{color:#8B0000;border-bottom:2px solid #8B0000;padding-bottom:8px}.meta{background:#f8fafc;border:1px solid #cbd5e1;padding:12px 16px;border-radius:8px;margin:16px 0;font-size:14px}.footer{margin-top:32px;font-size:12px;color:#475569;border-top:1px solid #e2e8f0;padding-top:12px}</style>
+</head>
+<body>
+  <h1>ZAITOON ROOTS ACADEMY — OFFICIAL DOCUMENT</h1>
+  <h2>${doc.title}</h2>
+  <div class="meta">
+    <strong>Category:</strong> ${doc.category} &nbsp;|&nbsp;
+    <strong>Document Format:</strong> ${doc.type} &nbsp;|&nbsp;
+    <strong>Session:</strong> 2026-2027 &nbsp;|&nbsp;
+    <strong>Issued:</strong> ${new Date().toLocaleDateString()}
+  </div>
+  <p>This official academic resource packet is issued by the Office of the Registrar, Zaitoon Roots Academy (Islamabad, Lahore, Karachi & Global Online Campus).</p>
+  <h3>Key Official Guidelines & Verification</h3>
+  <ul>
+    <li>All undergraduate, graduate, doctorate, and diploma admissions require verified academic transcripts and CNIC/B-Form copies.</li>
+    <li>Fee payments and installment vouchers are settled exclusively via official ZRA Treasury channels (JazzCash / EasyPaisa / Raast: 0344-7956085, or 1Bill / HBL / Meezan Bank).</li>
+    <li>Online verification of degrees, diplomas, and official documents is available 24/7 at the ZRA Verification Desk.</li>
+  </ul>
+  <div class="footer">Zaitoon Roots Academy • Helpline / WhatsApp: +92-344-7956085 • Email: mobigags@gmail.com</div>
+</body>
+</html>`;
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ZRA_${safeName}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    setDownloadedId(doc.id);
     setTimeout(() => setDownloadedId(null), 3000);
   };
 
@@ -130,11 +165,11 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onNavigate }) => {
               </div>
 
               <button
-                onClick={() => handleDownload(doc.id)}
+                onClick={() => handleDownload(doc)}
                 className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4" />
-                <span>{downloadedId === doc.id ? 'Downloaded!' : 'Download PDF'}</span>
+                <span>{downloadedId === doc.id ? 'Downloaded!' : 'Download Document'}</span>
               </button>
             </div>
           ))}

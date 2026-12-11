@@ -24,8 +24,44 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onNavigate }) => {
     return matchSearch && matchType;
   });
 
-  const handleDownload = (id: string) => {
-    setDownloadedBookId(id);
+  const handleDownload = (bk: LibraryBook) => {
+    const safeName = bk.title.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+    const content = `====================================================================
+ZAITOON ROOTS ACADEMY — CENTRAL DIGITAL E-LIBRARY & ARCHIVE
+====================================================================
+Title:       ${bk.title}
+Author:      ${bk.author}
+Subject:     ${bk.subject}
+Type:        ${bk.type}
+Pages:       ${bk.pages}
+Format:      ${bk.format}
+Downloaded:  ${new Date().toLocaleString()}
+
+--------------------------------------------------------------------
+ACADEMIC STUDY PACK & SYLLABUS REFERENCE SUMMARY
+--------------------------------------------------------------------
+This digital study pack provides verified academic indexing, chapter
+outlines, and exam preparation notes curated by Zaitoon Roots Academy
+Faculty Wing.
+
+Recommended Study Structure:
+1. Core Concepts & Theoretical Foundations (${bk.subject})
+2. Solved Analytical Problems & Past Paper Frameworks
+3. Applied Lab Exercises & Citation References
+
+Official Library Support: WhatsApp +92-344-7956085 | mobigags@gmail.com
+====================================================================`;
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ZRA_Library_${safeName}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    setDownloadedBookId(bk.id);
     setTimeout(() => setDownloadedBookId(null), 3000);
   };
 
@@ -123,11 +159,11 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onNavigate }) => {
 
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2 mt-4">
                 <button
-                  onClick={() => handleDownload(bk.id)}
+                  onClick={() => handleDownload(bk)}
                   className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 hover:text-slate-950 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{downloadedBookId === bk.id ? 'Downloading PDF...' : 'Read / Download E-Book'}</span>
+                  <span>{downloadedBookId === bk.id ? 'Downloaded!' : 'Read / Download E-Book'}</span>
                 </button>
               </div>
             </div>

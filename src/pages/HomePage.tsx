@@ -154,16 +154,97 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     <label className="block text-xs font-bold uppercase tracking-wider text-rose-200 mb-1.5">
                       Search Any Degree or Diploma
                     </label>
-                    <div className="relative">
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const q = quickDegreeSearch.trim();
+                        if (!q) {
+                          onNavigate('degrees');
+                          return;
+                        }
+                        const matchesDiploma = ALL_DIPLOMAS.some((d) =>
+                          d.title.toLowerCase().includes(q.toLowerCase())
+                        ) && !ALL_DEGREES.some((d) => d.title.toLowerCase().includes(q.toLowerCase()));
+                        const targetPage: PageId = matchesDiploma ? 'diplomas' : 'degrees';
+                        onNavigate(targetPage);
+                        if (typeof window !== 'undefined') {
+                          window.history.replaceState({ pageId: targetPage }, '', `/${targetPage}?q=${encodeURIComponent(q)}`);
+                        }
+                      }}
+                      className="relative"
+                    >
                       <Search className="w-5 h-5 text-rose-300 absolute left-3.5 top-3.5" />
                       <input
                         type="text"
                         value={quickDegreeSearch}
                         onChange={(e) => setQuickDegreeSearch(e.target.value)}
                         placeholder="e.g. AI, MBBS, Cyber, EV, ACCA, Law..."
-                        className="w-full pl-11 pr-4 py-3 rounded-xl bg-black/30 border border-red-700 text-white placeholder-rose-300/60 text-sm focus:outline-none focus:border-amber-400"
+                        className="w-full pl-11 pr-20 py-3 rounded-xl bg-black/30 border border-red-700 text-white placeholder-rose-300/60 text-sm focus:outline-none focus:border-amber-400"
                       />
-                    </div>
+                      <button
+                        type="submit"
+                        className="absolute right-2 top-2 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-red-950 font-bold text-xs cursor-pointer"
+                      >
+                        Find
+                      </button>
+                    </form>
+
+                    {quickDegreeSearch.trim().length > 0 && (
+                      <div className="mt-2 rounded-xl bg-black/50 border border-red-700/80 divide-y divide-red-800/60 max-h-48 overflow-y-auto">
+                        {[
+                          ...ALL_DEGREES.filter((d) =>
+                            d.title.toLowerCase().includes(quickDegreeSearch.trim().toLowerCase()) ||
+                            d.code.toLowerCase().includes(quickDegreeSearch.trim().toLowerCase())
+                          ).slice(0, 3).map((d) => ({
+                            id: d.id,
+                            title: d.title,
+                            meta: `${d.level} • ${d.duration}`,
+                            page: 'degrees' as PageId
+                          })),
+                          ...ALL_DIPLOMAS.filter((d) =>
+                            d.title.toLowerCase().includes(quickDegreeSearch.trim().toLowerCase())
+                          ).slice(0, 3).map((d) => ({
+                            id: d.id,
+                            title: d.title,
+                            meta: `Diploma • ${d.duration}`,
+                            page: 'diplomas' as PageId
+                          }))
+                        ].map((match) => (
+                          <button
+                            key={match.id}
+                            type="button"
+                            onClick={() => {
+                              onNavigate(match.page);
+                              if (typeof window !== 'undefined') {
+                                window.history.replaceState(
+                                  { pageId: match.page },
+                                  '',
+                                  `/${match.page}?q=${encodeURIComponent(match.title)}`
+                                );
+                              }
+                            }}
+                            className="w-full px-3 py-2 text-left hover:bg-white/10 transition flex items-center justify-between gap-2 cursor-pointer"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-white truncate">{match.title}</div>
+                              <div className="text-[10px] text-amber-300">{match.meta}</div>
+                            </div>
+                            <ChevronRight className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                          </button>
+                        ))}
+                        {ALL_DEGREES.filter((d) =>
+                          d.title.toLowerCase().includes(quickDegreeSearch.trim().toLowerCase()) ||
+                          d.code.toLowerCase().includes(quickDegreeSearch.trim().toLowerCase())
+                        ).length === 0 &&
+                          ALL_DIPLOMAS.filter((d) =>
+                            d.title.toLowerCase().includes(quickDegreeSearch.trim().toLowerCase())
+                          ).length === 0 && (
+                            <div className="px-3 py-2.5 text-xs text-rose-200">
+                              No direct match — press Find or Ask AI Career Counselor.
+                            </div>
+                          )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Program Level Pills */}

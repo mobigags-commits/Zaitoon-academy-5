@@ -1,1 +1,62 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes zra-enter {
+  from {
+    opacity: var(--zra-enter-opacity, 1);
+    transform: translate3d(0, var(--zra-enter-y, 0), 0) scale(var(--zra-enter-scale, 1));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+.animate-in {
+  animation: zra-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.fade-in {
+  --zra-enter-opacity: 0;
+}
+
+.zoom-in-95 {
+  --zra-enter-scale: 0.95;
+}
+
+.slide-in-from-top {
+  --zra-enter-y: -1rem;
+}
+
+.slide-in-from-top-2 {
+  --zra-enter-y: -0.5rem;
+}
+
+.slide-in-from-top-4 {
+  --zra-enter-y: -1rem;
+}
+
+.slide-in-from-bottom-5 {
+  --zra-enter-y: 1.25rem;
+}
+
+.duration-200 {
+  animation-duration: 200ms;
+}
+
+.duration-300 {
+  animation-duration: 300ms;
+}

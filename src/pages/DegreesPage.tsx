@@ -25,7 +25,12 @@ interface DegreesPageProps {
 }
 
 export const DegreesPage: React.FC<DegreesPageProps> = ({ onNavigate }) => {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('q') || '';
+    }
+    return '';
+  });
   const [selectedFaculty, setSelectedFaculty] = useState<string>('All');
   const [selectedLevel, setSelectedLevel] = useState<string>('All');
   const [selectedLetter, setSelectedLetter] = useState<string>('All');

@@ -84,8 +84,12 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (query.trim()) {
+    const trimmed = query.trim();
+    if (trimmed) {
       onNavigate('degrees');
+      if (typeof window !== 'undefined') {
+        window.history.replaceState({ pageId: 'degrees' }, '', `/degrees?q=${encodeURIComponent(trimmed)}`);
+      }
     }
   };
 
@@ -187,7 +191,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
               <p className="text-xs text-slate-500">Select any official section below to continue your navigation</p>
             </div>
             <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
-              27 Active Portals
+              28 Active Portals
             </span>
           </div>
 

@@ -25,7 +25,12 @@ interface DiplomasPageProps {
 }
 
 export const DiplomasPage: React.FC<DiplomasPageProps> = ({ onNavigate }) => {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('q') || '';
+    }
+    return '';
+  });
   const [selectedDuration, setSelectedDuration] = useState<string>('All');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedLevel, setSelectedLevel] = useState<string>('All');

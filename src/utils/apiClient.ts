@@ -323,6 +323,16 @@ class ApiClient {
     return res.stats;
   }
 
+  // Audit Logs
+  async getAuditLogs() {
+    try {
+      const res = await this.request<{ success: boolean; data: any[] }>('/api/audit-logs');
+      return res.data || [];
+    } catch {
+      return [];
+    }
+  }
+
   // Export CSV Helper
   getExportUrl(collection: 'admissions' | 'treasury' | 'contacts' | 'faculty' | 'verifications') {
     return `/api/export-csv/${collection}`;

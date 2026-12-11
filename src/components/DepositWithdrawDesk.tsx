@@ -107,8 +107,9 @@ export const DepositWithdrawDesk: React.FC<DepositWithdrawDeskProps> = ({
     localStorage.setItem('zra_wallet_transactions', JSON.stringify(transactions));
   }, [transactions]);
 
-  // Copy helper
+  // Copy helper & reset toggle
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [confirmResetWallet, setConfirmResetWallet] = useState(false);
   const handleCopy = (text: string, key: string) => {
     navigator.clipboard.writeText(text);
     setCopiedKey(key);
@@ -1306,19 +1307,35 @@ export const DepositWithdrawDesk: React.FC<DepositWithdrawDeskProps> = ({
                   <span>Print Ledger</span>
                 </button>
 
-                <button
-                  onClick={() => {
-                    if (window.confirm('کیا آپ ٹرانزیکشن ہسٹری ری سیٹ کرنا چاہتے ہیں؟')) {
-                      setTransactions(DEFAULT_TRANSACTIONS);
-                      setBalance(3500);
-                    }
-                  }}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs font-bold border border-slate-700 flex items-center gap-1.5 transition cursor-pointer"
-                  title="Reset Demo Data"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset Demo</span>
-                </button>
+                {confirmResetWallet ? (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => {
+                        setTransactions(DEFAULT_TRANSACTIONS);
+                        setBalance(3500);
+                        setConfirmResetWallet(false);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition cursor-pointer"
+                    >
+                      Confirm Reset
+                    </button>
+                    <button
+                      onClick={() => setConfirmResetWallet(false)}
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setConfirmResetWallet(true)}
+                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs font-bold border border-slate-700 flex items-center gap-1.5 transition cursor-pointer"
+                    title="Reset Demo Data"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset Demo</span>
+                  </button>
+                )}
               </div>
             </div>
 
