@@ -1355,8 +1355,10 @@ async function startServer() {
         (e.studentName || '').toLowerCase().includes(term) ||
         (e.rollNumber || '').toLowerCase().includes(term) ||
         (e.enrollmentId || '').toLowerCase().includes(term) ||
+        (e.phone || '').toLowerCase().includes(term) ||
         (e.fatherName || '').toLowerCase().includes(term) ||
-        (Array.isArray(e.subjectTitles) && e.subjectTitles.some((t: string) => t.toLowerCase().includes(term)))
+        (Array.isArray(e.subjectTitles) && e.subjectTitles.some((t: string) => t.toLowerCase().includes(term))) ||
+        (Array.isArray(e.customSubjects) && e.customSubjects.some((t: string) => t.toLowerCase().includes(term)))
       );
     }
     res.json({ success: true, count: enrollments.length, data: enrollments });
@@ -1365,23 +1367,35 @@ async function startServer() {
   app.post('/api/subject-enrollments', (req: Request, res: Response) => {
     try {
       const payload = req.body;
-      if (!payload?.studentName || !payload?.fatherName || !payload?.phone || !Array.isArray(payload?.subjectIds) || payload.subjectIds.length === 0) {
+      const incomingIds: string[] = Array.isArray(payload?.subjectIds) ? payload.subjectIds : [];
+      const incomingCustom: string[] = Array.isArray(payload?.customSubjects)
+        ? Array.from(new Set(payload.customSubjects.map((c: any) => String(c).trim()).filter(Boolean)))
+        : [];
+
+      if (!payload?.studentName || !payload?.fatherName || !payload?.phone || (incomingIds.length === 0 && incomingCustom.length === 0)) {
         return res.status(400).json({
           success: false,
-          message: 'Student name, father name, phone, and at least one selected subject are required.'
+          message: 'Student name, father name, phone, and at least one catalog or custom subject are required.'
         });
       }
 
       const subjects = loadCollection('world_subjects.json', WORLD_SUBJECTS_SEED);
-      const selectedSubjects = subjects.filter((s: any) => payload.subjectIds.includes(s.id));
-      if (selectedSubjects.length === 0) {
-        return res.status(400).json({ success: false, message: 'No valid subjects found for the selected IDs.' });
+      const selectedSubjects = subjects.filter((s: any) => incomingIds.includes(s.id));
+      if (selectedSubjects.length === 0 && incomingCustom.length === 0) {
+        return res.status(400).json({ success: false, message: 'Please select or add at least one valid subject.' });
       }
 
-      const computedFee = selectedSubjects.reduce((sum: number, s: any) => sum + (Number(s.feePkr) || 0), 0);
+      const CUSTOM_SUBJECT_FEE_PKR = 8500;
+      const catalogFee = selectedSubjects.reduce((sum: number, s: any) => sum + (Number(s.feePkr) || 0), 0);
+      const computedFee = catalogFee + incomingCustom.length * CUSTOM_SUBJECT_FEE_PKR;
+      const combinedTitles = [
+        ...selectedSubjects.map((s: any) => s.title),
+        ...incomingCustom.map((c) => `${c} (Custom Choice)`)
+      ];
+
       const enrollmentId = `SUB-ENR-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 899)}`;
       const rollNumber = `ZRA-SUBJ-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 899)}`;
-      const challanNumber = `CH-SUBJ-${Math.floor(100000 + Math.random() * 900000)}`;
+      const challanNumber = payload.challanNumber || `CH-SUBJ-${Math.floor(100000 + Math.random() * 900000)}`;
 
       const newEnrollment = {
         enrollmentId,
@@ -1391,7 +1405,10 @@ async function startServer() {
         phone: String(payload.phone).trim(),
         email: String(payload.email || '').trim(),
         subjectIds: selectedSubjects.map((s: any) => s.id),
-        subjectTitles: selectedSubjects.map((s: any) => s.title),
+        subjectTitles: combinedTitles,
+        customSubjects: incomingCustom,
+        preferredTiming: String(payload.preferredTiming || 'Flexible Morning / Evening').trim(),
+        studyGoal: String(payload.studyGoal || 'Student Custom Subject Plan').trim(),
         totalFeePkr: computedFee,
         deliveryMode: payload.deliveryMode || '100% Online Live Classes',
         campus: payload.campus || 'Global Online Distance Campus',
@@ -1405,23 +1422,24 @@ async function startServer() {
       enrollments.unshift(newEnrollment);
       saveCollection('subject_enrollments.json', enrollments);
 
-      // Increment enrolledCount on selected subjects
-      const updatedSubjects = subjects.map((s: any) =>
-        payload.subjectIds.includes(s.id)
-          ? { ...s, enrolledCount: Number(s.enrolledCount || 0) + 1 }
-          : s
-      );
-      saveCollection('world_subjects.json', updatedSubjects);
+      if (selectedSubjects.length > 0) {
+        const updatedSubjects = subjects.map((s: any) =>
+          incomingIds.includes(s.id)
+            ? { ...s, enrolledCount: Number(s.enrolledCount || 0) + 1 }
+            : s
+        );
+        saveCollection('world_subjects.json', updatedSubjects);
+      }
 
       const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
       logs.unshift({
         id: `LOG-${Date.now()}`,
         timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
-        action: 'Individual Subject Enrollment Submitted',
+        action: 'Custom Student Subject Plan Saved',
         actor: newEnrollment.studentName,
         module: 'Subjects',
         status: 'Success',
-        details: `${newEnrollment.studentName} (${newEnrollment.rollNumber}) enrolled in ${selectedSubjects.length} standalone subject(s) — Fee Rs. ${computedFee.toLocaleString()}.`
+        details: `${newEnrollment.studentName} (${newEnrollment.rollNumber}) chose ${combinedTitles.length} subject(s) — Fee Rs. ${computedFee.toLocaleString()}.`
       });
       saveCollection('audit_logs.json', logs);
 
@@ -1440,18 +1458,50 @@ async function startServer() {
       return res.status(404).json({ success: false, message: 'Subject enrollment not found.' });
     }
 
-    enrollments[index] = { ...enrollments[index], ...updates };
+    const existing: any = enrollments[index];
+    const hasSubjectChange = updates.subjectIds !== undefined || updates.customSubjects !== undefined;
+
+    let nextUpdates: any = { ...updates };
+    if (hasSubjectChange) {
+      const subjects = loadCollection('world_subjects.json', WORLD_SUBJECTS_SEED);
+      const nextIds: string[] = Array.isArray(updates.subjectIds)
+        ? updates.subjectIds
+        : existing.subjectIds || [];
+      const nextCustom: string[] = Array.isArray(updates.customSubjects)
+        ? Array.from(new Set(updates.customSubjects.map((c: any) => String(c).trim()).filter(Boolean)))
+        : existing.customSubjects || [];
+
+      const matchedCatalog = subjects.filter((s: any) => nextIds.includes(s.id));
+      if (matchedCatalog.length === 0 && nextCustom.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Student must keep at least one catalog or custom subject.'
+        });
+      }
+
+      const CUSTOM_SUBJECT_FEE_PKR = 8500;
+      const catalogFee = matchedCatalog.reduce((sum: number, s: any) => sum + (Number(s.feePkr) || 0), 0);
+      nextUpdates.subjectIds = matchedCatalog.map((s: any) => s.id);
+      nextUpdates.customSubjects = nextCustom;
+      nextUpdates.subjectTitles = [
+        ...matchedCatalog.map((s: any) => s.title),
+        ...nextCustom.map((c) => `${c} (Custom Choice)`)
+      ];
+      nextUpdates.totalFeePkr = catalogFee + nextCustom.length * CUSTOM_SUBJECT_FEE_PKR;
+    }
+
+    enrollments[index] = { ...existing, ...nextUpdates };
     saveCollection('subject_enrollments.json', enrollments);
 
     const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
     logs.unshift({
       id: `LOG-${Date.now()}`,
       timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
-      action: 'Subject Enrollment Updated',
-      actor: 'Super Admin',
+      action: hasSubjectChange ? 'Student Updated Own Subject Choices' : 'Subject Enrollment Updated',
+      actor: enrollments[index].studentName || 'Student / Admin',
       module: 'Subjects',
       status: 'Success',
-      details: `Updated subject enrollment ${enrollments[index].rollNumber} -> ${enrollments[index].feeStatus} / ${enrollments[index].status}.`
+      details: `Updated ${enrollments[index].rollNumber} (${enrollments[index].subjectTitles?.length || 0} subjects, Rs. ${(enrollments[index].totalFeePkr || 0).toLocaleString()}).`
     });
     saveCollection('audit_logs.json', logs);
 

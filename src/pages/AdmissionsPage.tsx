@@ -3,6 +3,7 @@ import { PageId } from '../types';
 import { ALL_DEGREES } from '../data/degreesData';
 import { ALL_DIPLOMAS } from '../data/diplomasData';
 import { SCHOOL_CLASSES_SEED } from '../data/schoolClassesData';
+import { WORLD_SUBJECTS_SEED } from '../data/worldSubjectsData';
 import confetti from 'canvas-confetti';
 import { ZaitoonLogo } from '../components/ZaitoonLogo';
 import {
@@ -30,8 +31,11 @@ interface AdmissionsPageProps {
 
 export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) => {
   const [currentStep, setCurrentStep] = useState<number>(1);
-  const [programType, setProgramType] = useState<'Degree' | 'Diploma' | 'School (PG-10th)'>('Degree');
+  const [programType, setProgramType] = useState<'Degree' | 'Diploma' | 'School (PG-10th)' | 'Custom Subjects'>('Degree');
   const [selectedProgramId, setSelectedProgramId] = useState<string>(ALL_DEGREES[0].id);
+  const [chosenSubjectIds, setChosenSubjectIds] = useState<string[]>(['sub-phy', 'sub-py']);
+  const [customSubjectDraft, setCustomSubjectDraft] = useState('');
+  const [customTypedSubjects, setCustomTypedSubjects] = useState<string[]>([]);
 
   // Form State
   const [fullName, setFullName] = useState('');
@@ -68,12 +72,22 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
   const selectedDiploma = ALL_DIPLOMAS.find((d) => d.id === selectedProgramId);
   const selectedSchoolClass = SCHOOL_CLASSES_SEED.find((c) => c.id === selectedProgramId);
 
+  const chosenCatalogSubjects = WORLD_SUBJECTS_SEED.filter((s) => chosenSubjectIds.includes(s.id));
+  const customSubjectsTotalFee =
+    chosenCatalogSubjects.reduce((sum, s) => sum + s.feePkr, 0) + customTypedSubjects.length * 8500;
+  const allChosenSubjectNames = [
+    ...chosenCatalogSubjects.map((s) => s.title.split('(')[0].trim()),
+    ...customTypedSubjects
+  ];
+
   const currentFee =
     programType === 'Degree'
       ? selectedDegree?.semesterFee || 'Rs. 90,000'
       : programType === 'Diploma'
       ? selectedDiploma?.totalFee || 'Rs. 60,000'
-      : `Rs. ${(selectedSchoolClass?.monthlyFeePkr || 6500).toLocaleString()} / Month`;
+      : programType === 'School (PG-10th)'
+      ? `Rs. ${(selectedSchoolClass?.monthlyFeePkr || 6500).toLocaleString()} / Month`
+      : `Rs. ${customSubjectsTotalFee.toLocaleString()} (${allChosenSubjectNames.length} Subjects)`;
 
   // Calculate scholarship discount
   const discountPercent = percentage >= 85 ? 50 : percentage >= 75 ? 30 : percentage >= 65 ? 15 : 0;
@@ -90,7 +104,9 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
         ? selectedDegree?.title || ''
         : programType === 'Diploma'
         ? selectedDiploma?.title || ''
-        : selectedSchoolClass?.title || '';
+        : programType === 'School (PG-10th)'
+        ? selectedSchoolClass?.title || ''
+        : `Custom Choice Plan: ${allChosenSubjectNames.join(', ') || 'Self-Selected Subjects'}`;
 
     const newAppRecord = {
       applicationId: appId,
@@ -101,6 +117,7 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
       phone: phone || '',
       selectedProgram: programName,
       programType: programType,
+      customSubjects: programType === 'Custom Subjects' ? allChosenSubjectNames : undefined,
       deliveryMode: 'On-Campus Physical' as const,
       campusPreference: campus,
       previousEducation: prevDegree,
@@ -128,6 +145,20 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
           previousClassOrSchool: prevDegree,
           address,
           challanNumber: challan
+        });
+      }
+
+      if (programType === 'Custom Subjects' && (chosenSubjectIds.length > 0 || customTypedSubjects.length > 0)) {
+        await apiClient.createSubjectEnrollment({
+          studentName: fullName || 'Applicant',
+          fatherName: fatherName || 'Guardian',
+          phone: phone || '0300-0000000',
+          email: email || '',
+          subjectIds: chosenSubjectIds,
+          customSubjects: customTypedSubjects,
+          campus,
+          challanNumber: challan,
+          studyGoal: 'Admission Wizard Custom Choice Plan'
         });
       }
 
@@ -283,8 +314,24 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
                 <p className="text-xs text-slate-500 mt-1">Select whether you wish to apply for an A-Z Degree or Professional Diploma</p>
               </div>
 
-              {/* Degree vs Diploma vs School PG-10th Toggle */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Degree vs Diploma vs School PG-10th vs Custom Choice Subjects Toggle */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProgramType('Custom Subjects');
+                  }}
+                  className={`p-5 rounded-2xl border text-left transition-all cursor-pointer ${
+                    programType === 'Custom Subjects'
+                      ? 'bg-indigo-50/90 border-indigo-500 ring-2 ring-indigo-500/20'
+                      : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <Sparkles className={`w-7 h-7 mb-2 ${programType === 'Custom Subjects' ? 'text-indigo-700' : 'text-slate-500'}`} />
+                  <h4 className="font-bold text-slate-900 text-base">Apni Marzi Subjects</h4>
+                  <p className="text-xs text-slate-500 mt-1">اپنی مرضی کے مضامین خود منتخب کریں یا ٹائپ کریں</p>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -337,35 +384,135 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
                 </button>
               </div>
 
-              {/* Program Dropdown Selection */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-                  Select Specific Program or School Class from Directory
-                </label>
-                <select
-                  value={selectedProgramId}
-                  onChange={(e) => setSelectedProgramId(e.target.value)}
-                  className="w-full p-4 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-semibold focus:outline-none focus:border-red-600"
-                >
-                  {programType === 'Degree'
-                    ? ALL_DEGREES.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          [{d.level}] {d.title} — {d.duration} ({d.semesterFee})
-                        </option>
-                      ))
-                    : programType === 'Diploma'
-                    ? ALL_DIPLOMAS.map((dp) => (
-                        <option key={dp.id} value={dp.id}>
-                          [{dp.duration}] {dp.title} ({dp.totalFee})
-                        </option>
-                      ))
-                    : SCHOOL_CLASSES_SEED.map((cls) => (
-                        <option key={cls.id} value={cls.id}>
-                          [{cls.wing}] {cls.title} — {cls.urduTitle} (Rs. {cls.monthlyFeePkr.toLocaleString()}/mo)
-                        </option>
+              {/* Program Dropdown Selection OR Custom Subjects Picker */}
+              {programType === 'Custom Subjects' ? (
+                <div className="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-sm font-black text-slate-900">
+                        Choose Your Own Subjects (اپنی مرضی کے مضامین منتخب کریں)
+                      </h4>
+                      <p className="text-xs text-slate-600">
+                        Pick any subjects from the list below and/or type your own custom subject name:
+                      </p>
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-indigo-700 text-white text-xs font-bold">
+                      {allChosenSubjectNames.length} Selected
+                    </span>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={customSubjectDraft}
+                      onChange={(e) => setCustomSubjectDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const clean = customSubjectDraft.trim();
+                          if (clean && !customTypedSubjects.includes(clean)) {
+                            setCustomTypedSubjects((prev) => [...prev, clean]);
+                          }
+                          setCustomSubjectDraft('');
+                        }
+                      }}
+                      placeholder="Type any custom subject of your choice (e.g. Robotics, Tajweed, Spanish)..."
+                      className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-indigo-300 text-sm focus:outline-none focus:border-indigo-600"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const clean = customSubjectDraft.trim();
+                        if (clean && !customTypedSubjects.includes(clean)) {
+                          setCustomTypedSubjects((prev) => [...prev, clean]);
+                        }
+                        setCustomSubjectDraft('');
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs cursor-pointer shrink-0"
+                    >
+                      + Add Subject
+                    </button>
+                  </div>
+
+                  {customTypedSubjects.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {customTypedSubjects.map((cs) => (
+                        <span
+                          key={cs}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-700 text-white text-xs font-bold"
+                        >
+                          <span>{cs}</span>
+                          <button
+                            type="button"
+                            onClick={() => setCustomTypedSubjects((prev) => prev.filter((x) => x !== cs))}
+                            className="cursor-pointer hover:text-amber-300"
+                          >
+                            ×
+                          </button>
+                        </span>
                       ))}
-                </select>
-              </div>
+                    </div>
+                  )}
+
+                  <div className="max-h-56 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pr-1">
+                    {WORLD_SUBJECTS_SEED.map((sub) => {
+                      const active = chosenSubjectIds.includes(sub.id);
+                      return (
+                        <label
+                          key={sub.id}
+                          className={`flex items-start gap-2 p-2.5 rounded-xl border text-xs cursor-pointer ${
+                            active ? 'bg-white border-indigo-500 shadow-xs' : 'bg-white/60 border-slate-200'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={active}
+                            onChange={() =>
+                              setChosenSubjectIds((prev) =>
+                                prev.includes(sub.id) ? prev.filter((x) => x !== sub.id) : [...prev, sub.id]
+                              )
+                            }
+                            className="mt-0.5 accent-indigo-700"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-900 truncate">{sub.title.split('(')[0].trim()}</p>
+                            <p className="text-[10px] text-slate-500">Rs. {sub.feePkr.toLocaleString()}</p>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                    Select Specific Program or School Class from Directory
+                  </label>
+                  <select
+                    value={selectedProgramId}
+                    onChange={(e) => setSelectedProgramId(e.target.value)}
+                    className="w-full p-4 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-semibold focus:outline-none focus:border-red-600"
+                  >
+                    {programType === 'Degree'
+                      ? ALL_DEGREES.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            [{d.level}] {d.title} — {d.duration} ({d.semesterFee})
+                          </option>
+                        ))
+                      : programType === 'Diploma'
+                      ? ALL_DIPLOMAS.map((dp) => (
+                          <option key={dp.id} value={dp.id}>
+                            [{dp.duration}] {dp.title} ({dp.totalFee})
+                          </option>
+                        ))
+                      : SCHOOL_CLASSES_SEED.map((cls) => (
+                          <option key={cls.id} value={cls.id}>
+                            [{cls.wing}] {cls.title} — {cls.urduTitle} (Rs. {cls.monthlyFeePkr.toLocaleString()}/mo)
+                          </option>
+                        ))}
+                  </select>
+                </div>
+              )}
 
               {/* Selected Program Preview Card */}
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

@@ -1,5 +1,77 @@
 [
   {
+    "id": "LOG-1797197805954",
+    "timestamp": "2026-12-13 21:36:45",
+    "action": "Admission Record Deleted",
+    "actor": "Super Admin",
+    "module": "Admissions",
+    "status": "Warning",
+    "details": "Admission application ZR-2026-8616 removed from database."
+  },
+  {
+    "id": "LOG-1797197805949",
+    "timestamp": "2026-12-13 21:36:45",
+    "action": "Subject Enrollment Deleted",
+    "actor": "Super Admin",
+    "module": "Subjects",
+    "status": "Warning",
+    "details": "Removed subject enrollment Test Custom Student (ZRA-SUBJ-2026-124)."
+  },
+  {
+    "id": "LOG-1797197805943",
+    "timestamp": "2026-12-13 21:36:45",
+    "action": "New Admission Submitted",
+    "actor": "Test Custom Admission",
+    "module": "Admissions",
+    "status": "Success",
+    "details": "Application ZR-2026-8616 submitted for Custom Subjects: Physics + Astrophysics."
+  },
+  {
+    "id": "LOG-1797197805918",
+    "timestamp": "2026-12-13 21:36:45",
+    "action": "Student Updated Own Subject Choices",
+    "actor": "Test Custom Student",
+    "module": "Subjects",
+    "status": "Success",
+    "details": "Updated ZRA-SUBJ-2026-124 (2 subjects, Rs. 18,000)."
+  },
+  {
+    "id": "LOG-1797197805909",
+    "timestamp": "2026-12-13 21:36:45",
+    "action": "Custom Student Subject Plan Saved",
+    "actor": "Test Custom Student",
+    "module": "Subjects",
+    "status": "Success",
+    "details": "Test Custom Student (ZRA-SUBJ-2026-124) chose 2 subject(s) — Fee Rs. 17,000."
+  },
+  {
+    "id": "LOG-1797197805886",
+    "timestamp": "2026-12-13 21:36:45",
+    "action": "Subject Enrollment Deleted",
+    "actor": "Super Admin",
+    "module": "Subjects",
+    "status": "Warning",
+    "details": "Removed subject enrollment Test Custom Student (ZRA-SUBJ-2026-857)."
+  },
+  {
+    "id": "LOG-1797197788035",
+    "timestamp": "2026-12-13 21:36:28",
+    "action": "Student Updated Own Subject Choices",
+    "actor": "Test Custom Student",
+    "module": "Subjects",
+    "status": "Success",
+    "details": "Updated ZRA-SUBJ-2026-857 (2 subjects, Rs. 18,000)."
+  },
+  {
+    "id": "LOG-1797197788000",
+    "timestamp": "2026-12-13 21:36:28",
+    "action": "Custom Student Subject Plan Saved",
+    "actor": "Test Custom Student",
+    "module": "Subjects",
+    "status": "Success",
+    "details": "Test Custom Student (ZRA-SUBJ-2026-857) chose 2 subject(s) — Fee Rs. 17,000."
+  },
+  {
     "id": "LOG-1797185320102",
     "timestamp": "2026-12-13 18:08:40",
     "action": "Individual Subject Removed",

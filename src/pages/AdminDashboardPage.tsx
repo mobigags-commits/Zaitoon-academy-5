@@ -2086,12 +2086,29 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap gap-1">
-                            {enr.subjectTitles.map((t, i) => (
-                              <span key={i} className="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-200">
-                                {t.split('(')[0].trim()}
-                              </span>
-                            ))}
+                            {enr.subjectTitles.map((t, i) => {
+                              const isCustom = t.includes('(Custom Choice)');
+                              return (
+                                <span
+                                  key={i}
+                                  className={`px-2 py-0.5 rounded text-[10px] ${
+                                    isCustom
+                                      ? 'bg-amber-500/20 text-amber-200 border border-amber-500/40 font-semibold'
+                                      : 'bg-slate-800 text-slate-200'
+                                  }`}
+                                >
+                                  {isCustom ? `${t.replace(' (Custom Choice)', '')} ★` : t.split('(')[0].trim()}
+                                </span>
+                              );
+                            })}
                           </div>
+                          {(enr.preferredTiming || enr.studyGoal) && (
+                            <div className="text-[10px] text-slate-400 mt-1.5">
+                              {enr.preferredTiming && <span>Timing: {enr.preferredTiming}</span>}
+                              {enr.preferredTiming && enr.studyGoal && <span> • </span>}
+                              {enr.studyGoal && <span>Goal: {enr.studyGoal}</span>}
+                            </div>
+                          )}
                         </td>
                         <td className="px-4 py-3">
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${

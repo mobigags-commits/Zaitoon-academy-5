@@ -18,7 +18,8 @@ import {
   ArrowRight,
   GraduationCap,
   Layers,
-  Filter
+  Filter,
+  Sliders
 } from 'lucide-react';
 
 interface SubjectsPageProps {
@@ -42,7 +43,7 @@ const ALPHABET = ['All', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
 export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
   const [subjects, setSubjects] = useState<WorldSubject[]>(WORLD_SUBJECTS_SEED);
   const [enrollments, setEnrollments] = useState<SubjectEnrollmentRecord[]>([]);
-  const [activeTab, setActiveTab] = useState<'browse' | 'enroll' | 'roster'>('browse');
+  const [activeTab, setActiveTab] = useState<'browse' | 'enroll' | 'my-plan' | 'roster'>('browse');
   const [isLoading, setIsLoading] = useState(true);
 
   // Filters
@@ -55,8 +56,12 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
   // Syllabus modal
   const [modalSubject, setModalSubject] = useState<WorldSubject | null>(null);
 
-  // Enrollment form state
+  // Enrollment form state (catalog + student's own custom subjects)
   const [selectedSubjectIds, setSelectedSubjectIds] = useState<string[]>(['sub-phy', 'sub-py']);
+  const [customSubjectDraft, setCustomSubjectDraft] = useState('');
+  const [customSelectedSubjects, setCustomSelectedSubjects] = useState<string[]>([]);
+  const [preferredTiming, setPreferredTiming] = useState('Flexible Morning / Evening');
+  const [studyGoal, setStudyGoal] = useState('Custom Self-Selected Subject Mix');
   const [studentName, setStudentName] = useState('');
   const [fatherName, setFatherName] = useState('');
   const [phone, setPhone] = useState('');
@@ -66,6 +71,18 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
   const [isSubmittingEnroll, setIsSubmittingEnroll] = useState(false);
   const [enrollError, setEnrollError] = useState<string | null>(null);
   const [submittedReceipt, setSubmittedReceipt] = useState<SubjectEnrollmentRecord | null>(null);
+
+  // Student Self-Service "My Subject Choices" Editor state
+  const [planLookupQuery, setPlanLookupQuery] = useState('ZRA-SUBJ-2026-101');
+  const [loadedPlan, setLoadedPlan] = useState<SubjectEnrollmentRecord | null>(null);
+  const [editSubjectIds, setEditSubjectIds] = useState<string[]>([]);
+  const [editCustomSubjects, setEditCustomSubjects] = useState<string[]>([]);
+  const [editCustomDraft, setEditCustomDraft] = useState('');
+  const [editTiming, setEditTiming] = useState('Flexible Morning / Evening');
+  const [isLookingUpPlan, setIsLookingUpPlan] = useState(false);
+  const [isSavingPlan, setIsSavingPlan] = useState(false);
+  const [planMessage, setPlanMessage] = useState<string | null>(null);
+  const [planError, setPlanError] = useState<string | null>(null);
 
   // Custom subject creation state
   const [showAddSubjectForm, setShowAddSubjectForm] = useState(false);
@@ -131,9 +148,13 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
   );
 
   const totalSelectedFee = useMemo(
-    () => selectedSubjectObjects.reduce((sum, s) => sum + (Number(s.feePkr) || 0), 0),
-    [selectedSubjectObjects]
+    () =>
+      selectedSubjectObjects.reduce((sum, s) => sum + (Number(s.feePkr) || 0), 0) +
+      customSelectedSubjects.length * 8500,
+    [selectedSubjectObjects, customSelectedSubjects]
   );
+
+  const totalChosenSubjectsCount = selectedSubjectIds.length + customSelectedSubjects.length;
 
   const filteredRoster = useMemo(() => {
     const q = rosterSearch.trim().toLowerCase();
@@ -153,6 +174,67 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
     );
   };
 
+  const handleAddCustomChoice = () => {
+    const clean = customSubjectDraft.trim();
+    if (!clean) return;
+    if (!customSelectedSubjects.some((c) => c.toLowerCase() === clean.toLowerCase())) {
+      setCustomSelectedSubjects((prev) => [...prev, clean]);
+    }
+    setCustomSubjectDraft('');
+  };
+
+  const handleLookupStudentPlan = async (queryOverride?: string) => {
+    const q = (queryOverride ?? planLookupQuery).trim();
+    if (!q) return;
+    setIsLookingUpPlan(true);
+    setPlanError(null);
+    setPlanMessage(null);
+    try {
+      const results = await apiClient.getSubjectEnrollments({ q });
+      const exact =
+        results.find((r) => r.rollNumber.toLowerCase() === q.toLowerCase() || r.enrollmentId.toLowerCase() === q.toLowerCase()) ||
+        results[0];
+      if (!exact) {
+        setLoadedPlan(null);
+        setPlanError('No student subject record found for this Roll No or Phone. Submit a new enrollment first or try ZRA-SUBJ-2026-101.');
+        return;
+      }
+      setLoadedPlan(exact);
+      setEditSubjectIds(exact.subjectIds || []);
+      setEditCustomSubjects(exact.customSubjects || []);
+      setEditTiming(exact.preferredTiming || 'Flexible Morning / Evening');
+    } catch (err: any) {
+      setPlanError(err.message || 'Unable to fetch student subject plan.');
+    } finally {
+      setIsLookingUpPlan(false);
+    }
+  };
+
+  const handleSaveStudentPlan = async () => {
+    if (!loadedPlan || isSavingPlan) return;
+    if (editSubjectIds.length === 0 && editCustomSubjects.length === 0) {
+      setPlanError('Please keep at least one catalog or custom subject.');
+      return;
+    }
+    setIsSavingPlan(true);
+    setPlanError(null);
+    setPlanMessage(null);
+    try {
+      const updated = await apiClient.updateSubjectEnrollment(loadedPlan.enrollmentId, {
+        subjectIds: editSubjectIds,
+        customSubjects: editCustomSubjects,
+        preferredTiming: editTiming
+      });
+      setLoadedPlan(updated);
+      setEnrollments((prev) => prev.map((e) => (e.enrollmentId === updated.enrollmentId ? updated : e)));
+      setPlanMessage(`Saved! Your chosen ${updated.subjectTitles.length} subject(s) are now permanently updated in the database.`);
+    } catch (err: any) {
+      setPlanError(err.message || 'Failed to save updated subject choices.');
+    } finally {
+      setIsSavingPlan(false);
+    }
+  };
+
   const handleEnrollJump = (id: string) => {
     if (!selectedSubjectIds.includes(id)) {
       setSelectedSubjectIds((prev) => [...prev, id]);
@@ -170,8 +252,8 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
       setEnrollError('Please fill Student Name, Father Name, and WhatsApp / Phone Number.');
       return;
     }
-    if (selectedSubjectIds.length === 0) {
-      setEnrollError('Please select at least one individual subject to enroll.');
+    if (selectedSubjectIds.length === 0 && customSelectedSubjects.length === 0) {
+      setEnrollError('Please select or type at least one subject of your choice to enroll.');
       return;
     }
 
@@ -183,6 +265,9 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
         phone: phone.trim(),
         email: email.trim(),
         subjectIds: selectedSubjectIds,
+        customSubjects: customSelectedSubjects,
+        preferredTiming,
+        studyGoal,
         deliveryMode,
         campus
       });
@@ -278,10 +363,10 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
                 Pick one or multiple individual subjects from any field worldwide without enrolling in a full 4-year degree. Supported for School, O/A-Level, Matric, FSc, BS, MS & Global Learners with live backend enrollment & verified certificates.
               </p>
 
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="flex flex-wrap gap-2.5 pt-2">
                 <button
                   onClick={() => setActiveTab('browse')}
-                  className={`px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 cursor-pointer transition ${
+                  className={`px-4 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition ${
                     activeTab === 'browse'
                       ? 'bg-amber-400 text-slate-950 shadow-lg'
                       : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'
@@ -292,25 +377,39 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
                 </button>
                 <button
                   onClick={() => setActiveTab('enroll')}
-                  className={`px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 cursor-pointer transition ${
+                  className={`px-4 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition ${
                     activeTab === 'enroll'
                       ? 'bg-amber-400 text-slate-950 shadow-lg'
                       : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg'
                   }`}
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>Enroll in Selected ({selectedSubjectIds.length})</span>
+                  <span>Build My Subject Plan ({totalChosenSubjectsCount})</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setActiveTab('my-plan');
+                    if (!loadedPlan) handleLookupStudentPlan('ZRA-SUBJ-2026-101');
+                  }}
+                  className={`px-4 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition ${
+                    activeTab === 'my-plan'
+                      ? 'bg-amber-400 text-slate-950 shadow-lg'
+                      : 'bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-400/40'
+                  }`}
+                >
+                  <Sliders className="w-4 h-4" />
+                  <span>Modify My Choices</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('roster')}
-                  className={`px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 cursor-pointer transition ${
+                  className={`px-4 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition ${
                     activeTab === 'roster'
                       ? 'bg-amber-400 text-slate-950 shadow-lg'
                       : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'
                   }`}
                 >
                   <PlusCircle className="w-4 h-4" />
-                  <span>Roster & Add Custom Subject</span>
+                  <span>Roster & Add Subject</span>
                 </button>
               </div>
             </div>
@@ -437,17 +536,20 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
             </div>
 
             {/* Selected Cart Bar */}
-            {selectedSubjectIds.length > 0 && (
+            {totalChosenSubjectsCount > 0 && (
               <div className="p-4 rounded-2xl bg-gradient-to-r from-[#8B0000] to-[#5e0410] text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
                 <div>
                   <p className="text-sm font-bold flex items-center gap-2">
                     <Layers className="w-4 h-4 text-amber-300" />
                     <span>
-                      {selectedSubjectIds.length} Subject(s) Selected — Combined Fee: Rs. {totalSelectedFee.toLocaleString()}
+                      {totalChosenSubjectsCount} Subject(s) Selected — Combined Fee: Rs. {totalSelectedFee.toLocaleString()}
                     </span>
                   </p>
                   <p className="text-xs text-rose-200 mt-0.5 truncate max-w-2xl">
-                    {selectedSubjectObjects.map((s) => s.title.split('(')[0].trim()).join(' • ')}
+                    {[
+                      ...selectedSubjectObjects.map((s) => s.title.split('(')[0].trim()),
+                      ...customSelectedSubjects
+                    ].join(' • ')}
                   </p>
                 </div>
                 <button
@@ -748,9 +850,39 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
                   </div>
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold mb-1.5">Preferred Batch Timing</label>
+                    <select
+                      value={preferredTiming}
+                      onChange={(e) => setPreferredTiming(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:border-red-700 focus:outline-none"
+                    >
+                      <option value="Flexible Morning / Evening">Flexible Morning / Evening</option>
+                      <option value="Morning (08:30 AM – 01:00 PM)">Morning (08:30 AM – 01:00 PM)</option>
+                      <option value="Afternoon (02:00 PM – 05:30 PM)">Afternoon (02:00 PM – 05:30 PM)</option>
+                      <option value="Evening (06:00 PM – 09:30 PM)">Evening (06:00 PM – 09:30 PM)</option>
+                      <option value="Weekend Fast-Track (Sat–Sun)">Weekend Fast-Track (Sat–Sun)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold mb-1.5">Study Purpose / Track</label>
+                    <select
+                      value={studyGoal}
+                      onChange={(e) => setStudyGoal(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:border-red-700 focus:outline-none"
+                    >
+                      <option value="Custom Self-Selected Subject Mix">Custom Self-Selected Subject Mix (اپنی مرضی کے مضامین)</option>
+                      <option value="Matric / FSc / O-A Level Prep">Matric / FSc / O-A Level Exam Prep</option>
+                      <option value="University Credit & Skill Upgrade">University Credit & Career Skill Upgrade</option>
+                      <option value="Language & International Certification">Language & International Certification</option>
+                    </select>
+                  </div>
+                </div>
+
                 <button
                   type="submit"
-                  disabled={isSubmittingEnroll || selectedSubjectIds.length === 0}
+                  disabled={isSubmittingEnroll || totalChosenSubjectsCount === 0}
                   className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#8B0000] to-red-700 hover:from-red-800 hover:to-red-600 disabled:opacity-50 text-white font-black text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition"
                 >
                   {isSubmittingEnroll ? (
@@ -762,7 +894,7 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
                     <>
                       <CheckCircle2 className="w-4 h-4 text-amber-300" />
                       <span>
-                        Confirm Enrollment ({selectedSubjectIds.length} Subject{selectedSubjectIds.length === 1 ? '' : 's'} — Rs. {totalSelectedFee.toLocaleString()})
+                        Confirm My Subject Plan ({totalChosenSubjectsCount} Subject{totalChosenSubjectsCount === 1 ? '' : 's'} — Rs. {totalSelectedFee.toLocaleString()})
                       </span>
                     </>
                   )}
@@ -770,19 +902,68 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
               </form>
             </div>
 
-            {/* Right Column: Multi-Subject Picker */}
+            {/* Right Column: Multi-Subject Picker + Custom Student Choice Input */}
             <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-black">Pick Individual Subjects</h3>
-                  <p className="text-xs text-slate-500">Select 1 or multiple standalone subjects</p>
+                  <h3 className="text-base font-black">Pick or Type Your Own Subjects</h3>
+                  <p className="text-xs text-slate-500">اپنی مرضی سے کوئی بھی مضمون منتخب کریں یا خود لکھ کر شامل کریں</p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-300 text-xs font-bold">
                   Rs. {totalSelectedFee.toLocaleString()}
                 </span>
               </div>
 
-              <div className="max-h-[420px] overflow-y-auto space-y-2 pr-1">
+              {/* Type Any Custom Subject of Choice */}
+              <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700/60 space-y-2">
+                <label className="block text-[11px] font-bold text-amber-900 dark:text-amber-200">
+                  Add Any Subject of Your Own Choice (Rs. 8,500 / subject)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={customSubjectDraft}
+                    onChange={(e) => setCustomSubjectDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddCustomChoice();
+                      }
+                    }}
+                    placeholder="e.g. Urdu Literature, Robotics, Tajweed, Spanish..."
+                    className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-amber-300 dark:border-slate-700 text-xs focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddCustomChoice}
+                    className="px-3.5 py-2 rounded-xl bg-[#8B0000] hover:bg-red-800 text-white font-bold text-xs cursor-pointer shrink-0"
+                  >
+                    + Add
+                  </button>
+                </div>
+                {customSelectedSubjects.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {customSelectedSubjects.map((cs) => (
+                      <span
+                        key={cs}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#8B0000] text-white text-[11px] font-bold"
+                      >
+                        <span>{cs}</span>
+                        <button
+                          type="button"
+                          onClick={() => setCustomSelectedSubjects((prev) => prev.filter((item) => item !== cs))}
+                          className="hover:text-amber-300 cursor-pointer"
+                          aria-label={`Remove ${cs}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="max-h-[360px] overflow-y-auto space-y-2 pr-1">
                 {subjects.map((sub) => {
                   const checked = selectedSubjectIds.includes(sub.id);
                   return (
@@ -814,6 +995,189 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
                 })}
               </div>
             </div>
+          </div>
+        )}
+
+        {/* TAB 3: STUDENT SELF-SERVICE "MODIFY MY SUBJECT CHOICES" */}
+        {activeTab === 'my-plan' && (
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+              <div>
+                <h2 className="text-2xl font-black flex items-center gap-2">
+                  <Sliders className="w-6 h-6 text-[#8B0000] dark:text-amber-400" />
+                  <span>Modify My Subject Choices (اپنی مرضی کے مضامین تبدیل کریں)</span>
+                </h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  Enter your Roll Number or Phone Number to load your backend enrollment and add/drop any subjects of your own choice anytime.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={planLookupQuery}
+                  onChange={(e) => setPlanLookupQuery(e.target.value)}
+                  placeholder="Roll No (ZRA-SUBJ-2026-101) or Phone"
+                  className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs w-56"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleLookupStudentPlan()}
+                  disabled={isLookingUpPlan}
+                  className="px-4 py-2.5 rounded-xl bg-[#8B0000] hover:bg-red-800 text-white font-bold text-xs cursor-pointer"
+                >
+                  {isLookingUpPlan ? 'Loading...' : 'Load My Plan'}
+                </button>
+              </div>
+            </div>
+
+            {planMessage && (
+              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{planMessage}</span>
+              </div>
+            )}
+            {planError && (
+              <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 text-rose-700 dark:text-rose-300 text-xs font-semibold">
+                {planError}
+              </div>
+            )}
+
+            {loadedPlan && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-5 p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="text-[11px] font-mono font-bold text-[#8B0000] dark:text-amber-400">
+                        {loadedPlan.rollNumber}
+                      </span>
+                      <h3 className="text-lg font-black">{loadedPlan.studentName}</h3>
+                      <p className="text-xs text-slate-500">s/o {loadedPlan.fatherName} • {loadedPlan.phone}</p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                      {loadedPlan.status}
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Preferred Class Timing</label>
+                    <select
+                      value={editTiming}
+                      onChange={(e) => setEditTiming(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs"
+                    >
+                      <option value="Flexible Morning / Evening">Flexible Morning / Evening</option>
+                      <option value="Morning (08:30 AM – 01:00 PM)">Morning (08:30 AM – 01:00 PM)</option>
+                      <option value="Afternoon (02:00 PM – 05:30 PM)">Afternoon (02:00 PM – 05:30 PM)</option>
+                      <option value="Evening (06:00 PM – 09:30 PM)">Evening (06:00 PM – 09:30 PM)</option>
+                      <option value="Weekend Fast-Track (Sat–Sun)">Weekend Fast-Track (Sat–Sun)</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-xs font-bold">Add Custom Subject Name</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={editCustomDraft}
+                        onChange={(e) => setEditCustomDraft(e.target.value)}
+                        placeholder="Add any custom subject..."
+                        className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const c = editCustomDraft.trim();
+                          if (c && !editCustomSubjects.includes(c)) {
+                            setEditCustomSubjects((prev) => [...prev, c]);
+                          }
+                          setEditCustomDraft('');
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-[#8B0000] text-white text-xs font-bold cursor-pointer"
+                      >
+                        + Add
+                      </button>
+                    </div>
+                    {editCustomSubjects.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {editCustomSubjects.map((cs) => (
+                          <span
+                            key={cs}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-bold"
+                          >
+                            <span>{cs}</span>
+                            <button
+                              type="button"
+                              onClick={() => setEditCustomSubjects((prev) => prev.filter((item) => item !== cs))}
+                              className="cursor-pointer"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                      <span className="text-[11px] text-slate-500 block">Updated Plan Fee</span>
+                      <span className="text-lg font-black text-[#8B0000] dark:text-amber-300">
+                        Rs.{' '}
+                        {(
+                          subjects
+                            .filter((s) => editSubjectIds.includes(s.id))
+                            .reduce((sum, s) => sum + Number(s.feePkr || 0), 0) +
+                          editCustomSubjects.length * 8500
+                        ).toLocaleString()}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleSaveStudentPlan}
+                      disabled={isSavingPlan}
+                      className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer flex items-center gap-1.5"
+                    >
+                      {isSavingPlan ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                      <span>Save Updated Choices</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7 space-y-2 max-h-[400px] overflow-y-auto pr-1">
+                  <p className="text-xs font-bold text-slate-500">Toggle Catalog Subjects ({editSubjectIds.length} active):</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {subjects.map((sub) => {
+                      const active = editSubjectIds.includes(sub.id);
+                      return (
+                        <label
+                          key={sub.id}
+                          className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer text-xs ${
+                            active
+                              ? 'bg-red-50 dark:bg-red-950/40 border-red-400 dark:border-red-700'
+                              : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={active}
+                            onChange={() =>
+                              setEditSubjectIds((prev) =>
+                                prev.includes(sub.id) ? prev.filter((id) => id !== sub.id) : [...prev, sub.id]
+                              )
+                            }
+                            className="mt-0.5 accent-[#8B0000]"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-bold leading-snug">{sub.title}</p>
+                            <p className="text-[10px] text-slate-500">Rs. {sub.feePkr.toLocaleString()}</p>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

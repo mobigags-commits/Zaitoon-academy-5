@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { PageId } from '../types';
+import React, { useState, useEffect } from 'react';
+import { PageId, SubjectEnrollmentRecord } from '../types';
+import { WORLD_SUBJECTS_SEED } from '../data/worldSubjectsData';
+import { apiClient } from '../utils/apiClient';
 import {
   LayoutDashboard,
   BookOpen,
@@ -13,7 +15,10 @@ import {
   User,
   Bell,
   Download,
-  AlertCircle
+  AlertCircle,
+  PlusCircle,
+  X,
+  Sliders
 } from 'lucide-react';
 
 interface LMSPortalPageProps {
@@ -33,6 +38,55 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
   const [selectedAssignmentId, setSelectedAssignmentId] = useState<string | null>(null);
   const [solutionNotes, setSolutionNotes] = useState('');
   const [solutionFileName, setSolutionFileName] = useState('');
+
+  // Student Custom Subject Choice Plan (Backend Synced)
+  const [rollLookup, setRollLookup] = useState('ZRA-SUBJ-2026-101');
+  const [studentPlan, setStudentPlan] = useState<SubjectEnrollmentRecord | null>(null);
+  const [chosenIds, setChosenIds] = useState<string[]>([]);
+  const [customChoices, setCustomChoices] = useState<string[]>([]);
+  const [customInput, setCustomInput] = useState('');
+  const [isSavingSubjects, setIsSavingSubjects] = useState(false);
+  const [lmsSubjectNotice, setLmsSubjectNotice] = useState<string | null>(null);
+
+  const loadStudentSubjectPlan = async (query: string) => {
+    try {
+      const list = await apiClient.getSubjectEnrollments({ q: query });
+      const found = list.find((e) => e.rollNumber.toLowerCase() === query.toLowerCase()) || list[0];
+      if (found) {
+        setStudentPlan(found);
+        setChosenIds(found.subjectIds || []);
+        setCustomChoices(found.customSubjects || []);
+      }
+    } catch {
+      // ignore offline
+    }
+  };
+
+  useEffect(() => {
+    loadStudentSubjectPlan('ZRA-SUBJ-2026-101');
+  }, []);
+
+  const handleSaveLmsSubjects = async () => {
+    if (!studentPlan || isSavingSubjects) return;
+    if (chosenIds.length === 0 && customChoices.length === 0) {
+      setLmsSubjectNotice('Please select or type at least one subject.');
+      return;
+    }
+    setIsSavingSubjects(true);
+    try {
+      const updated = await apiClient.updateSubjectEnrollment(studentPlan.enrollmentId, {
+        subjectIds: chosenIds,
+        customSubjects: customChoices
+      });
+      setStudentPlan(updated);
+      setLmsSubjectNotice(`Updated! ${updated.subjectTitles.length} chosen subject(s) saved permanently to backend.`);
+      setTimeout(() => setLmsSubjectNotice(null), 4000);
+    } catch {
+      setLmsSubjectNotice('Could not update subject choices right now.');
+    } finally {
+      setIsSavingSubjects(false);
+    }
+  };
 
   const handleDownloadLectureSlides = () => {
     const safeTitle = activeLectureTitle.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
@@ -154,9 +208,154 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Tab 1: Enrolled Courses */}
+        {/* Tab 1: Enrolled Courses + Student Custom Subject Choices */}
         {activeTab === 'courses' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="space-y-8">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-red-700">
+                    Apni Marzi Ke Subjects (Backend Synchronized)
+                  </span>
+                  <h3 className="text-xl font-black text-slate-900 flex items-center gap-2 mt-0.5">
+                    <Sliders className="w-5 h-5 text-red-700" />
+                    <span>Choose & Manage Your Own Subjects</span>
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    اپنی مرضی سے مضامین شامل یا تبدیل کریں — تمام تبدیلیاں براہ راست ڈیٹا بیس میں محفوظ ہوتی ہیں۔
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={rollLookup}
+                    onChange={(e) => setRollLookup(e.target.value)}
+                    placeholder="Roll No (ZRA-SUBJ-2026-101)"
+                    className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs w-48"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => loadStudentSubjectPlan(rollLookup)}
+                    className="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Load
+                  </button>
+                </div>
+              </div>
+
+              {lmsSubjectNotice && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+                  {lmsSubjectNotice}
+                </div>
+              )}
+
+              {studentPlan && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs">
+                    <div>
+                      <span className="font-mono font-bold text-red-700">{studentPlan.rollNumber}</span> •{' '}
+                      <strong>{studentPlan.studentName}</strong>
+                    </div>
+                    <div className="font-bold text-slate-700">
+                      Active Subjects: {chosenIds.length + customChoices.length} • Fee: Rs. {studentPlan.totalFeePkr.toLocaleString()}
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={customInput}
+                      onChange={(e) => setCustomInput(e.target.value)}
+                      placeholder="Type any custom subject you want to keep (e.g. Arabic Grammar, Robotics, Urdu)..."
+                      className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const clean = customInput.trim();
+                        if (clean && !customChoices.includes(clean)) {
+                          setCustomChoices((prev) => [...prev, clean]);
+                        }
+                        setCustomInput('');
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-xs flex items-center gap-1 cursor-pointer"
+                    >
+                      <PlusCircle className="w-3.5 h-3.5" />
+                      <span>Add My Subject</span>
+                    </button>
+                  </div>
+
+                  {customChoices.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {customChoices.map((cs) => (
+                        <span
+                          key={cs}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-bold"
+                        >
+                          <span>{cs}</span>
+                          <button
+                            type="button"
+                            onClick={() => setCustomChoices((prev) => prev.filter((x) => x !== cs))}
+                            className="cursor-pointer"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1">
+                    {WORLD_SUBJECTS_SEED.map((sub) => {
+                      const active = chosenIds.includes(sub.id);
+                      return (
+                        <label
+                          key={sub.id}
+                          className={`flex items-start gap-2 p-2.5 rounded-xl border text-xs cursor-pointer ${
+                            active ? 'bg-red-50 border-red-400' : 'bg-slate-50 border-slate-200'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={active}
+                            onChange={() =>
+                              setChosenIds((prev) =>
+                                prev.includes(sub.id) ? prev.filter((id) => id !== sub.id) : [...prev, sub.id]
+                              )
+                            }
+                            className="mt-0.5 accent-red-700"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-900 truncate">{sub.title.split('(')[0].trim()}</p>
+                            <p className="text-[10px] text-slate-500">Rs. {sub.feePkr.toLocaleString()}</p>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('subjects')}
+                      className="text-xs font-bold text-red-700 hover:underline cursor-pointer"
+                    >
+                      Open Full World Subjects Portal &rarr;
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveLmsSubjects}
+                      disabled={isSavingSubjects}
+                      className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer"
+                    >
+                      {isSavingSubjects ? 'Saving to Backend...' : 'Save My Subject Choices to Backend'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               {
                 code: 'CS-401',
@@ -236,6 +435,7 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
                 </div>
               </div>
             ))}
+            </div>
           </div>
         )}
 

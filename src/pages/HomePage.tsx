@@ -134,7 +134,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   id="hero-explore-subjects"
                 >
                   <Layers className="w-5 h-5 text-amber-300" />
-                  <span>Individual World Subjects</span>
+                  <span>Choose Your Own Subjects</span>
                 </a>
               </div>
 
@@ -559,13 +559,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
             <div>
               <span className="text-xs font-bold text-amber-300 uppercase tracking-widest">
-                Standalone Single-Subject Admissions
+                Flexible Self-Selected Plan • اپنی مرضی کے مضامین خود منتخب کریں
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
-                All The World's Individual Subjects
+                All The World's Individual Subjects (Pick Your Own Plan)
               </h2>
               <p className="text-rose-200 text-sm mt-1">
-                دنیا بھر کے تمام الگ الگ مضامین — فزکس، کیمسٹری، بائیولوجی، اے آئی، پائتھن، طب، قانون، عربی و انگریزی میں علیحدہ داخلہ
+                طلباء اپنی مرضی سے کسی بھی عالمی مضمون کو منتخب کریں یا اپنا نیا مضمون ٹائپ کر کے بیک اینڈ میں محفوظ و تبدیل کریں
               </p>
             </div>
             <a
@@ -573,7 +573,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               onClick={(e) => { e.preventDefault(); onNavigate('subjects'); }}
               className="inline-flex items-center gap-2 text-sm font-bold text-amber-300 hover:text-white transition-colors cursor-pointer"
             >
-              <span>Browse All {WORLD_SUBJECTS_SEED.length}+ World Subjects</span>
+              <span>Build or Modify Your Subject Plan ({WORLD_SUBJECTS_SEED.length}+)</span>
               <ArrowRight className="w-4 h-4" />
             </a>
           </div>

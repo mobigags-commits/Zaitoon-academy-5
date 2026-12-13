@@ -188,7 +188,8 @@ export interface AdmissionApplication {
   email: string;
   phone: string;
   selectedProgram: string;
-  programType: 'Degree' | 'Diploma' | 'School (PG-10th)';
+  programType: 'Degree' | 'Diploma' | 'School (PG-10th)' | 'Custom Subjects';
+  customSubjects?: string[];
   deliveryMode: '100% Online Live Classes (Global/Remote)' | 'On-Campus Physical' | 'Hybrid Blended';
   onlineTimezonePreference?: string;
   campusPreference: string;
@@ -366,6 +367,9 @@ export interface SubjectEnrollmentRecord {
   email: string;
   subjectIds: string[];
   subjectTitles: string[];
+  customSubjects?: string[];
+  preferredTiming?: string;
+  studyGoal?: string;
   totalFeePkr: number;
   deliveryMode: '100% Online Live Classes' | 'On-Campus Physical' | 'Hybrid Blended';
   campus: string;
