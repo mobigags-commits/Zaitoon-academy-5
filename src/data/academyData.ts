@@ -261,6 +261,24 @@ export const PAGES_MANIFEST: PageInfo[] = [
     subtitle: 'Admissions Pipeline, Fee & Deposit Approvals, Faculty Vetting & Master System Control',
     category: 'Institution',
     icon: 'Lock'
+  },
+  {
+    id: 'school-wing',
+    pageNumber: 30,
+    title: 'School Wing (Playgroup to 10th Class)',
+    urduTitle: 'پلے گروپ تا میٹرک (کلاس اول تا دہم)',
+    subtitle: 'Complete Schooling PG, Nursery, KG, Classes 1–8 & Matric (9th–10th) + Live Roster',
+    category: 'Academics',
+    icon: 'School'
+  },
+  {
+    id: 'subjects',
+    pageNumber: 31,
+    title: "All The World's Individual Subjects",
+    urduTitle: 'دنیا بھر کے تمام الگ الگ مضامین',
+    subtitle: 'Standalone Single-Subject Admissions in Science, AI, Medicine, Law, Languages & Humanities',
+    category: 'Academics',
+    icon: 'BookOpen'
   }
 ];
 

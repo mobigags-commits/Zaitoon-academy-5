@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { PageId } from '../types';
 import { ALL_DEGREES } from '../data/degreesData';
 import { ALL_DIPLOMAS } from '../data/diplomasData';
+import { SCHOOL_CLASSES_SEED } from '../data/schoolClassesData';
+import { WORLD_SUBJECTS_SEED } from '../data/worldSubjectsData';
 import { FACULTY_MEMBERS, NEWS_EVENTS_DATA, ALUMNI_STORIES } from '../data/academyData';
 import { PAGES_SEO_METADATA } from '../data/seoData';
 import {
@@ -113,6 +115,26 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 >
                   <Award className="w-5 h-5 text-amber-300" />
                   <span>All World Diplomas</span>
+                </a>
+
+                <a
+                  href={getPath('school-wing')}
+                  onClick={(e) => { e.preventDefault(); onNavigate('school-wing'); }}
+                  className="px-6 py-4 rounded-xl font-bold text-base bg-emerald-600/80 hover:bg-emerald-500 text-white border border-emerald-400/40 backdrop-blur-md transition-all flex items-center gap-2 cursor-pointer shadow-lg"
+                  id="hero-explore-school"
+                >
+                  <BookOpen className="w-5 h-5 text-amber-300" />
+                  <span>School: Playgroup – 10th Class</span>
+                </a>
+
+                <a
+                  href={getPath('subjects')}
+                  onClick={(e) => { e.preventDefault(); onNavigate('subjects'); }}
+                  className="px-6 py-4 rounded-xl font-bold text-base bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-400/40 backdrop-blur-md transition-all flex items-center gap-2 cursor-pointer"
+                  id="hero-explore-subjects"
+                >
+                  <Layers className="w-5 h-5 text-amber-300" />
+                  <span>Individual World Subjects</span>
                 </a>
               </div>
 
@@ -283,6 +305,22 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                         className="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-left transition-colors flex items-center justify-between group cursor-pointer"
                       >
                         <span className="font-bold text-white">3 & 6-Mo Courses</span>
+                        <ChevronRight className="w-4 h-4 text-amber-300 group-hover:translate-x-1 transition-transform" />
+                      </a>
+                      <a
+                        href={getPath('school-wing')}
+                        onClick={(e) => { e.preventDefault(); onNavigate('school-wing'); }}
+                        className="p-3 rounded-xl bg-emerald-600/40 hover:bg-emerald-600/60 border border-emerald-400/40 text-left transition-colors flex items-center justify-between group cursor-pointer"
+                      >
+                        <span className="font-bold text-amber-200">School: PG – 10th Matric</span>
+                        <ChevronRight className="w-4 h-4 text-amber-300 group-hover:translate-x-1 transition-transform" />
+                      </a>
+                      <a
+                        href={getPath('subjects')}
+                        onClick={(e) => { e.preventDefault(); onNavigate('subjects'); }}
+                        className="p-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-left transition-colors flex items-center justify-between group cursor-pointer"
+                      >
+                        <span className="font-bold text-amber-200">Individual Subjects</span>
                         <ChevronRight className="w-4 h-4 text-amber-300 group-hover:translate-x-1 transition-transform" />
                       </a>
                     </div>
@@ -467,20 +505,120 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* Institutional Highlights Grid (29 Pages Quick Launcher) */}
+      {/* Complete Schooling Section (Playgroup to 10th Class / Matric) */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-b border-red-900/60">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div>
+            <span className="text-xs font-bold text-emerald-300 uppercase tracking-widest">
+              Complete Schooling From Start to Finish
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
+              Playgroup to Class 10 (Matriculation Wing)
+            </h2>
+            <p className="text-rose-200 text-sm mt-1">
+              پلے گروپ، نرسری و پریپ سے کلاس اول، پنجم، مڈل اور میٹرک (نہم و دہم) تک مکمل تعلیمی و بیک اینڈ سسٹم
+            </p>
+          </div>
+          <a
+            href={getPath('school-wing')}
+            onClick={(e) => { e.preventDefault(); onNavigate('school-wing'); }}
+            className="inline-flex items-center gap-2 text-sm font-bold text-amber-300 hover:text-white transition-colors cursor-pointer"
+          >
+            <span>Open Complete PG–10th School Wing</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+          {SCHOOL_CLASSES_SEED.map((cls) => (
+            <a
+              key={cls.id}
+              href={getPath('school-wing')}
+              onClick={(e) => { e.preventDefault(); onNavigate('school-wing'); }}
+              className="p-4 rounded-2xl bg-gradient-to-b from-[#690514] to-[#4b030d] border border-red-700/70 hover:border-amber-400 transition-all hover:-translate-y-1 flex flex-col justify-between cursor-pointer"
+            >
+              <div>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  {cls.wing}
+                </span>
+                <h3 className="text-sm font-extrabold text-white mt-2">{cls.title}</h3>
+                <p className="text-[11px] text-amber-300 font-semibold mt-0.5">{cls.urduTitle}</p>
+              </div>
+              <div className="mt-3 pt-2 border-t border-red-800/70 flex items-center justify-between text-[11px]">
+                <span className="text-rose-200">Rs. {cls.monthlyFeePkr.toLocaleString()}/mo</span>
+                <span className="text-amber-300 font-bold">Enroll &rarr;</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* All The World's Individual Subjects Showcase */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#5c0410] border-b border-red-900/60">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+            <div>
+              <span className="text-xs font-bold text-amber-300 uppercase tracking-widest">
+                Standalone Single-Subject Admissions
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
+                All The World's Individual Subjects
+              </h2>
+              <p className="text-rose-200 text-sm mt-1">
+                دنیا بھر کے تمام الگ الگ مضامین — فزکس، کیمسٹری، بائیولوجی، اے آئی، پائتھن، طب، قانون، عربی و انگریزی میں علیحدہ داخلہ
+              </p>
+            </div>
+            <a
+              href={getPath('subjects')}
+              onClick={(e) => { e.preventDefault(); onNavigate('subjects'); }}
+              className="inline-flex items-center gap-2 text-sm font-bold text-amber-300 hover:text-white transition-colors cursor-pointer"
+            >
+              <span>Browse All {WORLD_SUBJECTS_SEED.length}+ World Subjects</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {WORLD_SUBJECTS_SEED.slice(0, 8).map((sub) => (
+              <a
+                key={sub.id}
+                href={getPath('subjects')}
+                onClick={(e) => { e.preventDefault(); onNavigate('subjects'); }}
+                className="p-4 rounded-2xl bg-[#43020b] border border-red-700/70 hover:border-amber-400 transition-all hover:-translate-y-1 flex flex-col justify-between cursor-pointer"
+              >
+                <div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                    {sub.category}
+                  </span>
+                  <h3 className="text-sm font-extrabold text-white mt-2 leading-snug">{sub.title}</h3>
+                  <p className="text-[11px] text-amber-300 font-semibold mt-0.5">{sub.urduTitle}</p>
+                </div>
+                <div className="mt-3 pt-2 border-t border-red-800/70 flex items-center justify-between text-[11px]">
+                  <span className="text-rose-200">Rs. {sub.feePkr.toLocaleString()}</span>
+                  <span className="text-amber-300 font-bold">Enroll &rarr;</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Institutional Highlights Grid (31 Pages Quick Launcher) */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-          <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">Complete 29-Page Institutional Ecosystem</span>
+          <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">Complete 31-Page Institutional Ecosystem</span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
             Explore All Academic, Faculty & Administrative Portals
           </h2>
           <p className="text-rose-200 text-sm">
-            اکیڈمی کے تمام 29 خصوصی ڈیجیٹل پورٹلز، طلباء و اساتذہ سہولیات اور ایگزیکٹو ایڈمن نظام
+            اکیڈمی کے تمام 31 خصوصی ڈیجیٹل پورٹلز، طلباء و اساتذہ سہولیات اور ایگزیکٹو ایڈمن نظام
           </p>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {[
+            { id: 'subjects', title: 'All World Subjects', icon: Layers, desc: 'Standalone Physics, AI, Law & Languages' },
+            { id: 'school-wing', title: 'School Wing (PG–10th)', icon: BookOpen, desc: 'Playgroup, Nursery, Class 1–8 & Matric' },
             { id: 'admin-portal', title: 'Executive Admin & Treasury', icon: Lock, desc: 'Admissions Pipeline & Fee Approvals' },
             { id: 'teacher-portal', title: 'Teachers & Faculty Portal', icon: GraduationCap, desc: 'Faculty Onboarding Form, Syllabus & Marks' },
             { id: 'payment-portal', title: 'Fee, Deposit & Withdraw', icon: Wallet, desc: 'Deposit, Withdraw, JazzCash, Card, Raast' },

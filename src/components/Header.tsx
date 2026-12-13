@@ -247,6 +247,32 @@ export const Header: React.FC<HeaderProps> = ({
                     </div>
                   </a>
                   <a
+                    href="/school-wing"
+                    onClick={(e) => { e.preventDefault(); handlePageSelect('school-wing'); }}
+                    className="w-full text-left px-4 py-3 hover:bg-red-50/80 flex items-start gap-3 transition-colors group"
+                  >
+                    <div className="p-2 rounded-lg bg-emerald-100 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                      <BookOpen className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-slate-900 group-hover:text-emerald-700">School Wing (Playgroup – 10th Class)</p>
+                      <p className="text-xs text-slate-500">Nursery, KG, Primary (1–5), Middle (6–8) & Matric (9–10)</p>
+                    </div>
+                  </a>
+                  <a
+                    href="/subjects"
+                    onClick={(e) => { e.preventDefault(); handlePageSelect('subjects'); }}
+                    className="w-full text-left px-4 py-3 hover:bg-red-50/80 flex items-start gap-3 transition-colors group"
+                  >
+                    <div className="p-2 rounded-lg bg-blue-100 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                      <Layers className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-slate-900 group-hover:text-blue-700">All World Individual Subjects</p>
+                      <p className="text-xs text-slate-500">Physics, AI, Python, MBBS Prep, Law, Languages & More</p>
+                    </div>
+                  </a>
+                  <a
                     href="/career-counselor"
                     onClick={(e) => { e.preventDefault(); handlePageSelect('career-counselor'); }}
                     className="w-full text-left px-4 py-3 hover:bg-red-50/80 flex items-start gap-3 transition-colors group"
@@ -262,6 +288,40 @@ export const Header: React.FC<HeaderProps> = ({
                 </div>
               )}
             </div>
+
+            <a
+              href="/school-wing"
+              onClick={(e) => { e.preventDefault(); handlePageSelect('school-wing'); }}
+              className={`px-3 py-2 rounded-lg font-bold text-sm transition-all ${
+                currentPage === 'school-wing'
+                  ? isHome
+                    ? 'bg-white/20 text-white font-bold'
+                    : 'bg-red-50 text-red-700 font-bold'
+                  : isHome
+                  ? 'text-emerald-200 hover:bg-white/10'
+                  : 'text-emerald-700 hover:bg-emerald-50'
+              }`}
+              title="Complete Schooling: Playgroup to 10th Class (Matric)"
+            >
+              School (PG–10th)
+            </a>
+
+            <a
+              href="/subjects"
+              onClick={(e) => { e.preventDefault(); handlePageSelect('subjects'); }}
+              className={`px-3 py-2 rounded-lg font-bold text-sm transition-all ${
+                currentPage === 'subjects'
+                  ? isHome
+                    ? 'bg-white/20 text-white font-bold'
+                    : 'bg-red-50 text-red-700 font-bold'
+                  : isHome
+                  ? 'text-amber-200 hover:bg-white/10'
+                  : 'text-red-700 hover:bg-red-50'
+              }`}
+              title="All The World's Individual Subjects"
+            >
+              Subjects
+            </a>
 
             <a
               href="/admissions"
@@ -362,7 +422,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <Layers className="w-4 h-4 text-amber-400" />
-                <span>All 29 Pages</span>
+                <span>All 31 Pages</span>
                 <ChevronDown className="w-3.5 h-3.5" />
               </button>
 
@@ -373,11 +433,11 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <div className="col-span-2 pb-2 border-b border-slate-100 flex items-center justify-between">
                     <div>
-                      <h4 className="font-bold text-slate-900 text-sm">Zaitoon Roots Academy — All 29 Institutional Pages</h4>
-                      <p className="text-xs text-slate-500">مکمل 29 صفحات ڈائرکٹری اور فوری نیویگیشن</p>
+                      <h4 className="font-bold text-slate-900 text-sm">Zaitoon Roots Academy — All 31 Institutional Pages</h4>
+                      <p className="text-xs text-slate-500">مکمل 31 صفحات ڈائرکٹری اور فوری نیویگیشن</p>
                     </div>
                     <span className="text-xs font-semibold px-2.5 py-1 bg-red-100 text-red-700 rounded-full">
-                      29 Comprehensive Portals
+                      31 Comprehensive Portals
                     </span>
                   </div>
 
@@ -497,7 +557,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="text-sm font-bold text-slate-300">Zaitoon Roots Academy Menu</span>
             <div className="flex items-center gap-2">
               <ThemeToggle variant="compact" />
-              <span className="text-xs px-2 py-0.5 bg-red-600 rounded text-white font-medium">29 Pages</span>
+              <span className="text-xs px-2 py-0.5 bg-red-600 rounded text-white font-medium">31 Pages</span>
             </div>
           </div>
 

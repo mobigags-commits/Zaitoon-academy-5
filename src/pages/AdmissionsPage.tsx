@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PageId } from '../types';
 import { ALL_DEGREES } from '../data/degreesData';
 import { ALL_DIPLOMAS } from '../data/diplomasData';
+import { SCHOOL_CLASSES_SEED } from '../data/schoolClassesData';
 import confetti from 'canvas-confetti';
 import { ZaitoonLogo } from '../components/ZaitoonLogo';
 import {
@@ -29,7 +30,7 @@ interface AdmissionsPageProps {
 
 export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) => {
   const [currentStep, setCurrentStep] = useState<number>(1);
-  const [programType, setProgramType] = useState<'Degree' | 'Diploma'>('Degree');
+  const [programType, setProgramType] = useState<'Degree' | 'Diploma' | 'School (PG-10th)'>('Degree');
   const [selectedProgramId, setSelectedProgramId] = useState<string>(ALL_DEGREES[0].id);
 
   // Form State
@@ -65,8 +66,14 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
 
   const selectedDegree = ALL_DEGREES.find((d) => d.id === selectedProgramId);
   const selectedDiploma = ALL_DIPLOMAS.find((d) => d.id === selectedProgramId);
+  const selectedSchoolClass = SCHOOL_CLASSES_SEED.find((c) => c.id === selectedProgramId);
 
-  const currentFee = programType === 'Degree' ? selectedDegree?.semesterFee || 'Rs. 90,000' : selectedDiploma?.totalFee || 'Rs. 60,000';
+  const currentFee =
+    programType === 'Degree'
+      ? selectedDegree?.semesterFee || 'Rs. 90,000'
+      : programType === 'Diploma'
+      ? selectedDiploma?.totalFee || 'Rs. 60,000'
+      : `Rs. ${(selectedSchoolClass?.monthlyFeePkr || 6500).toLocaleString()} / Month`;
 
   // Calculate scholarship discount
   const discountPercent = percentage >= 85 ? 50 : percentage >= 75 ? 30 : percentage >= 65 ? 15 : 0;
@@ -78,7 +85,12 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
 
     const appId = `ZR-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
     const challan = `CH-ZRA-${Math.floor(100000 + Math.random() * 900000)}`;
-    const programName = programType === 'Degree' ? selectedDegree?.title || '' : selectedDiploma?.title || '';
+    const programName =
+      programType === 'Degree'
+        ? selectedDegree?.title || ''
+        : programType === 'Diploma'
+        ? selectedDiploma?.title || ''
+        : selectedSchoolClass?.title || '';
 
     const newAppRecord = {
       applicationId: appId,
@@ -103,6 +115,21 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
     try {
       // Save permanently to backend database
       await apiClient.createAdmission(newAppRecord);
+
+      if (programType === 'School (PG-10th)' && selectedSchoolClass) {
+        await apiClient.createSchoolStudent({
+          studentName: fullName || 'Student',
+          fatherName: fatherName || 'Guardian',
+          bFormNumber: cnic || 'Pending Verification',
+          guardianPhone: phone || '0300-0000000',
+          guardianEmail: email || '',
+          classId: selectedSchoolClass.id,
+          campus,
+          previousClassOrSchool: prevDegree,
+          address,
+          challanNumber: challan
+        });
+      }
 
       setSubmittedApp({
         id: appId,
@@ -256,8 +283,25 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
                 <p className="text-xs text-slate-500 mt-1">Select whether you wish to apply for an A-Z Degree or Professional Diploma</p>
               </div>
 
-              {/* Degree vs Diploma Toggle */}
-              <div className="grid grid-cols-2 gap-4">
+              {/* Degree vs Diploma vs School PG-10th Toggle */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProgramType('School (PG-10th)');
+                    setSelectedProgramId(SCHOOL_CLASSES_SEED[0].id);
+                  }}
+                  className={`p-5 rounded-2xl border text-left transition-all cursor-pointer ${
+                    programType === 'School (PG-10th)'
+                      ? 'bg-emerald-50/80 border-emerald-500 ring-2 ring-emerald-500/20'
+                      : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <Sparkles className={`w-7 h-7 mb-2 ${programType === 'School (PG-10th)' ? 'text-emerald-700' : 'text-slate-500'}`} />
+                  <h4 className="font-bold text-slate-900 text-base">School (Playgroup – 10th)</h4>
+                  <p className="text-xs text-slate-500 mt-1">Playgroup, Nursery, KG, Class 1–8 & Matric (9th–10th)</p>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -296,7 +340,7 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
               {/* Program Dropdown Selection */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-                  Select Specific Program from Directory
+                  Select Specific Program or School Class from Directory
                 </label>
                 <select
                   value={selectedProgramId}
@@ -309,9 +353,15 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
                           [{d.level}] {d.title} — {d.duration} ({d.semesterFee})
                         </option>
                       ))
-                    : ALL_DIPLOMAS.map((dp) => (
+                    : programType === 'Diploma'
+                    ? ALL_DIPLOMAS.map((dp) => (
                         <option key={dp.id} value={dp.id}>
                           [{dp.duration}] {dp.title} ({dp.totalFee})
+                        </option>
+                      ))
+                    : SCHOOL_CLASSES_SEED.map((cls) => (
+                        <option key={cls.id} value={cls.id}>
+                          [{cls.wing}] {cls.title} — {cls.urduTitle} (Rs. {cls.monthlyFeePkr.toLocaleString()}/mo)
                         </option>
                       ))}
                 </select>

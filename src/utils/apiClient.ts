@@ -1,4 +1,4 @@
-import { AdmissionApplication, TeacherApplication, VerificationRecord } from '../types';
+import { AdmissionApplication, TeacherApplication, VerificationRecord, SchoolClassInfo, SchoolStudentRecord, WorldSubject, SubjectEnrollmentRecord } from '../types';
 
 export interface TreasuryItem {
   id: string;
@@ -38,6 +38,18 @@ export interface DashboardStats {
     totalWithdrawnPkr: number;
     netBalancePkr: number;
     pendingWithdrawalsCount: number;
+  };
+  schoolWing?: {
+    totalClasses: number;
+    totalSchoolStudents: number;
+    matricStudents: number;
+    totalMonthlyTuitionPkr: number;
+  };
+  worldSubjects?: {
+    totalSubjects: number;
+    totalEnrollments: number;
+    categoriesCount: number;
+    totalEnrollmentRevenuePkr: number;
   };
 }
 
@@ -333,8 +345,134 @@ class ApiClient {
     }
   }
 
+  // School Wing (Playgroup to 10th Class / Matric)
+  async getSchoolClasses(wing?: string): Promise<SchoolClassInfo[]> {
+    const query = wing && wing !== 'All' ? `?wing=${encodeURIComponent(wing)}` : '';
+    const res = await this.request<{ success: boolean; data: SchoolClassInfo[] }>(`/api/school-classes${query}`);
+    return res.data || [];
+  }
+
+  async updateSchoolClass(id: string, updates: Partial<SchoolClassInfo>): Promise<SchoolClassInfo> {
+    const res = await this.request<{ success: boolean; data: SchoolClassInfo }>(`/api/school-classes/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    });
+    return res.data;
+  }
+
+  async getSchoolStudents(params?: { classId?: string; wing?: string; q?: string }): Promise<SchoolStudentRecord[]> {
+    const search = new URLSearchParams();
+    if (params?.classId && params.classId !== 'All') search.set('classId', params.classId);
+    if (params?.wing && params.wing !== 'All') search.set('wing', params.wing);
+    if (params?.q) search.set('q', params.q);
+    const qs = search.toString() ? `?${search.toString()}` : '';
+    const res = await this.request<{ success: boolean; data: SchoolStudentRecord[] }>(`/api/school-students${qs}`);
+    return res.data || [];
+  }
+
+  async createSchoolStudent(data: Partial<SchoolStudentRecord>): Promise<SchoolStudentRecord> {
+    const res = await this.request<{ success: boolean; data: SchoolStudentRecord }>('/api/school-students', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    return res.data;
+  }
+
+  async updateSchoolStudent(id: string, updates: Partial<SchoolStudentRecord>): Promise<SchoolStudentRecord> {
+    const res = await this.request<{ success: boolean; data: SchoolStudentRecord }>(`/api/school-students/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    });
+    return res.data;
+  }
+
+  async deleteSchoolStudent(id: string): Promise<boolean> {
+    await this.request<{ success: boolean }>(`/api/school-students/${id}`, {
+      method: 'DELETE'
+    });
+    return true;
+  }
+
+  // All The World's Individual Subjects & Enrollments
+  async getSubjects(params?: { category?: string; level?: string; letter?: string; q?: string }): Promise<WorldSubject[]> {
+    const search = new URLSearchParams();
+    if (params?.category && params.category !== 'All') search.set('category', params.category);
+    if (params?.level && params.level !== 'All') search.set('level', params.level);
+    if (params?.letter && params.letter !== 'All') search.set('letter', params.letter);
+    if (params?.q) search.set('q', params.q);
+    const qs = search.toString() ? `?${search.toString()}` : '';
+    const res = await this.request<{ success: boolean; data: WorldSubject[] }>(`/api/subjects${qs}`);
+    return res.data || [];
+  }
+
+  async createSubject(data: Partial<WorldSubject>): Promise<WorldSubject> {
+    const res = await this.request<{ success: boolean; data: WorldSubject }>('/api/subjects', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    return res.data;
+  }
+
+  async updateSubject(id: string, updates: Partial<WorldSubject>): Promise<WorldSubject> {
+    const res = await this.request<{ success: boolean; data: WorldSubject }>(`/api/subjects/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    });
+    return res.data;
+  }
+
+  async deleteSubject(id: string): Promise<boolean> {
+    await this.request<{ success: boolean }>(`/api/subjects/${id}`, {
+      method: 'DELETE'
+    });
+    return true;
+  }
+
+  async getSubjectEnrollments(params?: { subjectId?: string; q?: string }): Promise<SubjectEnrollmentRecord[]> {
+    const search = new URLSearchParams();
+    if (params?.subjectId && params.subjectId !== 'All') search.set('subjectId', params.subjectId);
+    if (params?.q) search.set('q', params.q);
+    const qs = search.toString() ? `?${search.toString()}` : '';
+    const res = await this.request<{ success: boolean; data: SubjectEnrollmentRecord[] }>(`/api/subject-enrollments${qs}`);
+    return res.data || [];
+  }
+
+  async createSubjectEnrollment(data: Partial<SubjectEnrollmentRecord>): Promise<SubjectEnrollmentRecord> {
+    const res = await this.request<{ success: boolean; data: SubjectEnrollmentRecord }>('/api/subject-enrollments', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    return res.data;
+  }
+
+  async updateSubjectEnrollment(id: string, updates: Partial<SubjectEnrollmentRecord>): Promise<SubjectEnrollmentRecord> {
+    const res = await this.request<{ success: boolean; data: SubjectEnrollmentRecord }>(`/api/subject-enrollments/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    });
+    return res.data;
+  }
+
+  async deleteSubjectEnrollment(id: string): Promise<boolean> {
+    await this.request<{ success: boolean }>(`/api/subject-enrollments/${id}`, {
+      method: 'DELETE'
+    });
+    return true;
+  }
+
   // Export CSV Helper
-  getExportUrl(collection: 'admissions' | 'treasury' | 'contacts' | 'faculty' | 'verifications') {
+  getExportUrl(
+    collection:
+      | 'admissions'
+      | 'treasury'
+      | 'contacts'
+      | 'faculty'
+      | 'verifications'
+      | 'school_students'
+      | 'school_classes'
+      | 'world_subjects'
+      | 'subject_enrollments'
+  ) {
     return `/api/export-csv/${collection}`;
   }
 }

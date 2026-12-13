@@ -31,9 +31,10 @@ import {
   Trash2,
   Plus,
   MessageSquare,
-  Mail
+  Mail,
+  BookOpen
 } from 'lucide-react';
-import { PageId, AdminSession, SystemAuditLog, AdmissionApplication, TeacherApplication, VerificationRecord } from '../types';
+import { PageId, AdminSession, SystemAuditLog, AdmissionApplication, TeacherApplication, VerificationRecord, SchoolClassInfo, SchoolStudentRecord, WorldSubject, SubjectEnrollmentRecord, SubjectCategory } from '../types';
 import { apiClient, ContactMessage } from '../utils/apiClient';
 
 interface AdminDashboardPageProps {
@@ -190,9 +191,18 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
   const [selectedRole, setSelectedRole] = useState<'Super Admin' | 'Registrar General' | 'Finance Bursar' | 'System Auditor'>('Super Admin');
   const [adminName, setAdminName] = useState('Dr. Tariq Mahmood Zaitoon');
   const [loginError, setLoginError] = useState('');
-  const [activeTab, setActiveTab] = useState<'overview' | 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications' | 'security' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'school' | 'subjects' | 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications' | 'security' | 'settings'>('overview');
   const [contactsList, setContactsList] = useState<ContactMessage[]>([]);
   const [verificationsList, setVerificationsList] = useState<VerificationRecord[]>([]);
+  const [schoolClassesList, setSchoolClassesList] = useState<SchoolClassInfo[]>([]);
+  const [schoolStudentsList, setSchoolStudentsList] = useState<SchoolStudentRecord[]>([]);
+  const [schoolClassFilter, setSchoolClassFilter] = useState<string>('All');
+  const [worldSubjectsList, setWorldSubjectsList] = useState<WorldSubject[]>([]);
+  const [subjectEnrollmentsList, setSubjectEnrollmentsList] = useState<SubjectEnrollmentRecord[]>([]);
+  const [subjectCategoryFilter, setSubjectCategoryFilter] = useState<string>('All');
+  const [quickSubjectTitle, setQuickSubjectTitle] = useState('');
+  const [quickSubjectCategory, setQuickSubjectCategory] = useState<SubjectCategory>('Computing & AI');
+  const [quickSubjectFee, setQuickSubjectFee] = useState('9500');
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [dbEngineInfo, setDbEngineInfo] = useState<string>('Permanent File-Backed JSON Database (/data/db/*.json)');
 
@@ -339,13 +349,17 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
   const loadAllData = async () => {
     setIsLoadingData(true);
     try {
-      const [admissions, treasury, faculty, contacts, verifications, logs, health] = await Promise.all([
+      const [admissions, treasury, faculty, contacts, verifications, logs, schoolClasses, schoolStudents, worldSubjects, subjectEnrollments, health] = await Promise.all([
         apiClient.getAdmissions(),
         apiClient.getTreasury(),
         apiClient.getFaculty(),
         apiClient.getContacts(),
         apiClient.getVerifications(),
         apiClient.getAuditLogs(),
+        apiClient.getSchoolClasses().catch(() => []),
+        apiClient.getSchoolStudents().catch(() => []),
+        apiClient.getSubjects().catch(() => []),
+        apiClient.getSubjectEnrollments().catch(() => []),
         apiClient.getHealth().catch(() => null)
       ]);
       if (admissions && admissions.length > 0) setAdmissionsList(admissions);
@@ -354,6 +368,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
       if (contacts && contacts.length > 0) setContactsList(contacts);
       if (verifications && verifications.length > 0) setVerificationsList(verifications);
       if (logs && logs.length > 0) setAuditLogs(logs);
+      if (schoolClasses && schoolClasses.length > 0) setSchoolClassesList(schoolClasses);
+      if (schoolStudents) setSchoolStudentsList(schoolStudents);
+      if (worldSubjects) setWorldSubjectsList(worldSubjects);
+      if (subjectEnrollments) setSubjectEnrollmentsList(subjectEnrollments);
       if (health?.database?.engine) setDbEngineInfo(health.database.engine);
     } catch (err) {
       console.warn('Database live fetch error, running with local data:', err);
@@ -598,8 +616,86 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
     setTimeout(() => setActionSuccessMessage(null), 3500);
   };
 
+  // School Student Update & Delete
+  const handleUpdateSchoolStudent = async (studentId: string, updates: Partial<SchoolStudentRecord>, label: string) => {
+    try {
+      const updated = await apiClient.updateSchoolStudent(studentId, updates);
+      setSchoolStudentsList(prev => prev.map(s => (s.studentId === studentId ? updated : s)));
+      setActionSuccessMessage(label);
+    } catch (err) {
+      console.error('Update school student error:', err);
+    }
+    setTimeout(() => setActionSuccessMessage(null), 3500);
+  };
+
+  const handleDeleteSchoolStudent = async (studentId: string) => {
+    setConfirmDeleteKey(null);
+    setSchoolStudentsList(prev => prev.filter(s => s.studentId !== studentId));
+    try {
+      await apiClient.deleteSchoolStudent(studentId);
+      setActionSuccessMessage(`School student record ${studentId} deleted from database.`);
+    } catch (err) {
+      console.error('Delete school student error:', err);
+    }
+    setTimeout(() => setActionSuccessMessage(null), 3500);
+  };
+
+  // World Individual Subjects & Enrollments Handlers
+  const handleQuickAddWorldSubject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickSubjectTitle.trim()) return;
+    try {
+      const created = await apiClient.createSubject({
+        title: quickSubjectTitle.trim(),
+        category: quickSubjectCategory,
+        feePkr: Number(quickSubjectFee) || 9500
+      });
+      setWorldSubjectsList(prev => [created, ...prev]);
+      setQuickSubjectTitle('');
+      setActionSuccessMessage(`Added new global subject "${created.title}" (${created.code}) to database!`);
+      setTimeout(() => setActionSuccessMessage(null), 3500);
+    } catch (err) {
+      console.error('Add world subject error:', err);
+    }
+  };
+
+  const handleDeleteWorldSubject = async (id: string) => {
+    setConfirmDeleteKey(null);
+    setWorldSubjectsList(prev => prev.filter(s => s.id !== id));
+    try {
+      await apiClient.deleteSubject(id);
+      setActionSuccessMessage(`Subject ${id} deleted from catalog.`);
+    } catch (err) {
+      console.error('Delete subject error:', err);
+    }
+    setTimeout(() => setActionSuccessMessage(null), 3500);
+  };
+
+  const handleUpdateSubjectEnrollment = async (enrollmentId: string, updates: Partial<SubjectEnrollmentRecord>, label: string) => {
+    try {
+      const updated = await apiClient.updateSubjectEnrollment(enrollmentId, updates);
+      setSubjectEnrollmentsList(prev => prev.map(e => (e.enrollmentId === enrollmentId ? updated : e)));
+      setActionSuccessMessage(label);
+    } catch (err) {
+      console.error('Update subject enrollment error:', err);
+    }
+    setTimeout(() => setActionSuccessMessage(null), 3500);
+  };
+
+  const handleDeleteSubjectEnrollment = async (enrollmentId: string) => {
+    setConfirmDeleteKey(null);
+    setSubjectEnrollmentsList(prev => prev.filter(e => e.enrollmentId !== enrollmentId));
+    try {
+      await apiClient.deleteSubjectEnrollment(enrollmentId);
+      setActionSuccessMessage(`Subject enrollment ${enrollmentId} removed.`);
+    } catch (err) {
+      console.error('Delete subject enrollment error:', err);
+    }
+    setTimeout(() => setActionSuccessMessage(null), 3500);
+  };
+
   // Universal Export CSV via Blob (iframe-safe, never uses window.open)
-  const handleExportCSV = async (type: 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications') => {
+  const handleExportCSV = async (type: 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications' | 'school_students' | 'school_classes' | 'world_subjects' | 'subject_enrollments') => {
     const filename = `ZRA_${type}_export_${new Date().toISOString().slice(0, 10)}.csv`;
     try {
       const exportUrl = apiClient.getExportUrl(type);
@@ -855,6 +951,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
         <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-800 scrollbar-none">
           {[
             { id: 'overview', label: 'Overview Analytics', icon: TrendingUp },
+            { id: 'school', label: `School PG–10th (${schoolStudentsList.length})`, icon: GraduationCap },
+            { id: 'subjects', label: `World Subjects (${worldSubjectsList.length})`, icon: BookOpen },
             { id: 'admissions', label: `Student Admissions (${admissionsList.length})`, icon: GraduationCap },
             { id: 'treasury', label: `Treasury & Clearances (${treasuryList.length})`, icon: CreditCard },
             { id: 'faculty', label: `Faculty Dossiers (${facultyList.length})`, icon: Users },
@@ -1729,6 +1827,385 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: SCHOOL WING (PLAYGROUP TO 10TH CLASS) */}
+        {activeTab === 'school' && (
+          <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-6 animate-in fade-in">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <GraduationCap className="w-5 h-5 text-emerald-400" />
+                  <span>School Wing Management: Playgroup to 10th Class (Matric)</span>
+                </h3>
+                <p className="text-xs text-slate-400">
+                  All {schoolClassesList.length || 13} classes from Playgroup to SSC-II Matriculation • Live backend database synchronization
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <select
+                  value={schoolClassFilter}
+                  onChange={(e) => setSchoolClassFilter(e.target.value)}
+                  className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-semibold"
+                >
+                  <option value="All">All 13 Classes (PG–10th)</option>
+                  {schoolClassesList.map((c) => (
+                    <option key={c.id} value={c.id}>{c.title}</option>
+                  ))}
+                </select>
+                <button
+                  onClick={() => handleExportCSV('school_students')}
+                  className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export Students CSV</span>
+                </button>
+                <button
+                  onClick={() => onNavigate('school-wing')}
+                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs cursor-pointer"
+                >
+                  Open Public School Portal &rarr;
+                </button>
+              </div>
+            </div>
+
+            {/* 13 Classes Summary Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+              {schoolClassesList.map((cls) => (
+                <button
+                  key={cls.id}
+                  onClick={() => setSchoolClassFilter(cls.id === schoolClassFilter ? 'All' : cls.id)}
+                  className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                    schoolClassFilter === cls.id
+                      ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                  }`}
+                >
+                  <p className="text-[10px] font-bold truncate">{cls.title.split('(')[0].trim()}</p>
+                  <p className="text-[10px] text-emerald-400 font-mono">Rs. {cls.monthlyFeePkr.toLocaleString()}</p>
+                  <p className="text-[9px] text-slate-400">{cls.enrolledCount}/{cls.sectionCapacity} seats</p>
+                </button>
+              ))}
+            </div>
+
+            {/* Enrolled School Students Table */}
+            <div className="overflow-x-auto rounded-2xl border border-slate-800">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-950 text-slate-400 uppercase text-[11px]">
+                  <tr>
+                    <th className="px-4 py-3">Roll No</th>
+                    <th className="px-4 py-3">Student & Guardian</th>
+                    <th className="px-4 py-3">Class & Stream</th>
+                    <th className="px-4 py-3">Fee & Status</th>
+                    <th className="px-4 py-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800">
+                  {schoolStudentsList
+                    .filter((s) => schoolClassFilter === 'All' || s.classId === schoolClassFilter)
+                    .map((stu) => (
+                      <tr key={stu.studentId} className="hover:bg-slate-800/40">
+                        <td className="px-4 py-3 font-mono font-bold text-amber-400">{stu.rollNumber}</td>
+                        <td className="px-4 py-3">
+                          <div className="font-bold text-white">{stu.studentName}</div>
+                          <div className="text-[11px] text-slate-400">Father: {stu.fatherName} • {stu.guardianPhone}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="font-bold text-slate-200">{stu.className}</div>
+                          <div className="text-[11px] text-slate-400">{stu.streamGroup}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            stu.feeStatus === 'Paid' || stu.feeStatus === 'Scholarship Exempt'
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : 'bg-amber-500/20 text-amber-300'
+                          }`}>
+                            {stu.feeStatus} (Rs. {stu.monthlyFeePkr.toLocaleString()})
+                          </span>
+                          <div className="text-[10px] text-slate-400 mt-1">{stu.admissionStatus}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {stu.feeStatus !== 'Paid' && (
+                              <button
+                                onClick={() =>
+                                  handleUpdateSchoolStudent(
+                                    stu.studentId,
+                                    { feeStatus: 'Paid', admissionStatus: 'Enrolled & Active' },
+                                    `${stu.studentName} fee cleared & enrolled!`
+                                  )
+                                }
+                                className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] cursor-pointer"
+                              >
+                                Mark Fee Paid
+                              </button>
+                            )}
+                            {confirmDeleteKey === `stu-${stu.studentId}` ? (
+                              <>
+                                <button
+                                  onClick={() => handleDeleteSchoolStudent(stu.studentId)}
+                                  className="px-2 py-1 rounded bg-rose-600 text-white font-bold text-[10px] cursor-pointer"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  onClick={() => setConfirmDeleteKey(null)}
+                                  className="px-2 py-1 rounded bg-slate-700 text-slate-300 text-[10px] cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                onClick={() => setConfirmDeleteKey(`stu-${stu.studentId}`)}
+                                className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 cursor-pointer"
+                                title="Delete Student"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: WORLD INDIVIDUAL SUBJECTS & ENROLLMENTS */}
+        {activeTab === 'subjects' && (
+          <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-6 animate-in fade-in">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-amber-400" />
+                  <span>All The World's Individual Subjects & Single-Subject Enrollments</span>
+                </h3>
+                <p className="text-xs text-slate-400">
+                  {worldSubjectsList.length} standalone world subjects • {subjectEnrollmentsList.length} live student registrations
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  onClick={() => handleExportCSV('world_subjects')}
+                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Subjects CSV</span>
+                </button>
+                <button
+                  onClick={() => handleExportCSV('subject_enrollments')}
+                  className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Enrollments CSV</span>
+                </button>
+                <button
+                  onClick={() => onNavigate('subjects')}
+                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
+                >
+                  Open Public Subjects Portal &rarr;
+                </button>
+              </div>
+            </div>
+
+            {/* Quick Add Subject Bar */}
+            <form onSubmit={handleQuickAddWorldSubject} className="p-4 rounded-2xl bg-slate-950 border border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div className="sm:col-span-5">
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">Add New Individual Subject Title</label>
+                <input
+                  type="text"
+                  required
+                  value={quickSubjectTitle}
+                  onChange={(e) => setQuickSubjectTitle(e.target.value)}
+                  placeholder="e.g. Quantum Information Science"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"
+                />
+              </div>
+              <div className="sm:col-span-4">
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">Discipline Category</label>
+                <select
+                  value={quickSubjectCategory}
+                  onChange={(e) => setQuickSubjectCategory(e.target.value as SubjectCategory)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"
+                >
+                  <option value="Sciences & Mathematics">Sciences & Mathematics</option>
+                  <option value="Computing & AI">Computing & AI</option>
+                  <option value="Medical & Health Sciences">Medical & Health Sciences</option>
+                  <option value="Engineering & Technology">Engineering & Technology</option>
+                  <option value="Business, Economics & Law">Business, Economics & Law</option>
+                  <option value="Languages & Linguistics">Languages & Linguistics</option>
+                  <option value="Humanities, Social & Islamic Studies">Humanities, Social & Islamic Studies</option>
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">Fee (PKR)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={quickSubjectFee}
+                  onChange={(e) => setQuickSubjectFee(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"
+                />
+              </div>
+              <div className="sm:col-span-1">
+                <button
+                  type="submit"
+                  className="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer"
+                >
+                  + Add
+                </button>
+              </div>
+            </form>
+
+            {/* Subject Enrollments Table */}
+            <div className="space-y-2">
+              <h4 className="text-sm font-bold text-white">Individual Subject Enrollments ({subjectEnrollmentsList.length})</h4>
+              <div className="overflow-x-auto rounded-2xl border border-slate-800">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-950 text-slate-400 uppercase text-[11px]">
+                    <tr>
+                      <th className="px-4 py-3">Roll No</th>
+                      <th className="px-4 py-3">Student & Phone</th>
+                      <th className="px-4 py-3">Enrolled Subjects</th>
+                      <th className="px-4 py-3">Fee & Status</th>
+                      <th className="px-4 py-3">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800">
+                    {subjectEnrollmentsList.map((enr) => (
+                      <tr key={enr.enrollmentId} className="hover:bg-slate-800/40">
+                        <td className="px-4 py-3 font-mono font-bold text-amber-400">{enr.rollNumber}</td>
+                        <td className="px-4 py-3">
+                          <div className="font-bold text-white">{enr.studentName}</div>
+                          <div className="text-[11px] text-slate-400">Father: {enr.fatherName} • {enr.phone}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-1">
+                            {enr.subjectTitles.map((t, i) => (
+                              <span key={i} className="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-200">
+                                {t.split('(')[0].trim()}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            enr.feeStatus === 'Paid' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
+                          }`}>
+                            {enr.feeStatus} (Rs. {enr.totalFeePkr.toLocaleString()})
+                          </span>
+                          <div className="text-[10px] text-slate-400 mt-1">{enr.status}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1.5">
+                            {enr.feeStatus !== 'Paid' && (
+                              <button
+                                onClick={() =>
+                                  handleUpdateSubjectEnrollment(
+                                    enr.enrollmentId,
+                                    { feeStatus: 'Paid', status: 'Active & Enrolled' },
+                                    `${enr.studentName} subject fee cleared & activated!`
+                                  )
+                                }
+                                className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] cursor-pointer"
+                              >
+                                Mark Paid
+                              </button>
+                            )}
+                            {confirmDeleteKey === `subenr-${enr.enrollmentId}` ? (
+                              <>
+                                <button
+                                  onClick={() => handleDeleteSubjectEnrollment(enr.enrollmentId)}
+                                  className="px-2 py-1 rounded bg-rose-600 text-white font-bold text-[10px] cursor-pointer"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  onClick={() => setConfirmDeleteKey(null)}
+                                  className="px-2 py-1 rounded bg-slate-700 text-slate-300 text-[10px] cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                onClick={() => setConfirmDeleteKey(`subenr-${enr.enrollmentId}`)}
+                                className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 cursor-pointer"
+                                title="Delete Subject Enrollment"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Catalog List Filter & Grid */}
+            <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h4 className="text-sm font-bold text-white">World Subjects Catalog ({worldSubjectsList.length})</h4>
+                <select
+                  value={subjectCategoryFilter}
+                  onChange={(e) => setSubjectCategoryFilter(e.target.value)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                >
+                  <option value="All">All 7 Disciplines</option>
+                  <option value="Sciences & Mathematics">Sciences & Mathematics</option>
+                  <option value="Computing & AI">Computing & AI</option>
+                  <option value="Medical & Health Sciences">Medical & Health Sciences</option>
+                  <option value="Engineering & Technology">Engineering & Technology</option>
+                  <option value="Business, Economics & Law">Business, Economics & Law</option>
+                  <option value="Languages & Linguistics">Languages & Linguistics</option>
+                  <option value="Humanities, Social & Islamic Studies">Humanities, Social & Islamic Studies</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-1">
+                {worldSubjectsList
+                  .filter(s => subjectCategoryFilter === 'All' || s.category === subjectCategoryFilter)
+                  .map((sub) => (
+                    <div key={sub.id} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-mono text-amber-400">{sub.code}</span>
+                        <p className="text-xs font-bold text-white truncate">{sub.title}</p>
+                        <p className="text-[10px] text-slate-400">{sub.category} • Rs. {sub.feePkr.toLocaleString()}</p>
+                      </div>
+                      {confirmDeleteKey === `sub-${sub.id}` ? (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            onClick={() => handleDeleteWorldSubject(sub.id)}
+                            className="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold cursor-pointer"
+                          >
+                            Del
+                          </button>
+                          <button
+                            onClick={() => setConfirmDeleteKey(null)}
+                            className="px-1.5 py-1 rounded bg-slate-700 text-slate-300 text-[10px] cursor-pointer"
+                          >
+                            No
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => setConfirmDeleteKey(`sub-${sub.id}`)}
+                          className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 cursor-pointer shrink-0"
+                          title="Delete Subject"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+              </div>
             </div>
           </div>
         )}

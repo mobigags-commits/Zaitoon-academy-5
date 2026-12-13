@@ -28,6 +28,8 @@ export type PageId =
   | 'payment-portal'
   | 'teacher-portal'
   | 'admin-portal'
+  | 'school-wing'
+  | 'subjects'
   | 'not-found';
 
 export interface AdminSession {
@@ -43,7 +45,7 @@ export interface SystemAuditLog {
   timestamp: string;
   action: string;
   actor: string;
-  module: 'Admissions' | 'Treasury' | 'Faculty' | 'Security' | 'SEO';
+  module: 'Admissions' | 'Treasury' | 'Faculty' | 'SchoolWing' | 'Subjects' | 'Security' | 'SEO';
   status: 'Success' | 'Pending' | 'Warning';
   details: string;
 }
@@ -186,7 +188,7 @@ export interface AdmissionApplication {
   email: string;
   phone: string;
   selectedProgram: string;
-  programType: 'Degree' | 'Diploma';
+  programType: 'Degree' | 'Diploma' | 'School (PG-10th)';
   deliveryMode: '100% Online Live Classes (Global/Remote)' | 'On-Campus Physical' | 'Hybrid Blended';
   onlineTimezonePreference?: string;
   campusPreference: string;
@@ -257,3 +259,120 @@ export interface AttendanceRecord {
   status: 'Present' | 'Absent' | 'Late' | 'Excused';
   remarks?: string;
 }
+
+export type SchoolWingCategory =
+  | 'Early Years'
+  | 'Primary'
+  | 'Middle'
+  | 'Secondary (Matric)';
+
+export interface SchoolSubjectItem {
+  name: string;
+  code: string;
+  weeklyPeriods: number;
+  focus: string;
+}
+
+export interface SchoolClassInfo {
+  id: string;
+  classOrder: number;
+  code: string;
+  title: string;
+  urduTitle: string;
+  wing: SchoolWingCategory;
+  ageRange: string;
+  sectionCapacity: number;
+  enrolledCount: number;
+  monthlyFeePkr: number;
+  admissionFeePkr: number;
+  annualExamLabFeePkr: number;
+  classTeacher: string;
+  timings: string;
+  medium: string;
+  streams: string[];
+  onlineLiveAvailable: boolean;
+  examPattern: string;
+  description: string;
+  highlights: string[];
+  subjects: SchoolSubjectItem[];
+}
+
+export interface SchoolStudentRecord {
+  studentId: string;
+  rollNumber: string;
+  studentName: string;
+  fatherName: string;
+  bFormNumber: string;
+  dateOfBirth: string;
+  gender: 'Male' | 'Female';
+  guardianPhone: string;
+  guardianEmail?: string;
+  classId: string;
+  className: string;
+  wing: SchoolWingCategory;
+  streamGroup: string;
+  section: string;
+  campus: string;
+  deliveryMode: 'On-Campus Physical' | '100% Online Live Schooling' | 'Hybrid Blended';
+  previousClassOrSchool: string;
+  address: string;
+  monthlyFeePkr: number;
+  feeStatus: 'Paid' | 'Pending Challan' | 'Scholarship Exempt';
+  challanNumber: string;
+  admissionStatus: 'Enrolled & Active' | 'Pending Verification' | 'Admission Offer Issued';
+  attendancePercent: number;
+  latestExamPercent: number;
+  latestGrade: string;
+  admissionDate: string;
+  remarks?: string;
+}
+
+export type SubjectCategory =
+  | 'Sciences & Mathematics'
+  | 'Computing & AI'
+  | 'Medical & Health Sciences'
+  | 'Engineering & Technology'
+  | 'Business, Economics & Law'
+  | 'Languages & Linguistics'
+  | 'Humanities, Social & Islamic Studies';
+
+export interface WorldSubject {
+  id: string;
+  code: string;
+  title: string;
+  urduTitle: string;
+  category: SubjectCategory;
+  level: 'School / O-Level' | 'College / A-Level' | 'Undergraduate' | 'Postgraduate' | 'All Levels';
+  creditHours: number;
+  durationWeeks: number;
+  feePkr: number;
+  instructor: string;
+  schedule: string;
+  deliveryModes: string[];
+  prerequisites: string;
+  description: string;
+  topics: string[];
+  enrolledCount: number;
+  status: 'Active' | 'Upcoming';
+  alphabetLetter: string;
+}
+
+export interface SubjectEnrollmentRecord {
+  enrollmentId: string;
+  rollNumber: string;
+  studentName: string;
+  fatherName: string;
+  phone: string;
+  email: string;
+  subjectIds: string[];
+  subjectTitles: string[];
+  totalFeePkr: number;
+  deliveryMode: '100% Online Live Classes' | 'On-Campus Physical' | 'Hybrid Blended';
+  campus: string;
+  challanNumber: string;
+  feeStatus: 'Paid' | 'Pending Challan';
+  status: 'Active & Enrolled' | 'Pending Verification';
+  enrolledDate: string;
+}
+
+

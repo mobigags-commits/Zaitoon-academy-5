@@ -1,0 +1,906 @@
+[
+  {
+    "id": "sub-phy",
+    "code": "ZRA-SUB-PHY101",
+    "title": "Physics (Classical, Electromagnetism & Quantum)",
+    "urduTitle": "طبیعیات (فزکس)",
+    "category": "Sciences & Mathematics",
+    "level": "All Levels",
+    "creditHours": 4,
+    "durationWeeks": 14,
+    "feePkr": 9500,
+    "instructor": "Prof. Dr. Zahid Mehmood",
+    "schedule": "Mon / Wed / Fri (Evening & Morning Batches)",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "Basic Algebra (Track adapted for School, FSc & BS levels)",
+    "description": "Comprehensive standalone Physics subject covering mechanics, optics, waves, electromagnetism, thermodynamics, and modern quantum concepts with virtual & physical labs.",
+    "topics": [
+      "Kinematics & Newton Laws",
+      "Waves & Optics",
+      "Electricity & Magnetism",
+      "Quantum & Nuclear Physics"
+    ],
+    "enrolledCount": 65,
+    "status": "Active",
+    "alphabetLetter": "P"
+  },
+  {
+    "id": "sub-chm",
+    "code": "ZRA-SUB-CHM102",
+    "title": "Chemistry (Organic, Inorganic & Physical)",
+    "urduTitle": "کیمیا (کیمسٹری)",
+    "category": "Sciences & Mathematics",
+    "level": "All Levels",
+    "creditHours": 4,
+    "durationWeeks": 14,
+    "feePkr": 9500,
+    "instructor": "Prof. Dr. Imran Rashid",
+    "schedule": "Tue / Thu / Sat",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "None for Foundation; Class 8+ for Senior",
+    "description": "Complete individual Chemistry course spanning atomic structure, chemical bonding, stoichiometry, thermodynamics, organic reactions, and analytical titration labs.",
+    "topics": [
+      "Atomic Structure & Periodicity",
+      "Chemical Equilibrium & Kinetics",
+      "Hydrocarbons & Organic Synthesis",
+      "Electrochemistry & Labs"
+    ],
+    "enrolledCount": 52,
+    "status": "Active",
+    "alphabetLetter": "C"
+  },
+  {
+    "id": "sub-bio",
+    "code": "ZRA-SUB-BIO103",
+    "title": "Biology & Life Sciences",
+    "urduTitle": "حیاتیات (بائیولوجی)",
+    "category": "Sciences & Mathematics",
+    "level": "All Levels",
+    "creditHours": 4,
+    "durationWeeks": 14,
+    "feePkr": 9500,
+    "instructor": "Dr. Aisha Batool Al-Hashmi",
+    "schedule": "Mon / Wed / Fri",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "None",
+    "description": "Standalone Biology covering cellular structure, genetics, human physiology, botany, ecology, and biotechnology tailored for Matric, FSc Pre-Med, MDCAT & BS students.",
+    "topics": [
+      "Cell Biology & Microscopy",
+      "Genetics & DNA Replication",
+      "Human Organ Systems",
+      "Biotechnology & Ecology"
+    ],
+    "enrolledCount": 58,
+    "status": "Active",
+    "alphabetLetter": "B"
+  },
+  {
+    "id": "sub-mth",
+    "code": "ZRA-SUB-MTH104",
+    "title": "Mathematics (Algebra, Calculus & Trigonometry)",
+    "urduTitle": "ریاضی (میتھمیٹکس)",
+    "category": "Sciences & Mathematics",
+    "level": "All Levels",
+    "creditHours": 4,
+    "durationWeeks": 16,
+    "feePkr": 9000,
+    "instructor": "Mr. Tariq Javed",
+    "schedule": "Daily / Flexible Live Batches",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "Placement diagnostic adjusts level (Grade 1–10, FSc, A-Level, BS)",
+    "description": "Dedicated individual Mathematics mastery from foundational arithmetic and algebra to trigonometry, differential/integral calculus, linear algebra, and probability.",
+    "topics": [
+      "Algebra & Polynomials",
+      "Trigonometry & Analytical Geometry",
+      "Differential & Integral Calculus",
+      "Probability & Statistics"
+    ],
+    "enrolledCount": 81,
+    "status": "Active",
+    "alphabetLetter": "M"
+  },
+  {
+    "id": "sub-ast",
+    "code": "ZRA-SUB-AST201",
+    "title": "Astronomy & Astrophysics",
+    "urduTitle": "فلکیات اور علمِ نجومِ جدید",
+    "category": "Sciences & Mathematics",
+    "level": "Undergraduate",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 11000,
+    "instructor": "Dr. Farhan Qureshi",
+    "schedule": "Sat / Sun (Weekend Live)",
+    "deliveryModes": [
+      "100% Online Live Classes",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "High School Physics & Math",
+    "description": "Explore planetary motion, stellar evolution, black holes, cosmology, exoplanet detection, and telescope data analysis.",
+    "topics": [
+      "Orbital Mechanics",
+      "Stellar Astrophysics",
+      "Galaxies & Dark Matter",
+      "Observational Astronomy"
+    ],
+    "enrolledCount": 27,
+    "status": "Active",
+    "alphabetLetter": "A"
+  },
+  {
+    "id": "sub-env",
+    "code": "ZRA-SUB-ENV105",
+    "title": "Environmental Science & Climate Sustainability",
+    "urduTitle": "ماحولیاتی سائنس اور ماحولیاتی تبدیلی",
+    "category": "Sciences & Mathematics",
+    "level": "College / A-Level",
+    "creditHours": 3,
+    "durationWeeks": 10,
+    "feePkr": 8500,
+    "instructor": "Ms. Humaira Khalid",
+    "schedule": "Tue / Thu",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "None",
+    "description": "Examines ecosystems, biodiversity, renewable transition, carbon footprint modeling, and sustainable water/waste resource engineering.",
+    "topics": [
+      "Ecosystem Dynamics",
+      "Climate Modeling",
+      "Water & Soil Conservation",
+      "Green Energy Policy"
+    ],
+    "enrolledCount": 23,
+    "status": "Active",
+    "alphabetLetter": "E"
+  },
+  {
+    "id": "sub-py",
+    "code": "ZRA-SUB-CS101",
+    "title": "Python Programming & Automation",
+    "urduTitle": "پائتھن پروگرامنگ",
+    "category": "Computing & AI",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 10,
+    "feePkr": 10500,
+    "instructor": "Dr. Shahzad Rasheed",
+    "schedule": "Mon / Wed / Sat",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "No prior coding required",
+    "description": "Hands-on individual subject in Python from variables, loops, and object-oriented design to APIs, web scraping, and data automation.",
+    "topics": [
+      "Syntax, Functions & OOP",
+      "File Handling & APIs",
+      "Pandas & NumPy Basics",
+      "Automation Capstone"
+    ],
+    "enrolledCount": 94,
+    "status": "Active",
+    "alphabetLetter": "P"
+  },
+  {
+    "id": "sub-ai",
+    "code": "ZRA-SUB-AI201",
+    "title": "Artificial Intelligence & Machine Learning",
+    "urduTitle": "مصنوعی ذہانت اور مشین لرننگ",
+    "category": "Computing & AI",
+    "level": "Undergraduate",
+    "creditHours": 4,
+    "durationWeeks": 14,
+    "feePkr": 14000,
+    "instructor": "Prof. Dr. Tariq Mahmood Zaitoon",
+    "schedule": "Tue / Thu / Sat",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "Basic Python & Linear Algebra",
+    "description": "Deep dive into supervised/unsupervised learning, neural networks, transformers, LLM prompt/RAG engineering, and computer vision.",
+    "topics": [
+      "Regression & Classification",
+      "Deep Neural Networks",
+      "NLP & Generative AI",
+      "Model Deployment"
+    ],
+    "enrolledCount": 88,
+    "status": "Active",
+    "alphabetLetter": "A"
+  },
+  {
+    "id": "sub-cyb",
+    "code": "ZRA-SUB-CYB202",
+    "title": "Cybersecurity & Ethical Hacking",
+    "urduTitle": "سائبر سیکیورٹی اور ایتھیکل ہیکنگ",
+    "category": "Computing & AI",
+    "level": "Undergraduate",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 13500,
+    "instructor": "Dr. Mariam Farooq Qureshi",
+    "schedule": "Mon / Wed",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "Computer Networking Basics",
+    "description": "Practical cyber defense, penetration testing, Kali Linux labs, network intrusion analysis, and OWASP web security hardening.",
+    "topics": [
+      "Network Defense & Firewalls",
+      "Penetration Testing Labs",
+      "Cryptography & PKI",
+      "SOC Incident Response"
+    ],
+    "enrolledCount": 61,
+    "status": "Active",
+    "alphabetLetter": "C"
+  },
+  {
+    "id": "sub-web",
+    "code": "ZRA-SUB-WEB105",
+    "title": "Full-Stack Web Engineering (TypeScript & React)",
+    "urduTitle": "مکمل ویب ڈویلپمنٹ",
+    "category": "Computing & AI",
+    "level": "All Levels",
+    "creditHours": 4,
+    "durationWeeks": 14,
+    "feePkr": 12500,
+    "instructor": "Mr. Waqas Ahmed",
+    "schedule": "Tue / Thu / Sat",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "Basic Computer Literacy",
+    "description": "Build production websites from HTML/CSS & TypeScript to React, REST APIs, Node.js/Express backends, and cloud deployment.",
+    "topics": [
+      "HTML5, CSS & Tailwind",
+      "React & TypeScript State",
+      "Node.js & REST APIs",
+      "Database & Production Deploy"
+    ],
+    "enrolledCount": 73,
+    "status": "Active",
+    "alphabetLetter": "F"
+  },
+  {
+    "id": "sub-dsa",
+    "code": "ZRA-SUB-DSA203",
+    "title": "Data Structures & Algorithms",
+    "urduTitle": "ڈیٹا سٹرکچرز اور الگورتھمز",
+    "category": "Computing & AI",
+    "level": "Undergraduate",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 11500,
+    "instructor": "Dr. Shahzad Rasheed",
+    "schedule": "Fri / Sat",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "Any Programming Language (C++ / Python / JS)",
+    "description": "Master arrays, linked lists, trees, graphs, dynamic programming, and technical coding interview problem solving.",
+    "topics": [
+      "Complexity & Recursion",
+      "Trees, Heaps & Graphs",
+      "Dynamic Programming",
+      "FAANG Interview Prep"
+    ],
+    "enrolledCount": 45,
+    "status": "Active",
+    "alphabetLetter": "D"
+  },
+  {
+    "id": "sub-cld",
+    "code": "ZRA-SUB-CLD301",
+    "title": "Cloud Computing & DevOps Architecture",
+    "urduTitle": "کلاؤڈ کمپیوٹنگ اور ڈیو اوپس",
+    "category": "Computing & AI",
+    "level": "Postgraduate",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 14500,
+    "instructor": "Engr. Bilal Mansoor",
+    "schedule": "Sat / Sun",
+    "deliveryModes": [
+      "100% Online Live Classes",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "Linux & Web Basics",
+    "description": "Standalone cloud infrastructure subject covering Docker, Kubernetes, CI/CD pipelines, AWS/GCP architecture, and Terraform.",
+    "topics": [
+      "Linux & Containers (Docker)",
+      "Kubernetes Orchestration",
+      "CI/CD GitHub Actions",
+      "Multi-Region Cloud Design"
+    ],
+    "enrolledCount": 39,
+    "status": "Active",
+    "alphabetLetter": "C"
+  },
+  {
+    "id": "sub-ana",
+    "code": "ZRA-SUB-MED101",
+    "title": "Human Anatomy & Gross Dissection",
+    "urduTitle": "انسانی اناٹومی (علمِ تشریح الاعضاء)",
+    "category": "Medical & Health Sciences",
+    "level": "Undergraduate",
+    "creditHours": 4,
+    "durationWeeks": 16,
+    "feePkr": 15000,
+    "instructor": "Dr. Aisha Batool Al-Hashmi",
+    "schedule": "Mon / Wed / Fri",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "FSc Pre-Medical / Biology",
+    "description": "Detailed musculoskeletal, neuroanatomical, thoracic, and visceral human anatomy using 3D medical models and clinical lab sessions.",
+    "topics": [
+      "Upper & Lower Limb Anatomy",
+      "Thorax & Abdomen",
+      "Head, Neck & Neuroanatomy",
+      "Clinical Correlations"
+    ],
+    "enrolledCount": 48,
+    "status": "Active",
+    "alphabetLetter": "H"
+  },
+  {
+    "id": "sub-phs",
+    "code": "ZRA-SUB-MED102",
+    "title": "Medical Physiology",
+    "urduTitle": "علمِ افعال الاعضاء (فزیالوجی)",
+    "category": "Medical & Health Sciences",
+    "level": "Undergraduate",
+    "creditHours": 4,
+    "durationWeeks": 14,
+    "feePkr": 13500,
+    "instructor": "Dr. Sana Mir",
+    "schedule": "Tue / Thu",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "Biology",
+    "description": "Cardiovascular, respiratory, renal, endocrine, and neural system mechanisms with ECG & spirometry lab demonstrations.",
+    "topics": [
+      "Cell & Nerve Physiology",
+      "Cardiac & Respiratory Dynamics",
+      "Renal & Acid-Base Balance",
+      "Endocrine Signaling"
+    ],
+    "enrolledCount": 42,
+    "status": "Active",
+    "alphabetLetter": "M"
+  },
+  {
+    "id": "sub-phm",
+    "code": "ZRA-SUB-MED203",
+    "title": "Clinical Pharmacology & Therapeutics",
+    "urduTitle": "فارماکولوجی اور ادویات سازی",
+    "category": "Medical & Health Sciences",
+    "level": "Undergraduate",
+    "creditHours": 3,
+    "durationWeeks": 14,
+    "feePkr": 13500,
+    "instructor": "Dr. Usman Ghani (Pharm-D, PhD)",
+    "schedule": "Wed / Sat",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "Physiology & Biochemistry",
+    "description": "Pharmacokinetics, pharmacodynamics, autonomic & cardiovascular drugs, antimicrobials, and safe prescription auditing.",
+    "topics": [
+      "Pharmacokinetics & Receptors",
+      "Autonomic & CNS Drugs",
+      "Antimicrobial Chemotherapy",
+      "Toxicology & Drug Safety"
+    ],
+    "enrolledCount": 35,
+    "status": "Active",
+    "alphabetLetter": "C"
+  },
+  {
+    "id": "sub-nut",
+    "code": "ZRA-SUB-MED104",
+    "title": "Clinical Nutrition & Dietetics",
+    "urduTitle": "کلینیکل نیوٹریشن اور غذائیت",
+    "category": "Medical & Health Sciences",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 10,
+    "feePkr": 10000,
+    "instructor": "Ms. Mahnoor Raza (RD)",
+    "schedule": "Sat / Sun",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "None",
+    "description": "Macronutrient metabolism, therapeutic meal planning for diabetes & hypertension, sports nutrition, and pediatric dietetics.",
+    "topics": [
+      "Macronutrients & Metabolism",
+      "Therapeutic Diet Planning",
+      "Sports & Maternal Nutrition",
+      "Nutritional Assessment"
+    ],
+    "enrolledCount": 51,
+    "status": "Active",
+    "alphabetLetter": "C"
+  },
+  {
+    "id": "sub-thm",
+    "code": "ZRA-SUB-ENG101",
+    "title": "Engineering Thermodynamics",
+    "urduTitle": "انجینئرنگ تھرموڈائنامکس",
+    "category": "Engineering & Technology",
+    "level": "Undergraduate",
+    "creditHours": 3,
+    "durationWeeks": 14,
+    "feePkr": 12000,
+    "instructor": "Prof. Engr. Salman Rafiq Khan",
+    "schedule": "Mon / Thu",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "Calculus & Physics",
+    "description": "Laws of thermodynamics, entropy, power & refrigeration cycles, steam tables, and propulsion heat-engine applications.",
+    "topics": [
+      "First & Second Laws",
+      "Entropy & Exergy",
+      "Carnot, Rankine & Brayton Cycles",
+      "Heat Transfer Intro"
+    ],
+    "enrolledCount": 34,
+    "status": "Active",
+    "alphabetLetter": "E"
+  },
+  {
+    "id": "sub-elc",
+    "code": "ZRA-SUB-ENG102",
+    "title": "Electrical Circuits & Electronics",
+    "urduTitle": "الیکٹریکل سرکٹس اور الیکٹرانکس",
+    "category": "Engineering & Technology",
+    "level": "Undergraduate",
+    "creditHours": 4,
+    "durationWeeks": 14,
+    "feePkr": 12500,
+    "instructor": "Engr. Kamran Siddiq",
+    "schedule": "Tue / Thu",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "Physics & Basic Calculus",
+    "description": "AC/DC circuit analysis, Kirchhoff laws, operational amplifiers, diodes/transistors, PCB simulation, and oscilloscope hardware labs.",
+    "topics": [
+      "Mesh & Nodal Analysis",
+      "AC Phasors & Resonance",
+      "Semiconductors & Op-Amps",
+      "PCB Design & Testing"
+    ],
+    "enrolledCount": 41,
+    "status": "Active",
+    "alphabetLetter": "E"
+  },
+  {
+    "id": "sub-rob",
+    "code": "ZRA-SUB-ENG205",
+    "title": "Robotics, Mechatronics & IoT Embedded Systems",
+    "urduTitle": "روبوٹکس اور آئی او ٹی",
+    "category": "Engineering & Technology",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 13000,
+    "instructor": "Prof. Engr. Salman Rafiq Khan",
+    "schedule": "Fri / Sat",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "Basic Electronics or Coding",
+    "description": "Arduino, ESP32, sensors, actuators, PID motor control, robotic kinematics, and autonomous smart automation builds.",
+    "topics": [
+      "Microcontrollers & GPIO",
+      "Sensor Fusion & Actuators",
+      "Robotic Kinematics",
+      "Smart IoT Project Build"
+    ],
+    "enrolledCount": 55,
+    "status": "Active",
+    "alphabetLetter": "R"
+  },
+  {
+    "id": "sub-eco",
+    "code": "ZRA-SUB-BUS101",
+    "title": "Microeconomics & Macroeconomics",
+    "urduTitle": "معاشیات (مائیکرو و میکرو اکنامکس)",
+    "category": "Business, Economics & Law",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 9000,
+    "instructor": "Dr. Haris Qureshi",
+    "schedule": "Mon / Wed",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "None",
+    "description": "Supply & demand elasticity, market structures, GDP, monetary/fiscal policy, inflation, exchange rates, and global trade.",
+    "topics": [
+      "Consumer & Firm Theory",
+      "Market Equilibrium & Monopoly",
+      "GDP, Inflation & Central Banking",
+      "International Trade"
+    ],
+    "enrolledCount": 49,
+    "status": "Active",
+    "alphabetLetter": "M"
+  },
+  {
+    "id": "sub-acc",
+    "code": "ZRA-SUB-BUS102",
+    "title": "Financial Accounting & IFRS Auditing",
+    "urduTitle": "فنانشل اکاؤنٹنگ اور آڈٹ",
+    "category": "Business, Economics & Law",
+    "level": "Undergraduate",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 10500,
+    "instructor": "Mr. Adeel Mansoor (ACCA, FCA)",
+    "schedule": "Tue / Thu",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "None",
+    "description": "Double-entry bookkeeping, balance sheets, income/cash-flow statements, IFRS standards, corporate taxation, and QuickBooks/Excel.",
+    "topics": [
+      "Accounting Cycle & Ledgers",
+      "Financial Statements (IFRS)",
+      "Ratio & Cash-Flow Analysis",
+      "Tax & Audit Fundamentals"
+    ],
+    "enrolledCount": 62,
+    "status": "Active",
+    "alphabetLetter": "F"
+  },
+  {
+    "id": "sub-mkt",
+    "code": "ZRA-SUB-BUS201",
+    "title": "Digital Marketing, SEO & E-Commerce Growth",
+    "urduTitle": "ڈیجیٹل مارکیٹنگ اور ای کامرس",
+    "category": "Business, Economics & Law",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 8,
+    "feePkr": 9500,
+    "instructor": "Ms. Zainab Raza",
+    "schedule": "Sat / Sun",
+    "deliveryModes": [
+      "100% Online Live Classes",
+      "On-Campus Physical"
+    ],
+    "prerequisites": "None",
+    "description": "Google Ads, Meta performance campaigns, technical SEO, brand positioning, Shopify/WooCommerce funnels, and analytics ROI.",
+    "topics": [
+      "SEO & Content Strategy",
+      "Google & Meta Paid Ads",
+      "E-Commerce Funnel Design",
+      "GA4 Conversion Analytics"
+    ],
+    "enrolledCount": 77,
+    "status": "Active",
+    "alphabetLetter": "D"
+  },
+  {
+    "id": "sub-law",
+    "code": "ZRA-SUB-LAW101",
+    "title": "Constitutional, Corporate & International Law",
+    "urduTitle": "آئینی، کارپوریٹ اور بین الاقوامی قانون",
+    "category": "Business, Economics & Law",
+    "level": "Undergraduate",
+    "creditHours": 3,
+    "durationWeeks": 14,
+    "feePkr": 11000,
+    "instructor": "Barrister Saadullah Khan",
+    "schedule": "Tue / Fri",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "None",
+    "description": "Jurisprudence, contract law, constitutional rights, corporate governance, intellectual property, and UN international law.",
+    "topics": [
+      "Jurisprudence & Legal Reasoning",
+      "Contract & Corporate Law",
+      "Constitutional Frameworks",
+      "International Arbitration"
+    ],
+    "enrolledCount": 38,
+    "status": "Active",
+    "alphabetLetter": "C"
+  },
+  {
+    "id": "sub-eng",
+    "code": "ZRA-SUB-LNG101",
+    "title": "English Language, IELTS & Academic Writing",
+    "urduTitle": "انگریزی زبان، آئلٹس اور تحریر",
+    "category": "Languages & Linguistics",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 10,
+    "feePkr": 8000,
+    "instructor": "Ms. Mariam Nawaz",
+    "schedule": "Morning / Evening Daily Batches",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "None (Beginner to Band 8+ tracks)",
+    "description": "Spoken fluency, advanced grammar, academic research essay writing, business communication, and full IELTS Academic/GT prep.",
+    "topics": [
+      "Grammar & Vocabulary Mastery",
+      "Spoken Fluency & Pronunciation",
+      "Academic Essay & Research Writing",
+      "IELTS Mock Testing"
+    ],
+    "enrolledCount": 112,
+    "status": "Active",
+    "alphabetLetter": "E"
+  },
+  {
+    "id": "sub-urd",
+    "code": "ZRA-SUB-LNG102",
+    "title": "Urdu Literature, Grammar & Composition",
+    "urduTitle": "اردو ادب، قواعد اور انشاء پردازی",
+    "category": "Languages & Linguistics",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 7000,
+    "instructor": "Prof. Dr. Rubina Gillani",
+    "schedule": "Mon / Wed",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "None",
+    "description": "Classical & modern Urdu poetry (Ghazal/Nazm), prose analysis, official correspondence, Insha Pardazi, and board/university mastery.",
+    "topics": [
+      "شاعری اور نثر کی تشریح",
+      "قواعد، محاورات اور املا",
+      "مضمون نویسی اور تلخیص",
+      "اردو صحافت و ادب"
+    ],
+    "enrolledCount": 65,
+    "status": "Active",
+    "alphabetLetter": "U"
+  },
+  {
+    "id": "sub-arb",
+    "code": "ZRA-SUB-LNG103",
+    "title": "Arabic Language (Quranic & Modern Standard)",
+    "urduTitle": "عربی زبان اور صرف و نحو",
+    "category": "Languages & Linguistics",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 8500,
+    "instructor": "Ustadh Dr. Abdullah Al-Madani",
+    "schedule": "Tue / Thu / Sat",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "Basic Arabic Script Reading",
+    "description": "Sarf & Nahw (Arabic morphology and syntax), conversational Fus-ha Arabic, and direct comprehension of Quranic & classical texts.",
+    "topics": [
+      "Spoken Standard Arabic",
+      "Ilm-us-Sarf & Nahw Grammar",
+      "Quranic Vocabulary Roots",
+      "Translation & Composition"
+    ],
+    "enrolledCount": 74,
+    "status": "Active",
+    "alphabetLetter": "A"
+  },
+  {
+    "id": "sub-chi",
+    "code": "ZRA-SUB-LNG104",
+    "title": "Mandarin Chinese (HSK Level 1–4)",
+    "urduTitle": "چینی زبان (مینڈارن)",
+    "category": "Languages & Linguistics",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 10500,
+    "instructor": "Ms. Lin Wei / ZRA Language Wing",
+    "schedule": "Fri / Sat",
+    "deliveryModes": [
+      "100% Online Live Classes",
+      "On-Campus Physical"
+    ],
+    "prerequisites": "None",
+    "description": "Pinyin phonetics, 4 tones mastery, essential Hanzi characters, business Mandarin, and HSK certification preparation for CPEC/global careers.",
+    "topics": [
+      "Pinyin & Tones",
+      "Daily Conversation & Travel",
+      "Hanzi Character Writing",
+      "HSK Exam Preparation"
+    ],
+    "enrolledCount": 36,
+    "status": "Active",
+    "alphabetLetter": "M"
+  },
+  {
+    "id": "sub-frn",
+    "code": "ZRA-SUB-LNG105",
+    "title": "French & German European Languages (DELF / Goethe)",
+    "urduTitle": "فرانسیسی اور جرمن زبان",
+    "category": "Languages & Linguistics",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 11000,
+    "instructor": "Mr. Jean-Luc / ZRA Global Languages",
+    "schedule": "Sat / Sun",
+    "deliveryModes": [
+      "100% Online Live Classes",
+      "On-Campus Physical"
+    ],
+    "prerequisites": "None",
+    "description": "A1–B2 European language track designed for international study visas in Europe, Canada (TEF/DELF), and Germany (Goethe A1–B1).",
+    "topics": [
+      "Phonetics & Core Grammar",
+      "Everyday Dialogue & Listening",
+      "Reading & Formal Letters",
+      "A1–B1 Exam Simulations"
+    ],
+    "enrolledCount": 44,
+    "status": "Active",
+    "alphabetLetter": "F"
+  },
+  {
+    "id": "sub-his",
+    "code": "ZRA-SUB-HUM101",
+    "title": "World History, Civilizations & International Relations",
+    "urduTitle": "عالمی تاریخ اور بین الاقوامی تعلقات",
+    "category": "Humanities, Social & Islamic Studies",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 8500,
+    "instructor": "Prof. Dr. Javed Iqbal",
+    "schedule": "Mon / Wed",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "None",
+    "description": "Ancient civilizations, Islamic Golden Age, modern geopolitics, South Asian history, diplomacy, and UN global institutions.",
+    "topics": [
+      "Ancient & Classical World",
+      "Islamic History & Science",
+      "Modern Geopolitics & Diplomacy",
+      "Pakistan & Regional Studies"
+    ],
+    "enrolledCount": 40,
+    "status": "Active",
+    "alphabetLetter": "W"
+  },
+  {
+    "id": "sub-psy",
+    "code": "ZRA-SUB-HUM102",
+    "title": "Psychology & Behavioral Sciences",
+    "urduTitle": "نفسیات (سائیکالوجی)",
+    "category": "Humanities, Social & Islamic Studies",
+    "level": "Undergraduate",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 9500,
+    "instructor": "Dr. Sadia Malik (Clinical Psychologist)",
+    "schedule": "Tue / Thu",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "None",
+    "description": "Cognitive psychology, developmental stages, personality theories, mental health counseling basics, and behavioral research methods.",
+    "topics": [
+      "Cognitive & Brain Science",
+      "Developmental & Social Psych",
+      "Clinical Assessment Basics",
+      "Counseling Techniques"
+    ],
+    "enrolledCount": 53,
+    "status": "Active",
+    "alphabetLetter": "P"
+  },
+  {
+    "id": "sub-isl",
+    "code": "ZRA-SUB-ISL101",
+    "title": "Islamic Studies, Quranic Sciences & Fiqh",
+    "urduTitle": "اسلامیات، علوم القرآن اور فقہ",
+    "category": "Humanities, Social & Islamic Studies",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 12,
+    "feePkr": 7000,
+    "instructor": "Mufti Dr. Ahmadullah Qasmi",
+    "schedule": "Mon / Thu / Sat",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes",
+      "Hybrid Blended"
+    ],
+    "prerequisites": "None",
+    "description": "Tafseer principles, Hadith sciences, Seerat-un-Nabi (PBUH), Islamic finance & jurisprudence (Fiqh-ul-Muamalat), and comparative ethics.",
+    "topics": [
+      "Ulum-ul-Quran & Tafseer",
+      "Hadith Authentication",
+      "Seerah & Leadership",
+      "Islamic Jurisprudence & Finance"
+    ],
+    "enrolledCount": 83,
+    "status": "Active",
+    "alphabetLetter": "I"
+  },
+  {
+    "id": "sub-geo",
+    "code": "ZRA-SUB-HUM104",
+    "title": "Geography, GIS Mapping & Earth Systems",
+    "urduTitle": "جغرافیہ اور جی آئی ایس میپنگ",
+    "category": "Humanities, Social & Islamic Studies",
+    "level": "All Levels",
+    "creditHours": 3,
+    "durationWeeks": 10,
+    "feePkr": 8500,
+    "instructor": "Mr. Kamran Qureshi",
+    "schedule": "Wed / Fri",
+    "deliveryModes": [
+      "On-Campus Physical",
+      "100% Online Live Classes"
+    ],
+    "prerequisites": "None",
+    "description": "Physical geomorphology, global climatology, human demographics, cartography, and modern QGIS satellite spatial mapping.",
+    "topics": [
+      "Landforms & Plate Tectonics",
+      "Climatology & Oceans",
+      "Human & Economic Geography",
+      "GIS & Satellite Mapping"
+    ],
+    "enrolledCount": 29,
+    "status": "Active",
+    "alphabetLetter": "G"
+  }
+]

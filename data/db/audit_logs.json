@@ -1,5 +1,86 @@
 [
   {
+    "id": "LOG-1797185320102",
+    "timestamp": "2026-12-13 18:08:40",
+    "action": "Individual Subject Removed",
+    "actor": "Super Admin",
+    "module": "Subjects",
+    "status": "Warning",
+    "details": "Removed subject Quantum Cryptography (ZRA-SUB-Q253) from catalog."
+  },
+  {
+    "id": "LOG-1797185320096",
+    "timestamp": "2026-12-13 18:08:40",
+    "action": "Subject Enrollment Deleted",
+    "actor": "Super Admin",
+    "module": "Subjects",
+    "status": "Warning",
+    "details": "Removed subject enrollment Test Scholar (ZRA-SUBJ-2026-724)."
+  },
+  {
+    "id": "LOG-1797185320073",
+    "timestamp": "2026-12-13 18:08:40",
+    "action": "Subject Enrollment Updated",
+    "actor": "Super Admin",
+    "module": "Subjects",
+    "status": "Success",
+    "details": "Updated subject enrollment ZRA-SUBJ-2026-724 -> Paid / Active & Enrolled."
+  },
+  {
+    "id": "LOG-1797185320028",
+    "timestamp": "2026-12-13 18:08:40",
+    "action": "Individual Subject Enrollment Submitted",
+    "actor": "Test Scholar",
+    "module": "Subjects",
+    "status": "Success",
+    "details": "Test Scholar (ZRA-SUBJ-2026-724) enrolled in 2 standalone subject(s) — Fee Rs. 23,500."
+  },
+  {
+    "id": "LOG-1797185320019",
+    "timestamp": "2026-12-13 18:08:40",
+    "action": "New Individual Subject Added",
+    "actor": "Academic Curriculum Board",
+    "module": "Subjects",
+    "status": "Success",
+    "details": "Added standalone world subject Quantum Cryptography (ZRA-SUB-Q253) in Computing & AI."
+  },
+  {
+    "id": "LOG-1797184974309",
+    "timestamp": "2026-12-13 18:02:54",
+    "action": "School Student Removed",
+    "actor": "Super Admin",
+    "module": "SchoolWing",
+    "status": "Warning",
+    "details": "Student Test Kid (ZRA-10-2026-570) removed from database."
+  },
+  {
+    "id": "LOG-1797184974303",
+    "timestamp": "2026-12-13 18:02:54",
+    "action": "School Student Updated",
+    "actor": "School Wing Admin",
+    "module": "SchoolWing",
+    "status": "Success",
+    "details": "Updated student Test Kid (ZRA-10-2026-570) -> Class 10 (Matric Part-II / SSC-II Final) [Enrolled & Active]."
+  },
+  {
+    "id": "LOG-1797184974285",
+    "timestamp": "2026-12-13 18:02:54",
+    "action": "School Student Enrolled",
+    "actor": "Test Kid",
+    "module": "SchoolWing",
+    "status": "Success",
+    "details": "Student Test Kid (ZRA-10-2026-570) registered in Class 10 (Matric Part-II / SSC-II Final)."
+  },
+  {
+    "id": "LOG-1797184967315",
+    "timestamp": "2026-12-13 18:02:47",
+    "action": "School Student Enrolled",
+    "actor": "Test Kid",
+    "module": "SchoolWing",
+    "status": "Success",
+    "details": "Student Test Kid (ZRA-10-2026-743) registered in Class 10 (Matric Part-II / SSC-II Final)."
+  },
+  {
     "id": "LOG-1796964345538",
     "timestamp": "2026-12-11 04:45:45",
     "action": "Executive Admin Login",

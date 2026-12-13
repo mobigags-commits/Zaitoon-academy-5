@@ -1,0 +1,71 @@
+[
+  {
+    "enrollmentId": "SUB-ENR-2026-101",
+    "rollNumber": "ZRA-SUBJ-2026-101",
+    "studentName": "Usama Bin Tariq",
+    "fatherName": "Tariq Javed",
+    "phone": "0300-7712345",
+    "email": "usama.tariq@gmail.com",
+    "subjectIds": [
+      "sub-phy",
+      "sub-calc"
+    ],
+    "subjectTitles": [
+      "Physics (Classical, Electromagnetism & Quantum)",
+      "Calculus & Analytic Geometry"
+    ],
+    "totalFeePkr": 18500,
+    "deliveryMode": "Hybrid Blended",
+    "campus": "Islamabad Central Flagship Campus",
+    "challanNumber": "CH-SUBJ-441021",
+    "feeStatus": "Paid",
+    "status": "Active & Enrolled",
+    "enrolledDate": "2026-09-12"
+  },
+  {
+    "enrollmentId": "SUB-ENR-2026-102",
+    "rollNumber": "ZRA-SUBJ-2026-102",
+    "studentName": "Areeba Siddiqui",
+    "fatherName": "Kamran Siddiqui",
+    "phone": "0333-8823410",
+    "email": "areeba.ai@outlook.com",
+    "subjectIds": [
+      "sub-py",
+      "sub-ml"
+    ],
+    "subjectTitles": [
+      "Python Programming & Algorithms",
+      "Artificial Intelligence & Machine Learning"
+    ],
+    "totalFeePkr": 24500,
+    "deliveryMode": "100% Online Live Classes",
+    "campus": "Global Online Distance Campus",
+    "challanNumber": "CH-SUBJ-441022",
+    "feeStatus": "Paid",
+    "status": "Active & Enrolled",
+    "enrolledDate": "2026-09-18"
+  },
+  {
+    "enrollmentId": "SUB-ENR-2026-103",
+    "rollNumber": "ZRA-SUBJ-2026-103",
+    "studentName": "Hamza Al-Mansoor",
+    "fatherName": "Faisal Al-Mansoor",
+    "phone": "0345-9912044",
+    "email": "hamza.lang@yahoo.com",
+    "subjectIds": [
+      "sub-eng",
+      "sub-arb"
+    ],
+    "subjectTitles": [
+      "English Literature, IELTS & Academic Writing",
+      "Arabic Language, Grammar & Tajweed"
+    ],
+    "totalFeePkr": 14500,
+    "deliveryMode": "100% Online Live Classes",
+    "campus": "Global Online Distance Campus",
+    "challanNumber": "CH-SUBJ-441023",
+    "feeStatus": "Pending Challan",
+    "status": "Pending Verification",
+    "enrolledDate": "2026-10-02"
+  }
+]

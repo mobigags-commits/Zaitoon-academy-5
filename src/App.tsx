@@ -37,6 +37,8 @@ import { TermsPage } from './pages/TermsPage';
 import { GoogleEcosystemPage } from './pages/GoogleEcosystemPage';
 import { TeacherPortalPage } from './pages/TeacherPortalPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { SchoolWingPage } from './pages/SchoolWingPage';
+import { SubjectsPage } from './pages/SubjectsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { InstallAppModal } from './components/InstallAppModal';
@@ -160,6 +162,10 @@ export default function App() {
         return <TeacherPortalPage onNavigate={handleNavigate} />;
       case 'admin-portal':
         return <AdminDashboardPage onNavigate={handleNavigate} />;
+      case 'school-wing':
+        return <SchoolWingPage onNavigate={handleNavigate} />;
+      case 'subjects':
+        return <SubjectsPage onNavigate={handleNavigate} />;
       case 'not-found':
         return <NotFoundPage onNavigate={handleNavigate} />;
       default:

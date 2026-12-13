@@ -351,6 +351,42 @@ export const PAGES_SEO_METADATA: Record<PageId, PageSEOMeta> = {
       }
     ]
   },
+  'school-wing': {
+    id: 'school-wing',
+    path: '/school-wing',
+    title: 'School Wing (Playgroup to 10th Class / Matric) 2026-27 | Zaitoon Roots Academy',
+    description: 'Complete schooling from Playgroup, Nursery & KG through Class 1 to Class 10 (Matriculation Science & Computer). Bilingual syllabus, fee structure, live classes & student admission backend.',
+    breadcrumbName: 'School Wing (PG to 10th Class)',
+    keywords: 'playgroup to 10th class Islamabad, nursery KG admission 2026, primary school class 1 to 5, middle school class 6 to 8, matric 9th 10th class science computer, Zaitoon Roots School Wing',
+    faqs: [
+      {
+        question: 'Which school classes are offered at Zaitoon Roots Academy?',
+        answer: 'ZRA School Wing offers all 13 levels from Early Years (Playgroup, Nursery, Prep/KG), Primary (Classes 1 to 5), Middle (Classes 6 to 8), up to Secondary Matriculation (Class 9 & Class 10 in Biology and Computer Science).'
+      },
+      {
+        question: 'Can parents submit school admissions and check student records online?',
+        answer: 'Yes, parents can enroll students in any class from Playgroup to Class 10 directly through the School Wing portal, generate a fee challan, and verify roll numbers and exam results in real time.'
+      }
+    ]
+  },
+  'subjects': {
+    id: 'subjects',
+    path: '/subjects',
+    title: "All The World's Individual Subjects (Standalone Courses) | Zaitoon Roots Academy",
+    description: 'Study individual subjects separately from Physics, Chemistry, Biology, AI, Python, Medicine, Engineering, Law, Business, Arabic, English & Humanities with live backend enrollment.',
+    breadcrumbName: 'All World Subjects',
+    keywords: 'individual subjects Pakistan, single subject admission, physics chemistry math python ai standalone course, world subjects catalog, Zaitoon Roots Academy subjects',
+    faqs: [
+      {
+        question: 'Can I enroll in just one or two individual subjects instead of a full degree?',
+        answer: 'Yes! You can pick any standalone subject—such as Physics, Python Programming, Arabic, Constitutional Law, or Calculus—enroll individually or in combination, and earn an official completion certificate.'
+      },
+      {
+        question: 'Can new specialized world subjects be added to the catalog?',
+        answer: 'Yes, the World Subjects portal includes permanent backend management allowing educators and admins to add new individual subjects across any discipline.'
+      }
+    ]
+  },
   'not-found': {
     id: 'not-found',
     path: '/404',
@@ -430,7 +466,20 @@ export function getPageIdFromPath(pathname: string): PageId {
     '/admin-portal': 'admin-portal',
     '/admin-dashboard': 'admin-portal',
     '/executive-portal': 'admin-portal',
-    '/registrar': 'admin-portal'
+    '/registrar': 'admin-portal',
+    '/school': 'school-wing',
+    '/schooling': 'school-wing',
+    '/classes': 'school-wing',
+    '/matric': 'school-wing',
+    '/playgroup-to-10th': 'school-wing',
+    '/nursery': 'school-wing',
+    '/kg': 'school-wing',
+    '/primary': 'school-wing',
+    '/middle': 'school-wing',
+    '/subject': 'subjects',
+    '/world-subjects': 'subjects',
+    '/all-subjects': 'subjects',
+    '/individual-subjects': 'subjects'
   };
 
   if (routeAliases[cleanPath]) {
