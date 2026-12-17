@@ -6,6 +6,7 @@ import { SCHOOL_CLASSES_SEED } from '../data/schoolClassesData';
 import { WORLD_SUBJECTS_SEED } from '../data/worldSubjectsData';
 import { FACULTY_MEMBERS, NEWS_EVENTS_DATA, ALUMNI_STORIES } from '../data/academyData';
 import { PAGES_SEO_METADATA } from '../data/seoData';
+import { openCustomPlanBuilder } from '../utils/customPlanDraft';
 import {
   GraduationCap,
   Award,
@@ -136,6 +137,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   <Layers className="w-5 h-5 text-amber-300" />
                   <span>Choose Your Own Subjects</span>
                 </a>
+
+                <button
+                  type="button"
+                  onClick={() => openCustomPlanBuilder('build', 'degrees')}
+                  className="px-6 py-4 rounded-xl font-black text-base bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-red-950 border border-amber-300 shadow-xl transition-all flex items-center gap-2 cursor-pointer"
+                  id="hero-custom-full-plan"
+                >
+                  <Sparkles className="w-5 h-5 text-red-950" />
+                  <span>Apni Marzi: Degrees, Diplomas, Courses &amp; Subjects</span>
+                </button>
               </div>
 
               {/* Quick Key Highlights */}

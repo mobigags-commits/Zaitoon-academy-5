@@ -45,7 +45,7 @@ export interface SystemAuditLog {
   timestamp: string;
   action: string;
   actor: string;
-  module: 'Admissions' | 'Treasury' | 'Faculty' | 'SchoolWing' | 'Subjects' | 'Security' | 'SEO';
+  module: 'Admissions' | 'Treasury' | 'Faculty' | 'SchoolWing' | 'Subjects' | 'CustomPlans' | 'Security' | 'SEO';
   status: 'Success' | 'Pending' | 'Warning';
   details: string;
 }
@@ -188,8 +188,12 @@ export interface AdmissionApplication {
   email: string;
   phone: string;
   selectedProgram: string;
-  programType: 'Degree' | 'Diploma' | 'School (PG-10th)' | 'Custom Subjects';
+  programType: 'Degree' | 'Diploma' | 'School (PG-10th)' | 'Custom Subjects' | 'Custom Academic Plan';
+  customDegrees?: string[];
+  customDiplomas?: string[];
+  customCourses?: string[];
   customSubjects?: string[];
+  customPlanId?: string;
   deliveryMode: '100% Online Live Classes (Global/Remote)' | 'On-Campus Physical' | 'Hybrid Blended';
   onlineTimezonePreference?: string;
   campusPreference: string;
@@ -379,4 +383,35 @@ export interface SubjectEnrollmentRecord {
   enrolledDate: string;
 }
 
+export interface CustomStudyPlanRecord {
+  planId: string;
+  rollNumber: string;
+  studentName: string;
+  fatherName: string;
+  phone: string;
+  email: string;
+  degreeIds: string[];
+  customDegrees: string[];
+  diplomaIds: string[];
+  customDiplomas: string[];
+  courseIds: string[];
+  customCourses: string[];
+  subjectIds: string[];
+  customSubjects: string[];
+  degreeTitles: string[];
+  diplomaTitles: string[];
+  courseTitles: string[];
+  subjectTitles: string[];
+  totalItemsCount: number;
+  totalFeePkr: number;
+  preferredTiming: string;
+  studyGoal: string;
+  deliveryMode: '100% Online Live Classes' | 'On-Campus Physical' | 'Hybrid Blended';
+  campus: string;
+  challanNumber: string;
+  feeStatus: 'Paid' | 'Pending Challan';
+  status: 'Active & Enrolled' | 'Pending Verification';
+  createdDate: string;
+  updatedDate: string;
+}
 

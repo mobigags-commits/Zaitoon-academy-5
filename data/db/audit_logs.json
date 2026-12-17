@@ -1,5 +1,32 @@
 [
   {
+    "id": "LOG-1797541787727",
+    "timestamp": "2026-12-17 21:09:47",
+    "action": "Custom Academic Plan Deleted",
+    "actor": "Super Admin",
+    "module": "CustomPlans",
+    "status": "Warning",
+    "details": "Removed custom plan ZRA-PLAN-2026-956 (Ayesha Custom Test)."
+  },
+  {
+    "id": "LOG-1797541787718",
+    "timestamp": "2026-12-17 21:09:47",
+    "action": "Student Updated Custom Degrees/Diplomas/Courses/Subjects Plan",
+    "actor": "Ayesha Custom Test",
+    "module": "CustomPlans",
+    "status": "Success",
+    "details": "Updated ZRA-PLAN-2026-956: 3 total items, Rs. 111,500."
+  },
+  {
+    "id": "LOG-1797541787690",
+    "timestamp": "2026-12-17 21:09:47",
+    "action": "Custom Academic Plan Created",
+    "actor": "Ayesha Custom Test",
+    "module": "CustomPlans",
+    "status": "Success",
+    "details": "Ayesha Custom Test (ZRA-PLAN-2026-956) picked 7 items (2 Degrees, 2 Diplomas, 1 Courses, 2 Subjects) — Rs. 327,000."
+  },
+  {
     "id": "LOG-1797197805954",
     "timestamp": "2026-12-13 21:36:45",
     "action": "Admission Record Deleted",

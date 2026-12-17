@@ -1,0 +1,54 @@
+[
+  {
+    "planId": "PLAN-2026-101",
+    "rollNumber": "ZRA-PLAN-2026-101",
+    "studentName": "Bilal Ahmad Qureshi",
+    "fatherName": "Tariq Ahmad Qureshi",
+    "phone": "0300-7741290",
+    "email": "bilal.qureshi@gmail.com",
+    "degreeIds": [
+      "deg-ai"
+    ],
+    "customDegrees": [],
+    "diplomaIds": [
+      "dip-ai"
+    ],
+    "customDiplomas": [],
+    "courseIds": [],
+    "customCourses": [
+      "Full-Stack Next.js & AI Agents Intensive (3 Months)"
+    ],
+    "subjectIds": [
+      "sub-py",
+      "sub-arb"
+    ],
+    "customSubjects": [
+      "Quantum Information Theory"
+    ],
+    "degreeTitles": [
+      "Bachelor of Science in Artificial Intelligence (BS AI)"
+    ],
+    "diplomaTitles": [
+      "Executive Diploma in Artificial Intelligence & Generative AI Prompt Engineering"
+    ],
+    "courseTitles": [
+      "Full-Stack Next.js & AI Agents Intensive (3 Months) (Custom Course)"
+    ],
+    "subjectTitles": [
+      "Python Programming, Data Science & Machine Learning",
+      "Arabic Language, Grammar & Tajweed",
+      "Quantum Information Theory (Custom Subject)"
+    ],
+    "totalItemsCount": 6,
+    "totalFeePkr": 202500,
+    "preferredTiming": "Evening (5 PM – 8 PM PKT)",
+    "studyGoal": "Dual Degree + AI Diploma + Short Course & Custom Subjects",
+    "deliveryMode": "100% Online Live Classes",
+    "campus": "Global Online Distance Campus",
+    "challanNumber": "CH-PLAN-884201",
+    "feeStatus": "Paid",
+    "status": "Active & Enrolled",
+    "createdDate": "2026-10-01",
+    "updatedDate": "2026-10-08"
+  }
+]

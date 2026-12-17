@@ -6,6 +6,8 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { SCHOOL_CLASSES_SEED } from './src/data/schoolClassesData';
 import { WORLD_SUBJECTS_SEED } from './src/data/worldSubjectsData';
+import { ALL_DEGREES } from './src/data/degreesData';
+import { ALL_DIPLOMAS } from './src/data/diplomasData';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -491,6 +493,142 @@ const INITIAL_SUBJECT_ENROLLMENTS = [
   }
 ];
 
+const INITIAL_CUSTOM_PLANS = [
+  {
+    planId: 'PLAN-2026-101',
+    rollNumber: 'ZRA-PLAN-2026-101',
+    studentName: 'Bilal Ahmad Qureshi',
+    fatherName: 'Tariq Ahmad Qureshi',
+    phone: '0300-7741290',
+    email: 'bilal.qureshi@gmail.com',
+    degreeIds: ['deg-ai'],
+    customDegrees: [],
+    diplomaIds: ['dip-ai'],
+    customDiplomas: [],
+    courseIds: [],
+    customCourses: ['Full-Stack Next.js & AI Agents Intensive (3 Months)'],
+    subjectIds: ['sub-py', 'sub-arb'],
+    customSubjects: ['Quantum Information Theory'],
+    degreeTitles: ['Bachelor of Science in Artificial Intelligence (BS AI)'],
+    diplomaTitles: ['Executive Diploma in Artificial Intelligence & Generative AI Prompt Engineering'],
+    courseTitles: ['Full-Stack Next.js & AI Agents Intensive (3 Months) (Custom Course)'],
+    subjectTitles: [
+      'Python Programming, Data Science & Machine Learning',
+      'Arabic Language, Grammar & Tajweed',
+      'Quantum Information Theory (Custom Subject)'
+    ],
+    totalItemsCount: 6,
+    totalFeePkr: 202500,
+    preferredTiming: 'Evening (5 PM – 8 PM PKT)',
+    studyGoal: 'Dual Degree + AI Diploma + Short Course & Custom Subjects',
+    deliveryMode: '100% Online Live Classes',
+    campus: 'Global Online Distance Campus',
+    challanNumber: 'CH-PLAN-884201',
+    feeStatus: 'Paid',
+    status: 'Active & Enrolled',
+    createdDate: '2026-10-01',
+    updatedDate: '2026-10-08'
+  }
+];
+
+function parsePkrFee(feeStr: string | undefined, fallback: number): number {
+  if (!feeStr) return fallback;
+  const match = String(feeStr).match(/Rs\.\s*([\d,]+)/i);
+  if (match && match[1]) {
+    const parsed = parseInt(match[1].replace(/,/g, ''), 10);
+    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+  }
+  return fallback;
+}
+
+function cleanCustomList(input: any): string[] {
+  if (!Array.isArray(input)) return [];
+  return Array.from(new Set(input.map((x: any) => String(x || '').trim()).filter(Boolean)));
+}
+
+function resolveCustomPlanPayload(payload: any, existing?: any) {
+  const subjectsCatalog = loadCollection('world_subjects.json', WORLD_SUBJECTS_SEED);
+
+  const degreeIds: string[] = Array.isArray(payload.degreeIds)
+    ? Array.from(new Set(payload.degreeIds.map(String)))
+    : existing?.degreeIds || [];
+  const diplomaIds: string[] = Array.isArray(payload.diplomaIds)
+    ? Array.from(new Set(payload.diplomaIds.map(String)))
+    : existing?.diplomaIds || [];
+  const courseIds: string[] = Array.isArray(payload.courseIds)
+    ? Array.from(new Set(payload.courseIds.map(String)))
+    : existing?.courseIds || [];
+  const subjectIds: string[] = Array.isArray(payload.subjectIds)
+    ? Array.from(new Set(payload.subjectIds.map(String)))
+    : existing?.subjectIds || [];
+
+  const customDegrees = payload.customDegrees !== undefined ? cleanCustomList(payload.customDegrees) : existing?.customDegrees || [];
+  const customDiplomas = payload.customDiplomas !== undefined ? cleanCustomList(payload.customDiplomas) : existing?.customDiplomas || [];
+  const customCourses = payload.customCourses !== undefined ? cleanCustomList(payload.customCourses) : existing?.customCourses || [];
+  const customSubjects = payload.customSubjects !== undefined ? cleanCustomList(payload.customSubjects) : existing?.customSubjects || [];
+
+  const matchedDegrees = ALL_DEGREES.filter((d) => degreeIds.includes(d.id));
+  const matchedDiplomas = ALL_DIPLOMAS.filter((d) => diplomaIds.includes(d.id));
+  const matchedCourses = ALL_DIPLOMAS.filter((c) => courseIds.includes(c.id));
+  const matchedSubjects = subjectsCatalog.filter((s: any) => subjectIds.includes(s.id));
+
+  const CUSTOM_DEGREE_FEE = 85000;
+  const CUSTOM_DIPLOMA_FEE = 45000;
+  const CUSTOM_COURSE_FEE = 18000;
+  const CUSTOM_SUBJECT_FEE = 8500;
+
+  const degFee =
+    matchedDegrees.reduce((sum, d) => sum + parsePkrFee(d.semesterFee, 90000), 0) +
+    customDegrees.length * CUSTOM_DEGREE_FEE;
+  const dipFee =
+    matchedDiplomas.reduce((sum, d) => sum + parsePkrFee(d.totalFee, 55000), 0) +
+    customDiplomas.length * CUSTOM_DIPLOMA_FEE;
+  const courseFee =
+    matchedCourses.reduce((sum, c) => sum + parsePkrFee(c.totalFee, 24000), 0) +
+    customCourses.length * CUSTOM_COURSE_FEE;
+  const subjFee =
+    matchedSubjects.reduce((sum: number, s: any) => sum + (Number(s.feePkr) || 8500), 0) +
+    customSubjects.length * CUSTOM_SUBJECT_FEE;
+
+  const degreeTitles = [
+    ...matchedDegrees.map((d) => d.title),
+    ...customDegrees.map((d) => `${d} (Custom Degree)`)
+  ];
+  const diplomaTitles = [
+    ...matchedDiplomas.map((d) => d.title),
+    ...customDiplomas.map((d) => `${d} (Custom Diploma)`)
+  ];
+  const courseTitles = [
+    ...matchedCourses.map((c) => c.title),
+    ...customCourses.map((c) => `${c} (Custom Course)`)
+  ];
+  const subjectTitles = [
+    ...matchedSubjects.map((s: any) => s.title),
+    ...customSubjects.map((s) => `${s} (Custom Subject)`)
+  ];
+
+  const totalItemsCount =
+    degreeTitles.length + diplomaTitles.length + courseTitles.length + subjectTitles.length;
+  const totalFeePkr = degFee + dipFee + courseFee + subjFee;
+
+  return {
+    degreeIds: matchedDegrees.map((d) => d.id),
+    customDegrees,
+    diplomaIds: matchedDiplomas.map((d) => d.id),
+    customDiplomas,
+    courseIds: matchedCourses.map((c) => c.id),
+    customCourses,
+    subjectIds: matchedSubjects.map((s: any) => s.id),
+    customSubjects,
+    degreeTitles,
+    diplomaTitles,
+    courseTitles,
+    subjectTitles,
+    totalItemsCount,
+    totalFeePkr
+  };
+}
+
 async function startServer() {
   const app = express();
 
@@ -516,6 +654,7 @@ async function startServer() {
     const schoolStudents = loadCollection('school_students.json', INITIAL_SCHOOL_STUDENTS);
     const worldSubjects = loadCollection('world_subjects.json', WORLD_SUBJECTS_SEED);
     const subjectEnrollments = loadCollection('subject_enrollments.json', INITIAL_SUBJECT_ENROLLMENTS);
+    const customPlans = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
 
     res.json({
       status: 'online',
@@ -532,7 +671,8 @@ async function startServer() {
           schoolClasses: schoolClasses.length,
           schoolStudents: schoolStudents.length,
           worldSubjects: worldSubjects.length,
-          subjectEnrollments: subjectEnrollments.length
+          subjectEnrollments: subjectEnrollments.length,
+          customPlans: customPlans.length
         }
       }
     });
@@ -1533,6 +1673,174 @@ async function startServer() {
     res.json({ success: true, message: 'Subject enrollment removed.' });
   });
 
+  // REST API: Unified Student Custom Academic Plans (Degrees, Diplomas, Courses & Subjects)
+  app.get('/api/custom-plans', (req: Request, res: Response) => {
+    const { q } = req.query;
+    let plans = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
+    if (q && typeof q === 'string' && q.trim()) {
+      const term = q.trim().toLowerCase();
+      plans = plans.filter((p: any) =>
+        (p.planId || '').toLowerCase().includes(term) ||
+        (p.rollNumber || '').toLowerCase().includes(term) ||
+        (p.studentName || '').toLowerCase().includes(term) ||
+        (p.fatherName || '').toLowerCase().includes(term) ||
+        (p.phone || '').toLowerCase().includes(term) ||
+        (p.email || '').toLowerCase().includes(term) ||
+        (Array.isArray(p.degreeTitles) && p.degreeTitles.some((t: string) => t.toLowerCase().includes(term))) ||
+        (Array.isArray(p.diplomaTitles) && p.diplomaTitles.some((t: string) => t.toLowerCase().includes(term))) ||
+        (Array.isArray(p.courseTitles) && p.courseTitles.some((t: string) => t.toLowerCase().includes(term))) ||
+        (Array.isArray(p.subjectTitles) && p.subjectTitles.some((t: string) => t.toLowerCase().includes(term)))
+      );
+    }
+    res.json({ success: true, count: plans.length, data: plans });
+  });
+
+  app.post('/api/custom-plans', (req: Request, res: Response) => {
+    try {
+      const payload = req.body;
+      if (!payload?.studentName || !payload?.phone) {
+        return res.status(400).json({
+          success: false,
+          message: 'Student name and phone number are required.'
+        });
+      }
+
+      const resolved = resolveCustomPlanPayload(payload);
+      if (resolved.totalItemsCount === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please select or add at least one Degree, Diploma, Course, or Subject.'
+        });
+      }
+
+      const year = new Date().getFullYear();
+      const planId = `PLAN-${year}-${Math.floor(100 + Math.random() * 899)}`;
+      const rollNumber = `ZRA-PLAN-${year}-${Math.floor(100 + Math.random() * 899)}`;
+      const challanNumber = payload.challanNumber || `CH-PLAN-${Math.floor(100000 + Math.random() * 900000)}`;
+      const today = new Date().toISOString().slice(0, 10);
+
+      const newPlan = {
+        planId,
+        rollNumber,
+        studentName: String(payload.studentName).trim(),
+        fatherName: String(payload.fatherName || 'Guardian').trim(),
+        phone: String(payload.phone).trim(),
+        email: String(payload.email || '').trim(),
+        ...resolved,
+        preferredTiming: String(payload.preferredTiming || 'Flexible Morning / Evening').trim(),
+        studyGoal: String(payload.studyGoal || 'Student Custom Degrees, Diplomas, Courses & Subjects Plan').trim(),
+        deliveryMode: payload.deliveryMode || '100% Online Live Classes',
+        campus: payload.campus || 'Global Online Distance Campus',
+        challanNumber,
+        feeStatus: payload.feeStatus === 'Paid' ? 'Paid' : 'Pending Challan',
+        status: payload.status === 'Active & Enrolled' ? 'Active & Enrolled' : 'Pending Verification',
+        createdDate: today,
+        updatedDate: today
+      };
+
+      const plans = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
+      plans.unshift(newPlan);
+      saveCollection('custom_plans.json', plans);
+
+      const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+      logs.unshift({
+        id: `LOG-${Date.now()}`,
+        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        action: 'Custom Academic Plan Created',
+        actor: newPlan.studentName,
+        module: 'CustomPlans',
+        status: 'Success',
+        details: `${newPlan.studentName} (${newPlan.rollNumber}) picked ${newPlan.totalItemsCount} items (${resolved.degreeTitles.length} Degrees, ${resolved.diplomaTitles.length} Diplomas, ${resolved.courseTitles.length} Courses, ${resolved.subjectTitles.length} Subjects) — Rs. ${newPlan.totalFeePkr.toLocaleString()}.`
+      });
+      saveCollection('audit_logs.json', logs);
+
+      res.status(201).json({ success: true, data: newPlan });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  app.put('/api/custom-plans/:id', (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const plans = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
+      const index = plans.findIndex((p: any) => p.planId === id || p.rollNumber === id);
+      if (index === -1) {
+        return res.status(404).json({ success: false, message: 'Custom academic plan not found.' });
+      }
+
+      const existing = plans[index];
+      const hasAcademicChanges =
+        updates.degreeIds !== undefined ||
+        updates.customDegrees !== undefined ||
+        updates.diplomaIds !== undefined ||
+        updates.customDiplomas !== undefined ||
+        updates.courseIds !== undefined ||
+        updates.customCourses !== undefined ||
+        updates.subjectIds !== undefined ||
+        updates.customSubjects !== undefined;
+
+      const resolvedUpdates = hasAcademicChanges ? resolveCustomPlanPayload(updates, existing) : {};
+      if (hasAcademicChanges && (resolvedUpdates as any).totalItemsCount === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Student must keep at least one Degree, Diploma, Course, or Subject.'
+        });
+      }
+
+      const merged = {
+        ...existing,
+        ...updates,
+        ...resolvedUpdates,
+        updatedDate: new Date().toISOString().slice(0, 10)
+      };
+      plans[index] = merged;
+      saveCollection('custom_plans.json', plans);
+
+      const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+      logs.unshift({
+        id: `LOG-${Date.now()}`,
+        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        action: hasAcademicChanges ? 'Student Updated Custom Degrees/Diplomas/Courses/Subjects Plan' : 'Custom Plan Status Updated',
+        actor: merged.studentName || 'Student / Admin',
+        module: 'CustomPlans',
+        status: 'Success',
+        details: `Updated ${merged.rollNumber}: ${merged.totalItemsCount} total items, Rs. ${(merged.totalFeePkr || 0).toLocaleString()}.`
+      });
+      saveCollection('audit_logs.json', logs);
+
+      res.json({ success: true, data: merged });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  app.delete('/api/custom-plans/:id', (req: Request, res: Response) => {
+    const { id } = req.params;
+    const plans = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
+    const target = plans.find((p: any) => p.planId === id || p.rollNumber === id);
+    if (!target) {
+      return res.status(404).json({ success: false, message: 'Custom academic plan not found.' });
+    }
+    const remaining = plans.filter((p: any) => p.planId !== target.planId);
+    saveCollection('custom_plans.json', remaining);
+
+    const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+    logs.unshift({
+      id: `LOG-${Date.now()}`,
+      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      action: 'Custom Academic Plan Deleted',
+      actor: 'Super Admin',
+      module: 'CustomPlans',
+      status: 'Warning',
+      details: `Removed custom plan ${target.rollNumber} (${target.studentName}).`
+    });
+    saveCollection('audit_logs.json', logs);
+
+    res.json({ success: true, message: 'Custom academic plan deleted.' });
+  });
+
   // REST API: System Audit Logs
   app.get('/api/audit-logs', (req: Request, res: Response) => {
     const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
@@ -1549,6 +1857,7 @@ async function startServer() {
     const schoolStudents = loadCollection('school_students.json', INITIAL_SCHOOL_STUDENTS);
     const worldSubjects = loadCollection('world_subjects.json', WORLD_SUBJECTS_SEED);
     const subjectEnrollments = loadCollection('subject_enrollments.json', INITIAL_SUBJECT_ENROLLMENTS);
+    const customPlans = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
 
     const totalDeposits = treasury
       .filter((t: any) => t.type === 'deposit' || t.type === 'tuition_fee')
@@ -1585,6 +1894,12 @@ async function startServer() {
           totalEnrollments: subjectEnrollments.length,
           categoriesCount: new Set(worldSubjects.map((s: any) => s.category)).size,
           totalEnrollmentRevenuePkr: subjectEnrollments.reduce((sum: number, e: any) => sum + (Number(e.totalFeePkr) || 0), 0)
+        },
+        customPlans: {
+          totalPlans: customPlans.length,
+          activePlans: customPlans.filter((p: any) => p.status === 'Active & Enrolled').length,
+          totalCustomItems: customPlans.reduce((sum: number, p: any) => sum + (Number(p.totalItemsCount) || 0), 0),
+          totalEstimatedRevenuePkr: customPlans.reduce((sum: number, p: any) => sum + (Number(p.totalFeePkr) || 0), 0)
         }
       }
     });
@@ -1623,6 +1938,9 @@ async function startServer() {
         break;
       case 'subject_enrollments':
         data = loadCollection('subject_enrollments.json', INITIAL_SUBJECT_ENROLLMENTS);
+        break;
+      case 'custom_plans':
+        data = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
         break;
       default:
         return res.status(400).send('Invalid collection name.');

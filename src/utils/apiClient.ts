@@ -1,4 +1,4 @@
-import { AdmissionApplication, TeacherApplication, VerificationRecord, SchoolClassInfo, SchoolStudentRecord, WorldSubject, SubjectEnrollmentRecord } from '../types';
+import { AdmissionApplication, TeacherApplication, VerificationRecord, SchoolClassInfo, SchoolStudentRecord, WorldSubject, SubjectEnrollmentRecord, CustomStudyPlanRecord } from '../types';
 
 export interface TreasuryItem {
   id: string;
@@ -50,6 +50,12 @@ export interface DashboardStats {
     totalEnrollments: number;
     categoriesCount: number;
     totalEnrollmentRevenuePkr: number;
+  };
+  customPlans?: {
+    totalPlans: number;
+    activePlans: number;
+    totalCustomItems: number;
+    totalEstimatedRevenuePkr: number;
   };
 }
 
@@ -460,6 +466,36 @@ class ApiClient {
     return true;
   }
 
+  // Unified Student Self-Selected Academic Plans (Degrees, Diplomas, Courses & Subjects)
+  async getCustomPlans(params?: { q?: string }): Promise<CustomStudyPlanRecord[]> {
+    const qs = params?.q ? `?q=${encodeURIComponent(params.q)}` : '';
+    const res = await this.request<{ success: boolean; data: CustomStudyPlanRecord[] }>(`/api/custom-plans${qs}`);
+    return res.data || [];
+  }
+
+  async createCustomPlan(data: Partial<CustomStudyPlanRecord>): Promise<CustomStudyPlanRecord> {
+    const res = await this.request<{ success: boolean; data: CustomStudyPlanRecord }>('/api/custom-plans', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    return res.data;
+  }
+
+  async updateCustomPlan(id: string, updates: Partial<CustomStudyPlanRecord>): Promise<CustomStudyPlanRecord> {
+    const res = await this.request<{ success: boolean; data: CustomStudyPlanRecord }>(`/api/custom-plans/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    });
+    return res.data;
+  }
+
+  async deleteCustomPlan(id: string): Promise<boolean> {
+    await this.request<{ success: boolean }>(`/api/custom-plans/${id}`, {
+      method: 'DELETE'
+    });
+    return true;
+  }
+
   // Export CSV Helper
   getExportUrl(
     collection:
@@ -472,6 +508,7 @@ class ApiClient {
       | 'school_classes'
       | 'world_subjects'
       | 'subject_enrollments'
+      | 'custom_plans'
   ) {
     return `/api/export-csv/${collection}`;
   }

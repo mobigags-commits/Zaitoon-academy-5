@@ -17,8 +17,10 @@ import {
   Globe2,
   Video,
   MonitorCheck,
-  BookOpen
+  BookOpen,
+  PlusCircle
 } from 'lucide-react';
+import { useCustomPlanDraft, openCustomPlanBuilder } from '../utils/customPlanDraft';
 
 interface DiplomasPageProps {
   onNavigate: (page: PageId) => void;
@@ -37,6 +39,9 @@ export const DiplomasPage: React.FC<DiplomasPageProps> = ({ onNavigate }) => {
   const [selectedLetter, setSelectedLetter] = useState<string>('All');
   const [selectedMode, setSelectedMode] = useState<string>('All');
   const [activeDiplomaModal, setActiveDiplomaModal] = useState<DiplomaProgram | null>(null);
+  const [customDiplomaText, setCustomDiplomaText] = useState('');
+  const [customTargetKind, setCustomTargetKind] = useState<'customDiplomas' | 'customCourses'>('customDiplomas');
+  const { draft, toggleCatalog, addCustomText } = useCustomPlanDraft();
 
   const durationOptions = [
     { label: 'All Durations', value: 'All' },
@@ -130,12 +135,67 @@ export const DiplomasPage: React.FC<DiplomasPageProps> = ({ onNavigate }) => {
               </p>
             </div>
 
-            <button
-              onClick={() => onNavigate('admissions')}
-              className="shrink-0 px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs flex items-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => openCustomPlanBuilder('build', 'diplomas')}
+                className="px-4 py-3 rounded-2xl bg-red-800 hover:bg-red-900 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 text-amber-300" />
+                <span>My Custom Plan ({draft.diplomaIds.length + draft.customDiplomas.length + draft.courseIds.length + draft.customCourses.length} Saved)</span>
+              </button>
+              <button
+                onClick={() => onNavigate('admissions')}
+                className="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md hover:shadow-lg transition-all cursor-pointer"
+              >
+                <Award className="w-4 h-4" />
+                <span>Direct Enrollment</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Apni Marzi Ka Diploma / Course Quick Input Bar */}
+          <div className="mt-5 p-4 rounded-2xl bg-amber-50/80 border border-amber-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <span className="text-xs font-extrabold text-amber-950 shrink-0">
+              Apni Marzi Ka Diploma / Course:
+            </span>
+            <select
+              value={customTargetKind}
+              onChange={(e) => setCustomTargetKind(e.target.value as any)}
+              className="px-3 py-2 rounded-xl bg-white border border-amber-300 text-xs font-bold text-slate-800"
             >
-              <Award className="w-4 h-4" />
-              <span>Direct Course Enrollment</span>
+              <option value="customDiplomas">Custom Diploma</option>
+              <option value="customCourses">Custom Short Course</option>
+            </select>
+            <input
+              type="text"
+              value={customDiplomaText}
+              onChange={(e) => setCustomDiplomaText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (customDiplomaText.trim()) {
+                    addCustomText(customTargetKind, customDiplomaText);
+                    setCustomDiplomaText('');
+                    openCustomPlanBuilder('build', customTargetKind === 'customCourses' ? 'courses' : 'diplomas');
+                  }
+                }
+              }}
+              placeholder="Type your own diploma or short course (e.g. Graphic Design, Solar Tech, IELTS)..."
+              className="flex-1 px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-xs focus:outline-none focus:border-amber-600"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (customDiplomaText.trim()) {
+                  addCustomText(customTargetKind, customDiplomaText);
+                  setCustomDiplomaText('');
+                }
+                openCustomPlanBuilder('build', customTargetKind === 'customCourses' ? 'courses' : 'diplomas');
+              }}
+              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer shrink-0"
+            >
+              + Keep & Save to Backend
             </button>
           </div>
 
@@ -370,7 +430,31 @@ export const DiplomasPage: React.FC<DiplomasPageProps> = ({ onNavigate }) => {
                   <span className="text-sm font-bold text-amber-900">{dip.totalFee}</span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  {(() => {
+                    const isShort =
+                      dip.duration.toLowerCase().includes('3 month') ||
+                      dip.duration.toLowerCase().includes('6 month') ||
+                      dip.level.toLowerCase().includes('certificate') ||
+                      dip.level.toLowerCase().includes('fast-track');
+                    const bucketKey = isShort ? 'courseIds' : 'diplomaIds';
+                    const isKept = draft[bucketKey].includes(dip.id);
+                    return (
+                      <button
+                        onClick={() => toggleCatalog(bucketKey, dip.id)}
+                        className={`px-3 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer ${
+                          isKept
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-slate-900 hover:bg-slate-800 text-white'
+                        }`}
+                        title={isShort ? 'Keep Course in My Plan' : 'Keep Diploma in My Plan'}
+                      >
+                        <PlusCircle className="w-3.5 h-3.5" />
+                        <span>{isKept ? 'Kept' : 'Keep'}</span>
+                      </button>
+                    );
+                  })()}
+
                   <button
                     onClick={() => setActiveDiplomaModal(dip)}
                     className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
@@ -381,7 +465,7 @@ export const DiplomasPage: React.FC<DiplomasPageProps> = ({ onNavigate }) => {
 
                   <button
                     onClick={() => onNavigate('admissions')}
-                    className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1 cursor-pointer shadow-sm"
+                    className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1 cursor-pointer shadow-sm"
                   >
                     <span>Apply</span>
                     <ArrowRight className="w-3.5 h-3.5" />

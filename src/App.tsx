@@ -45,6 +45,8 @@ import { InstallAppModal } from './components/InstallAppModal';
 import { MobileInstallBanner } from './components/MobileInstallBanner';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { DepositWithdrawDesk } from './components/DepositWithdrawDesk';
+import { CustomAcademicPlanModal } from './components/CustomAcademicPlanModal';
+import { useCustomPlanDraft } from './utils/customPlanDraft';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageId>(() => {
@@ -57,6 +59,10 @@ export default function App() {
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isDepositWithdrawModalOpen, setIsDepositWithdrawModalOpen] = useState(false);
   const [depositWithdrawTab, setDepositWithdrawTab] = useState<'overview' | 'deposit' | 'withdraw' | 'history'>('overview');
+  const [isCustomPlanModalOpen, setIsCustomPlanModalOpen] = useState(false);
+  const [customPlanMode, setCustomPlanMode] = useState<'build' | 'modify'>('build');
+  const [customPlanCategory, setCustomPlanCategory] = useState<'degrees' | 'diplomas' | 'courses' | 'subjects'>('degrees');
+  const { totalCount: customDraftCount } = useCustomPlanDraft();
 
   const handleOpenDepositWithdraw = useCallback((tab: 'overview' | 'deposit' | 'withdraw' | 'history' = 'overview') => {
     setDepositWithdrawTab(tab);
@@ -76,13 +82,21 @@ export default function App() {
       const tab = customEvent.detail?.tab || 'overview';
       handleOpenDepositWithdraw(tab);
     };
+    const handleOpenCustomPlan = (e: Event) => {
+      const ce = e as CustomEvent<{ mode?: 'build' | 'modify'; focusCategory?: 'degrees' | 'diplomas' | 'courses' | 'subjects' }>;
+      setCustomPlanMode(ce.detail?.mode || 'build');
+      if (ce.detail?.focusCategory) setCustomPlanCategory(ce.detail.focusCategory);
+      setIsCustomPlanModalOpen(true);
+    };
 
     window.addEventListener('open-pwa-install', handleOpenInstall);
     window.addEventListener('open-deposit-withdraw', handleOpenDepositEvent);
+    window.addEventListener('open-custom-plan-builder', handleOpenCustomPlan);
     window.addEventListener('popstate', handlePopState);
     return () => {
       window.removeEventListener('open-pwa-install', handleOpenInstall);
       window.removeEventListener('open-deposit-withdraw', handleOpenDepositEvent);
+      window.removeEventListener('open-custom-plan-builder', handleOpenCustomPlan);
       window.removeEventListener('popstate', handlePopState);
     };
   }, [handleOpenDepositWithdraw]);
@@ -242,6 +256,28 @@ export default function App() {
 
       {/* Cookie Consent Banner */}
       <CookieConsentBanner onNavigate={handleNavigate} />
+
+      {/* Floating Custom Academic Plan Launcher when student has selected items */}
+      {customDraftCount > 0 && (
+        <button
+          type="button"
+          onClick={() => {
+            setCustomPlanMode('build');
+            setIsCustomPlanModalOpen(true);
+          }}
+          className="fixed bottom-24 right-5 z-40 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#8B0000] to-red-700 hover:from-red-800 hover:to-red-700 text-white font-black text-xs shadow-2xl border-2 border-amber-400 flex items-center gap-2 cursor-pointer"
+        >
+          <span>My Custom Plan ({customDraftCount} Kept) &rarr;</span>
+        </button>
+      )}
+
+      {/* Global Custom Degrees, Diplomas, Courses & Subjects Modal */}
+      <CustomAcademicPlanModal
+        isOpen={isCustomPlanModalOpen}
+        initialMode={customPlanMode}
+        initialCategory={customPlanCategory}
+        onClose={() => setIsCustomPlanModalOpen(false)}
+      />
     </div>
   );
 }

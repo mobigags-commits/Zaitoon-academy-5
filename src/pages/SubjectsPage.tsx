@@ -21,6 +21,7 @@ import {
   Filter,
   Sliders
 } from 'lucide-react';
+import { openCustomPlanBuilder } from '../utils/customPlanDraft';
 
 interface SubjectsPageProps {
   onNavigate: (page: PageId) => void;
@@ -409,7 +410,15 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({ onNavigate }) => {
                   }`}
                 >
                   <PlusCircle className="w-4 h-4" />
-                  <span>Roster & Add Subject</span>
+                  <span>Roster &amp; Add Subject ({enrollments.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openCustomPlanBuilder('build', 'degrees')}
+                  className="px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-red-950 shadow-lg flex items-center gap-2 cursor-pointer transition"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>Add Degrees, Diplomas &amp; Courses Too</span>
                 </button>
               </div>
             </div>

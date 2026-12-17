@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { PageId, SubjectEnrollmentRecord } from '../types';
+import { PageId, SubjectEnrollmentRecord, CustomStudyPlanRecord } from '../types';
 import { WORLD_SUBJECTS_SEED } from '../data/worldSubjectsData';
 import { apiClient } from '../utils/apiClient';
+import { openCustomPlanBuilder } from '../utils/customPlanDraft';
 import {
   LayoutDashboard,
   BookOpen,
@@ -62,9 +63,54 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
     }
   };
 
+  // Unified Student Custom Academic Plan (Degrees, Diplomas, Courses & Subjects)
+  const [fullPlanRollLookup, setFullPlanRollLookup] = useState('ZRA-PLAN-2026-101');
+  const [fullCustomPlan, setFullCustomPlan] = useState<CustomStudyPlanRecord | null>(null);
+  const [quickCustomValue, setQuickCustomValue] = useState('');
+  const [quickCustomKind, setQuickCustomKind] = useState<'customDegrees' | 'customDiplomas' | 'customCourses' | 'customSubjects'>('customCourses');
+  const [isSavingFullPlan, setIsSavingFullPlan] = useState(false);
+  const [fullPlanNotice, setFullPlanNotice] = useState<string | null>(null);
+
+  const loadFullCustomPlan = async (query: string) => {
+    try {
+      const list = await apiClient.getCustomPlans({ q: query });
+      const found = list.find((p) => p.rollNumber.toLowerCase() === query.toLowerCase()) || list[0];
+      if (found) setFullCustomPlan(found);
+    } catch {
+      // ignore offline
+    }
+  };
+
   useEffect(() => {
     loadStudentSubjectPlan('ZRA-SUBJ-2026-101');
+    loadFullCustomPlan('ZRA-PLAN-2026-101');
   }, []);
+
+  const handleQuickAddCustomItemToPlan = async () => {
+    const clean = quickCustomValue.trim();
+    if (!fullCustomPlan || !clean || isSavingFullPlan) return;
+    setIsSavingFullPlan(true);
+    setFullPlanNotice(null);
+    try {
+      const existingList = fullCustomPlan[quickCustomKind] || [];
+      if (existingList.includes(clean)) {
+        setFullPlanNotice('Already included in your custom plan.');
+        setIsSavingFullPlan(false);
+        return;
+      }
+      const updated = await apiClient.updateCustomPlan(fullCustomPlan.planId, {
+        [quickCustomKind]: [...existingList, clean]
+      });
+      setFullCustomPlan(updated);
+      setQuickCustomValue('');
+      setFullPlanNotice(`Added "${clean}" permanently! Plan now has ${updated.totalItemsCount} items (Fee: Rs. ${updated.totalFeePkr.toLocaleString()}).`);
+      setTimeout(() => setFullPlanNotice(null), 4000);
+    } catch {
+      setFullPlanNotice('Could not update your full custom plan right now.');
+    } finally {
+      setIsSavingFullPlan(false);
+    }
+  };
 
   const handleSaveLmsSubjects = async () => {
     if (!studentPlan || isSavingSubjects) return;
@@ -208,9 +254,122 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Tab 1: Enrolled Courses + Student Custom Subject Choices */}
+        {/* Tab 1: Enrolled Courses + Student Custom Academic Choices */}
         {activeTab === 'courses' && (
           <div className="space-y-8">
+            {/* Full Custom Degrees, Diplomas, Courses & Subjects Panel */}
+            <div className="bg-gradient-to-br from-slate-900 to-[#4a030c] text-white rounded-3xl p-6 sm:p-8 border border-red-800 shadow-lg space-y-5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/15 pb-4">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    Apni Marzi Ka Mukammal Plan • Degrees, Diplomas, Courses &amp; Subjects
+                  </span>
+                  <h3 className="text-xl font-black text-white mt-0.5">
+                    Manage Your Custom Degrees, Diplomas, Courses &amp; Subjects
+                  </h3>
+                  <p className="text-xs text-rose-200">
+                    اپنی مرضی کی ڈگری، ڈپلومہ، شارٹ کورس یا مضمون براہ راست اپنے اکاؤنٹ میں شامل یا تبدیل کریں۔
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={fullPlanRollLookup}
+                    onChange={(e) => setFullPlanRollLookup(e.target.value)}
+                    placeholder="Roll No (ZRA-PLAN-2026-101)"
+                    className="px-3 py-2 rounded-xl bg-white/10 border border-white/25 text-white placeholder-rose-200/70 text-xs w-44"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => loadFullCustomPlan(fullPlanRollLookup)}
+                    className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer"
+                  >
+                    Load Plan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openCustomPlanBuilder('modify', 'degrees')}
+                    className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Open Full Editor
+                  </button>
+                </div>
+              </div>
+
+              {fullPlanNotice && (
+                <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
+                  {fullPlanNotice}
+                </div>
+              )}
+
+              {fullCustomPlan && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div className="p-3 rounded-2xl bg-black/30 border border-white/10">
+                      <span className="text-[10px] uppercase font-bold text-amber-300 block mb-1">
+                        Degrees ({fullCustomPlan.degreeTitles.length})
+                      </span>
+                      <p className="text-slate-100 leading-relaxed">
+                        {fullCustomPlan.degreeTitles.join(', ') || 'None selected'}
+                      </p>
+                    </div>
+                    <div className="p-3 rounded-2xl bg-black/30 border border-white/10">
+                      <span className="text-[10px] uppercase font-bold text-amber-300 block mb-1">
+                        Diplomas ({fullCustomPlan.diplomaTitles.length})
+                      </span>
+                      <p className="text-slate-100 leading-relaxed">
+                        {fullCustomPlan.diplomaTitles.join(', ') || 'None selected'}
+                      </p>
+                    </div>
+                    <div className="p-3 rounded-2xl bg-black/30 border border-white/10">
+                      <span className="text-[10px] uppercase font-bold text-amber-300 block mb-1">
+                        Courses ({fullCustomPlan.courseTitles.length})
+                      </span>
+                      <p className="text-slate-100 leading-relaxed">
+                        {fullCustomPlan.courseTitles.join(', ') || 'None selected'}
+                      </p>
+                    </div>
+                    <div className="p-3 rounded-2xl bg-black/30 border border-white/10">
+                      <span className="text-[10px] uppercase font-bold text-amber-300 block mb-1">
+                        Subjects ({fullCustomPlan.subjectTitles.length})
+                      </span>
+                      <p className="text-slate-100 leading-relaxed">
+                        {fullCustomPlan.subjectTitles.join(', ') || 'None selected'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <select
+                      value={quickCustomKind}
+                      onChange={(e) => setQuickCustomKind(e.target.value as any)}
+                      className="px-3 py-2.5 rounded-xl bg-slate-900 border border-white/25 text-white text-xs font-bold"
+                    >
+                      <option value="customDegrees">Add Custom Degree</option>
+                      <option value="customDiplomas">Add Custom Diploma</option>
+                      <option value="customCourses">Add Custom Short Course</option>
+                      <option value="customSubjects">Add Custom Subject</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={quickCustomValue}
+                      onChange={(e) => setQuickCustomValue(e.target.value)}
+                      placeholder="Type any degree, diploma, course, or subject to add..."
+                      className="flex-1 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white placeholder-rose-200/70 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleQuickAddCustomItemToPlan}
+                      disabled={isSavingFullPlan}
+                      className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer"
+                    >
+                      {isSavingFullPlan ? 'Saving...' : '+ Add & Save to Backend'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>

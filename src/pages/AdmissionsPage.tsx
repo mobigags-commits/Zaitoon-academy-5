@@ -31,11 +31,26 @@ interface AdmissionsPageProps {
 
 export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) => {
   const [currentStep, setCurrentStep] = useState<number>(1);
-  const [programType, setProgramType] = useState<'Degree' | 'Diploma' | 'School (PG-10th)' | 'Custom Subjects'>('Degree');
+  const [programType, setProgramType] = useState<'Degree' | 'Diploma' | 'School (PG-10th)' | 'Custom Subjects' | 'Custom Academic Plan'>('Degree');
   const [selectedProgramId, setSelectedProgramId] = useState<string>(ALL_DEGREES[0].id);
   const [chosenSubjectIds, setChosenSubjectIds] = useState<string[]>(['sub-phy', 'sub-py']);
   const [customSubjectDraft, setCustomSubjectDraft] = useState('');
   const [customTypedSubjects, setCustomTypedSubjects] = useState<string[]>([]);
+
+  // Unified Custom Academic Plan (Degrees + Diplomas + Courses + Subjects) state
+  const [chosenDegreeIds, setChosenDegreeIds] = useState<string[]>(['deg-ai']);
+  const [customDegreeDraft, setCustomDegreeDraft] = useState('');
+  const [customTypedDegrees, setCustomTypedDegrees] = useState<string[]>([]);
+
+  const [chosenDiplomaIds, setChosenDiplomaIds] = useState<string[]>(['dip-ai']);
+  const [customDiplomaDraft, setCustomDiplomaDraft] = useState('');
+  const [customTypedDiplomas, setCustomTypedDiplomas] = useState<string[]>([]);
+
+  const [chosenCourseIds, setChosenCourseIds] = useState<string[]>([]);
+  const [customCourseDraft, setCustomCourseDraft] = useState('');
+  const [customTypedCourses, setCustomTypedCourses] = useState<string[]>([]);
+
+  const [planTab, setPlanTab] = useState<'degrees' | 'diplomas' | 'courses' | 'subjects'>('degrees');
 
   // Form State
   const [fullName, setFullName] = useState('');
@@ -80,6 +95,30 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
     ...customTypedSubjects
   ];
 
+  const extractRs = (feeStr: string | undefined, fallback: number) => {
+    const m = String(feeStr || '').match(/Rs\.\s*([\d,]+)/i);
+    return m && m[1] ? parseInt(m[1].replace(/,/g, ''), 10) || fallback : fallback;
+  };
+
+  const fullPlanTotalItems =
+    chosenDegreeIds.length +
+    customTypedDegrees.length +
+    chosenDiplomaIds.length +
+    customTypedDiplomas.length +
+    chosenCourseIds.length +
+    customTypedCourses.length +
+    chosenSubjectIds.length +
+    customTypedSubjects.length;
+
+  const fullPlanEstimatedFeePkr =
+    ALL_DEGREES.filter((d) => chosenDegreeIds.includes(d.id)).reduce((s, d) => s + extractRs(d.semesterFee, 90000), 0) +
+    customTypedDegrees.length * 85000 +
+    ALL_DIPLOMAS.filter((d) => chosenDiplomaIds.includes(d.id)).reduce((s, d) => s + extractRs(d.totalFee, 55000), 0) +
+    customTypedDiplomas.length * 45000 +
+    ALL_DIPLOMAS.filter((c) => chosenCourseIds.includes(c.id)).reduce((s, c) => s + extractRs(c.totalFee, 24000), 0) +
+    customTypedCourses.length * 18000 +
+    customSubjectsTotalFee;
+
   const currentFee =
     programType === 'Degree'
       ? selectedDegree?.semesterFee || 'Rs. 90,000'
@@ -87,7 +126,9 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
       ? selectedDiploma?.totalFee || 'Rs. 60,000'
       : programType === 'School (PG-10th)'
       ? `Rs. ${(selectedSchoolClass?.monthlyFeePkr || 6500).toLocaleString()} / Month`
-      : `Rs. ${customSubjectsTotalFee.toLocaleString()} (${allChosenSubjectNames.length} Subjects)`;
+      : programType === 'Custom Subjects'
+      ? `Rs. ${customSubjectsTotalFee.toLocaleString()} (${allChosenSubjectNames.length} Subjects)`
+      : `Rs. ${fullPlanEstimatedFeePkr.toLocaleString()} (${fullPlanTotalItems} Selected Items)`;
 
   // Calculate scholarship discount
   const discountPercent = percentage >= 85 ? 50 : percentage >= 75 ? 30 : percentage >= 65 ? 15 : 0;
@@ -106,7 +147,9 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
         ? selectedDiploma?.title || ''
         : programType === 'School (PG-10th)'
         ? selectedSchoolClass?.title || ''
-        : `Custom Choice Plan: ${allChosenSubjectNames.join(', ') || 'Self-Selected Subjects'}`;
+        : programType === 'Custom Subjects'
+        ? `Custom Choice Plan: ${allChosenSubjectNames.join(', ') || 'Self-Selected Subjects'}`
+        : `Apni Marzi Full Plan (${chosenDegreeIds.length + customTypedDegrees.length} Deg, ${chosenDiplomaIds.length + customTypedDiplomas.length} Dip, ${chosenCourseIds.length + customTypedCourses.length} Courses, ${allChosenSubjectNames.length} Subj)`;
 
     const newAppRecord = {
       applicationId: appId,
@@ -117,7 +160,10 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
       phone: phone || '',
       selectedProgram: programName,
       programType: programType,
-      customSubjects: programType === 'Custom Subjects' ? allChosenSubjectNames : undefined,
+      customDegrees: programType === 'Custom Academic Plan' ? [...ALL_DEGREES.filter((d) => chosenDegreeIds.includes(d.id)).map((d) => d.title), ...customTypedDegrees] : undefined,
+      customDiplomas: programType === 'Custom Academic Plan' ? [...ALL_DIPLOMAS.filter((d) => chosenDiplomaIds.includes(d.id)).map((d) => d.title), ...customTypedDiplomas] : undefined,
+      customCourses: programType === 'Custom Academic Plan' ? [...ALL_DIPLOMAS.filter((c) => chosenCourseIds.includes(c.id)).map((c) => c.title), ...customTypedCourses] : undefined,
+      customSubjects: (programType === 'Custom Subjects' || programType === 'Custom Academic Plan') ? allChosenSubjectNames : undefined,
       deliveryMode: 'On-Campus Physical' as const,
       campusPreference: campus,
       previousEducation: prevDegree,
@@ -130,8 +176,30 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
     };
 
     try {
+      let createdPlanId: string | undefined;
+      if (programType === 'Custom Academic Plan' && fullPlanTotalItems > 0) {
+        const createdPlan = await apiClient.createCustomPlan({
+          studentName: fullName || 'Applicant',
+          fatherName: fatherName || 'Guardian',
+          phone: phone || '0300-0000000',
+          email: email || '',
+          degreeIds: chosenDegreeIds,
+          customDegrees: customTypedDegrees,
+          diplomaIds: chosenDiplomaIds,
+          customDiplomas: customTypedDiplomas,
+          courseIds: chosenCourseIds,
+          customCourses: customTypedCourses,
+          subjectIds: chosenSubjectIds,
+          customSubjects: customTypedSubjects,
+          campus,
+          challanNumber: challan,
+          studyGoal: 'Admissions Portal Custom Degrees/Diplomas/Courses/Subjects'
+        });
+        createdPlanId = createdPlan.planId;
+      }
+
       // Save permanently to backend database
-      await apiClient.createAdmission(newAppRecord);
+      await apiClient.createAdmission({ ...newAppRecord, customPlanId: createdPlanId });
 
       if (programType === 'School (PG-10th)' && selectedSchoolClass) {
         await apiClient.createSchoolStudent({
@@ -314,22 +382,36 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
                 <p className="text-xs text-slate-500 mt-1">Select whether you wish to apply for an A-Z Degree or Professional Diploma</p>
               </div>
 
-              {/* Degree vs Diploma vs School PG-10th vs Custom Choice Subjects Toggle */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Program Category Toggle */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setProgramType('Custom Academic Plan')}
+                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                    programType === 'Custom Academic Plan'
+                      ? 'bg-gradient-to-br from-red-50 to-amber-50 border-red-600 ring-2 ring-red-500/20'
+                      : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <Sparkles className={`w-6 h-6 mb-2 ${programType === 'Custom Academic Plan' ? 'text-red-700' : 'text-slate-500'}`} />
+                  <h4 className="font-black text-slate-900 text-sm">Apni Marzi Full Plan</h4>
+                  <p className="text-[11px] text-slate-500 mt-1">Degrees, Diplomas, Courses & Subjects</p>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => {
                     setProgramType('Custom Subjects');
                   }}
-                  className={`p-5 rounded-2xl border text-left transition-all cursor-pointer ${
+                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
                     programType === 'Custom Subjects'
                       ? 'bg-indigo-50/90 border-indigo-500 ring-2 ring-indigo-500/20'
                       : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                   }`}
                 >
-                  <Sparkles className={`w-7 h-7 mb-2 ${programType === 'Custom Subjects' ? 'text-indigo-700' : 'text-slate-500'}`} />
-                  <h4 className="font-bold text-slate-900 text-base">Apni Marzi Subjects</h4>
-                  <p className="text-xs text-slate-500 mt-1">اپنی مرضی کے مضامین خود منتخب کریں یا ٹائپ کریں</p>
+                  <Sparkles className={`w-6 h-6 mb-2 ${programType === 'Custom Subjects' ? 'text-indigo-700' : 'text-slate-500'}`} />
+                  <h4 className="font-bold text-slate-900 text-sm">Apni Marzi Subjects</h4>
+                  <p className="text-[11px] text-slate-500 mt-1">صرف اپنی مرضی کے مضامین منتخب کریں</p>
                 </button>
 
                 <button
@@ -338,15 +420,15 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
                     setProgramType('School (PG-10th)');
                     setSelectedProgramId(SCHOOL_CLASSES_SEED[0].id);
                   }}
-                  className={`p-5 rounded-2xl border text-left transition-all cursor-pointer ${
+                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
                     programType === 'School (PG-10th)'
                       ? 'bg-emerald-50/80 border-emerald-500 ring-2 ring-emerald-500/20'
                       : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                   }`}
                 >
-                  <Sparkles className={`w-7 h-7 mb-2 ${programType === 'School (PG-10th)' ? 'text-emerald-700' : 'text-slate-500'}`} />
-                  <h4 className="font-bold text-slate-900 text-base">School (Playgroup – 10th)</h4>
-                  <p className="text-xs text-slate-500 mt-1">Playgroup, Nursery, KG, Class 1–8 & Matric (9th–10th)</p>
+                  <Sparkles className={`w-6 h-6 mb-2 ${programType === 'School (PG-10th)' ? 'text-emerald-700' : 'text-slate-500'}`} />
+                  <h4 className="font-bold text-slate-900 text-sm">School (PG – 10th)</h4>
+                  <p className="text-[11px] text-slate-500 mt-1">Playgroup, Nursery, Class 1–8 & Matric</p>
                 </button>
 
                 <button
@@ -355,15 +437,15 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
                     setProgramType('Degree');
                     setSelectedProgramId(ALL_DEGREES[0].id);
                   }}
-                  className={`p-5 rounded-2xl border text-left transition-all cursor-pointer ${
+                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
                     programType === 'Degree'
                       ? 'bg-red-50/80 border-red-500 ring-2 ring-red-500/20'
                       : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                   }`}
                 >
-                  <GraduationCap className={`w-7 h-7 mb-2 ${programType === 'Degree' ? 'text-red-700' : 'text-slate-500'}`} />
-                  <h4 className="font-bold text-slate-900 text-base">A-Z World Degree Program</h4>
-                  <p className="text-xs text-slate-500 mt-1">4-Year BS, 2-Year MS, MPhil & 5-Year Clinical Doctorates</p>
+                  <GraduationCap className={`w-6 h-6 mb-2 ${programType === 'Degree' ? 'text-red-700' : 'text-slate-500'}`} />
+                  <h4 className="font-bold text-slate-900 text-sm">A-Z World Degree</h4>
+                  <p className="text-[11px] text-slate-500 mt-1">BS, MS, MPhil & Clinical Doctorates</p>
                 </button>
 
                 <button
@@ -372,20 +454,225 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ onNavigate }) =>
                     setProgramType('Diploma');
                     setSelectedProgramId(ALL_DIPLOMAS[0].id);
                   }}
-                  className={`p-5 rounded-2xl border text-left transition-all cursor-pointer ${
+                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
                     programType === 'Diploma'
                       ? 'bg-amber-50/80 border-amber-500 ring-2 ring-amber-500/20'
                       : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                   }`}
                 >
-                  <FileCheck2 className={`w-7 h-7 mb-2 ${programType === 'Diploma' ? 'text-amber-700' : 'text-slate-500'}`} />
-                  <h4 className="font-bold text-slate-900 text-base">A-Z Professional Diploma</h4>
-                  <p className="text-xs text-slate-500 mt-1">6-Month to 2-Year Industry Skill & Executive Certifications</p>
+                  <FileCheck2 className={`w-6 h-6 mb-2 ${programType === 'Diploma' ? 'text-amber-700' : 'text-slate-500'}`} />
+                  <h4 className="font-bold text-slate-900 text-sm">A-Z Diploma / Course</h4>
+                  <p className="text-[11px] text-slate-500 mt-1">3–6 Month Courses & 1–2 Year Diplomas</p>
                 </button>
               </div>
 
-              {/* Program Dropdown Selection OR Custom Subjects Picker */}
-              {programType === 'Custom Subjects' ? (
+              {/* Custom Full Academic Plan Picker (Degrees + Diplomas + Courses + Subjects) */}
+              {programType === 'Custom Academic Plan' ? (
+                <div className="p-5 rounded-2xl bg-gradient-to-br from-red-50/60 to-amber-50/60 border border-red-200 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-sm font-black text-slate-900">
+                        Apni Marzi Ka Mukammal Academic Plan (Degrees, Diplomas, Courses &amp; Subjects)
+                      </h4>
+                      <p className="text-xs text-slate-600">
+                        اپنی مرضی کی ڈگری، ڈپلومہ، شارٹ کورس یا مضامین منتخب کریں یا خود ٹائپ کریں
+                      </p>
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-red-800 text-white text-xs font-bold">
+                      {fullPlanTotalItems} Items Selected
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: 'degrees' as const, label: `Degrees (${chosenDegreeIds.length + customTypedDegrees.length})` },
+                      { id: 'diplomas' as const, label: `Diplomas (${chosenDiplomaIds.length + customTypedDiplomas.length})` },
+                      { id: 'courses' as const, label: `Short Courses (${chosenCourseIds.length + customTypedCourses.length})` },
+                      { id: 'subjects' as const, label: `Subjects (${chosenSubjectIds.length + customTypedSubjects.length})` }
+                    ].map((tb) => (
+                      <button
+                        key={tb.id}
+                        type="button"
+                        onClick={() => setPlanTab(tb.id)}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+                          planTab === tb.id
+                            ? 'bg-red-800 text-white'
+                            : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        {tb.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Custom type input for the active bucket */}
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={
+                        planTab === 'degrees'
+                          ? customDegreeDraft
+                          : planTab === 'diplomas'
+                          ? customDiplomaDraft
+                          : planTab === 'courses'
+                          ? customCourseDraft
+                          : customSubjectDraft
+                      }
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (planTab === 'degrees') setCustomDegreeDraft(v);
+                        else if (planTab === 'diplomas') setCustomDiplomaDraft(v);
+                        else if (planTab === 'courses') setCustomCourseDraft(v);
+                        else setCustomSubjectDraft(v);
+                      }}
+                      placeholder={`Type your own custom ${planTab.slice(0, -1)} name...`}
+                      className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-red-300 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (planTab === 'degrees') {
+                          const c = customDegreeDraft.trim();
+                          if (c && !customTypedDegrees.includes(c)) setCustomTypedDegrees((p) => [...p, c]);
+                          setCustomDegreeDraft('');
+                        } else if (planTab === 'diplomas') {
+                          const c = customDiplomaDraft.trim();
+                          if (c && !customTypedDiplomas.includes(c)) setCustomTypedDiplomas((p) => [...p, c]);
+                          setCustomDiplomaDraft('');
+                        } else if (planTab === 'courses') {
+                          const c = customCourseDraft.trim();
+                          if (c && !customTypedCourses.includes(c)) setCustomTypedCourses((p) => [...p, c]);
+                          setCustomCourseDraft('');
+                        } else {
+                          const c = customSubjectDraft.trim();
+                          if (c && !customTypedSubjects.includes(c)) setCustomTypedSubjects((p) => [...p, c]);
+                          setCustomSubjectDraft('');
+                        }
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer shrink-0"
+                    >
+                      + Add Custom
+                    </button>
+                  </div>
+
+                  {/* Custom chips */}
+                  {((planTab === 'degrees' && customTypedDegrees.length > 0) ||
+                    (planTab === 'diplomas' && customTypedDiplomas.length > 0) ||
+                    (planTab === 'courses' && customTypedCourses.length > 0) ||
+                    (planTab === 'subjects' && customTypedSubjects.length > 0)) && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {(planTab === 'degrees'
+                        ? customTypedDegrees
+                        : planTab === 'diplomas'
+                        ? customTypedDiplomas
+                        : planTab === 'courses'
+                        ? customTypedCourses
+                        : customTypedSubjects
+                      ).map((val) => (
+                        <span key={val} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-800 text-white text-xs font-bold">
+                          <span>{val}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (planTab === 'degrees') setCustomTypedDegrees((p) => p.filter((x) => x !== val));
+                              else if (planTab === 'diplomas') setCustomTypedDiplomas((p) => p.filter((x) => x !== val));
+                              else if (planTab === 'courses') setCustomTypedCourses((p) => p.filter((x) => x !== val));
+                              else setCustomTypedSubjects((p) => p.filter((x) => x !== val));
+                            }}
+                            className="cursor-pointer hover:text-amber-300"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Catalog multi-select list */}
+                  <div className="max-h-52 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pr-1">
+                    {planTab === 'degrees' &&
+                      ALL_DEGREES.map((deg) => {
+                        const checked = chosenDegreeIds.includes(deg.id);
+                        return (
+                          <label key={deg.id} className={`flex items-start gap-2 p-2.5 rounded-xl border text-xs cursor-pointer ${checked ? 'bg-white border-red-500' : 'bg-white/60 border-slate-200'}`}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => setChosenDegreeIds((p) => (p.includes(deg.id) ? p.filter((x) => x !== deg.id) : [...p, deg.id]))}
+                              className="mt-0.5 accent-red-700"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 truncate">{deg.title}</p>
+                              <p className="text-[10px] text-slate-500">{deg.semesterFee}</p>
+                            </div>
+                          </label>
+                        );
+                      })}
+
+                    {planTab === 'diplomas' &&
+                      ALL_DIPLOMAS.map((dip) => {
+                        const checked = chosenDiplomaIds.includes(dip.id);
+                        return (
+                          <label key={dip.id} className={`flex items-start gap-2 p-2.5 rounded-xl border text-xs cursor-pointer ${checked ? 'bg-white border-amber-500' : 'bg-white/60 border-slate-200'}`}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => setChosenDiplomaIds((p) => (p.includes(dip.id) ? p.filter((x) => x !== dip.id) : [...p, dip.id]))}
+                              className="mt-0.5 accent-amber-600"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 truncate">{dip.title}</p>
+                              <p className="text-[10px] text-slate-500">{dip.duration} • {dip.totalFee}</p>
+                            </div>
+                          </label>
+                        );
+                      })}
+
+                    {planTab === 'courses' &&
+                      ALL_DIPLOMAS.filter(
+                        (d) =>
+                          d.duration.toLowerCase().includes('3 month') ||
+                          d.duration.toLowerCase().includes('6 month') ||
+                          d.level.toLowerCase().includes('certificate')
+                      ).map((crs) => {
+                        const checked = chosenCourseIds.includes(crs.id);
+                        return (
+                          <label key={crs.id} className={`flex items-start gap-2 p-2.5 rounded-xl border text-xs cursor-pointer ${checked ? 'bg-white border-emerald-500' : 'bg-white/60 border-slate-200'}`}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => setChosenCourseIds((p) => (p.includes(crs.id) ? p.filter((x) => x !== crs.id) : [...p, crs.id]))}
+                              className="mt-0.5 accent-emerald-600"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 truncate">{crs.title}</p>
+                              <p className="text-[10px] text-slate-500">{crs.duration} • {crs.totalFee}</p>
+                            </div>
+                          </label>
+                        );
+                      })}
+
+                    {planTab === 'subjects' &&
+                      WORLD_SUBJECTS_SEED.map((sub) => {
+                        const checked = chosenSubjectIds.includes(sub.id);
+                        return (
+                          <label key={sub.id} className={`flex items-start gap-2 p-2.5 rounded-xl border text-xs cursor-pointer ${checked ? 'bg-white border-indigo-500' : 'bg-white/60 border-slate-200'}`}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => setChosenSubjectIds((p) => (p.includes(sub.id) ? p.filter((x) => x !== sub.id) : [...p, sub.id]))}
+                              className="mt-0.5 accent-indigo-700"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 truncate">{sub.title.split('(')[0].trim()}</p>
+                              <p className="text-[10px] text-slate-500">Rs. {sub.feePkr.toLocaleString()}</p>
+                            </div>
+                          </label>
+                        );
+                      })}
+                  </div>
+                </div>
+              ) : programType === 'Custom Subjects' ? (
                 <div className="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>

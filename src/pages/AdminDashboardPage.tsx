@@ -32,9 +32,10 @@ import {
   Plus,
   MessageSquare,
   Mail,
-  BookOpen
+  BookOpen,
+  Sparkles
 } from 'lucide-react';
-import { PageId, AdminSession, SystemAuditLog, AdmissionApplication, TeacherApplication, VerificationRecord, SchoolClassInfo, SchoolStudentRecord, WorldSubject, SubjectEnrollmentRecord, SubjectCategory } from '../types';
+import { PageId, AdminSession, SystemAuditLog, AdmissionApplication, TeacherApplication, VerificationRecord, SchoolClassInfo, SchoolStudentRecord, WorldSubject, SubjectEnrollmentRecord, SubjectCategory, CustomStudyPlanRecord } from '../types';
 import { apiClient, ContactMessage } from '../utils/apiClient';
 
 interface AdminDashboardPageProps {
@@ -191,7 +192,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
   const [selectedRole, setSelectedRole] = useState<'Super Admin' | 'Registrar General' | 'Finance Bursar' | 'System Auditor'>('Super Admin');
   const [adminName, setAdminName] = useState('Dr. Tariq Mahmood Zaitoon');
   const [loginError, setLoginError] = useState('');
-  const [activeTab, setActiveTab] = useState<'overview' | 'school' | 'subjects' | 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications' | 'security' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'school' | 'subjects' | 'custom_plans' | 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications' | 'security' | 'settings'>('overview');
   const [contactsList, setContactsList] = useState<ContactMessage[]>([]);
   const [verificationsList, setVerificationsList] = useState<VerificationRecord[]>([]);
   const [schoolClassesList, setSchoolClassesList] = useState<SchoolClassInfo[]>([]);
@@ -199,6 +200,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
   const [schoolClassFilter, setSchoolClassFilter] = useState<string>('All');
   const [worldSubjectsList, setWorldSubjectsList] = useState<WorldSubject[]>([]);
   const [subjectEnrollmentsList, setSubjectEnrollmentsList] = useState<SubjectEnrollmentRecord[]>([]);
+  const [customPlansList, setCustomPlansList] = useState<CustomStudyPlanRecord[]>([]);
   const [subjectCategoryFilter, setSubjectCategoryFilter] = useState<string>('All');
   const [quickSubjectTitle, setQuickSubjectTitle] = useState('');
   const [quickSubjectCategory, setQuickSubjectCategory] = useState<SubjectCategory>('Computing & AI');
@@ -349,7 +351,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
   const loadAllData = async () => {
     setIsLoadingData(true);
     try {
-      const [admissions, treasury, faculty, contacts, verifications, logs, schoolClasses, schoolStudents, worldSubjects, subjectEnrollments, health] = await Promise.all([
+      const [admissions, treasury, faculty, contacts, verifications, logs, schoolClasses, schoolStudents, worldSubjects, subjectEnrollments, customPlans, health] = await Promise.all([
         apiClient.getAdmissions(),
         apiClient.getTreasury(),
         apiClient.getFaculty(),
@@ -360,6 +362,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
         apiClient.getSchoolStudents().catch(() => []),
         apiClient.getSubjects().catch(() => []),
         apiClient.getSubjectEnrollments().catch(() => []),
+        apiClient.getCustomPlans().catch(() => []),
         apiClient.getHealth().catch(() => null)
       ]);
       if (admissions && admissions.length > 0) setAdmissionsList(admissions);
@@ -372,6 +375,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
       if (schoolStudents) setSchoolStudentsList(schoolStudents);
       if (worldSubjects) setWorldSubjectsList(worldSubjects);
       if (subjectEnrollments) setSubjectEnrollmentsList(subjectEnrollments);
+      if (customPlans) setCustomPlansList(customPlans);
       if (health?.database?.engine) setDbEngineInfo(health.database.engine);
     } catch (err) {
       console.warn('Database live fetch error, running with local data:', err);
@@ -694,8 +698,31 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
     setTimeout(() => setActionSuccessMessage(null), 3500);
   };
 
+  const handleUpdateCustomPlan = async (planId: string, updates: Partial<CustomStudyPlanRecord>, label: string) => {
+    try {
+      const updated = await apiClient.updateCustomPlan(planId, updates);
+      setCustomPlansList(prev => prev.map(p => (p.planId === planId ? updated : p)));
+      setActionSuccessMessage(label);
+    } catch (err) {
+      console.error('Update custom plan error:', err);
+    }
+    setTimeout(() => setActionSuccessMessage(null), 3500);
+  };
+
+  const handleDeleteCustomPlan = async (planId: string) => {
+    setConfirmDeleteKey(null);
+    setCustomPlansList(prev => prev.filter(p => p.planId !== planId));
+    try {
+      await apiClient.deleteCustomPlan(planId);
+      setActionSuccessMessage(`Custom plan ${planId} removed from database.`);
+    } catch (err) {
+      console.error('Delete custom plan error:', err);
+    }
+    setTimeout(() => setActionSuccessMessage(null), 3500);
+  };
+
   // Universal Export CSV via Blob (iframe-safe, never uses window.open)
-  const handleExportCSV = async (type: 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications' | 'school_students' | 'school_classes' | 'world_subjects' | 'subject_enrollments') => {
+  const handleExportCSV = async (type: 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications' | 'school_students' | 'school_classes' | 'world_subjects' | 'subject_enrollments' | 'custom_plans') => {
     const filename = `ZRA_${type}_export_${new Date().toISOString().slice(0, 10)}.csv`;
     try {
       const exportUrl = apiClient.getExportUrl(type);
@@ -951,6 +978,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
         <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-800 scrollbar-none">
           {[
             { id: 'overview', label: 'Overview Analytics', icon: TrendingUp },
+            { id: 'custom_plans', label: `Custom Plans (${customPlansList.length})`, icon: Sparkles },
             { id: 'school', label: `School PG–10th (${schoolStudentsList.length})`, icon: GraduationCap },
             { id: 'subjects', label: `World Subjects (${worldSubjectsList.length})`, icon: BookOpen },
             { id: 'admissions', label: `Student Admissions (${admissionsList.length})`, icon: GraduationCap },
@@ -2223,6 +2251,157 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                     </div>
                   ))}
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: STUDENT CUSTOM ACADEMIC PLANS (DEGREES, DIPLOMAS, COURSES & SUBJECTS) */}
+        {activeTab === 'custom_plans' && (
+          <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-6 animate-in fade-in">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-amber-400" />
+                  <span>Student Self-Selected Plans (Degrees, Diplomas, Courses &amp; Subjects)</span>
+                </h3>
+                <p className="text-xs text-slate-400">
+                  {customPlansList.length} personalized custom academic plans stored in permanent backend database
+                </p>
+              </div>
+              <button
+                onClick={() => handleExportCSV('custom_plans')}
+                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export Custom Plans CSV</span>
+              </button>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-slate-800">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-950 text-slate-400 uppercase text-[11px]">
+                  <tr>
+                    <th className="px-4 py-3">Roll No &amp; Student</th>
+                    <th className="px-4 py-3">Degrees &amp; Diplomas</th>
+                    <th className="px-4 py-3">Courses &amp; Subjects</th>
+                    <th className="px-4 py-3">Fee &amp; Status</th>
+                    <th className="px-4 py-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800">
+                  {customPlansList.map((plan) => (
+                    <tr key={plan.planId} className="hover:bg-slate-800/40 align-top">
+                      <td className="px-4 py-3">
+                        <div className="font-mono font-bold text-amber-400">{plan.rollNumber}</div>
+                        <div className="font-bold text-white mt-0.5">{plan.studentName}</div>
+                        <div className="text-[11px] text-slate-400">{plan.phone}</div>
+                      </td>
+                      <td className="px-4 py-3 space-y-1.5 max-w-xs">
+                        {plan.degreeTitles.length > 0 && (
+                          <div>
+                            <span className="text-[10px] font-bold text-rose-300 uppercase">Degrees:</span>
+                            <div className="flex flex-wrap gap-1 mt-0.5">
+                              {plan.degreeTitles.map((d, idx) => (
+                                <span key={idx} className="px-2 py-0.5 rounded bg-red-500/20 text-rose-200 text-[10px]">
+                                  {d}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        {plan.diplomaTitles.length > 0 && (
+                          <div>
+                            <span className="text-[10px] font-bold text-amber-300 uppercase">Diplomas:</span>
+                            <div className="flex flex-wrap gap-1 mt-0.5">
+                              {plan.diplomaTitles.map((d, idx) => (
+                                <span key={idx} className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[10px]">
+                                  {d}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 space-y-1.5 max-w-xs">
+                        {plan.courseTitles.length > 0 && (
+                          <div>
+                            <span className="text-[10px] font-bold text-emerald-300 uppercase">Courses:</span>
+                            <div className="flex flex-wrap gap-1 mt-0.5">
+                              {plan.courseTitles.map((c, idx) => (
+                                <span key={idx} className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[10px]">
+                                  {c}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        {plan.subjectTitles.length > 0 && (
+                          <div>
+                            <span className="text-[10px] font-bold text-sky-300 uppercase">Subjects:</span>
+                            <div className="flex flex-wrap gap-1 mt-0.5">
+                              {plan.subjectTitles.map((s, idx) => (
+                                <span key={idx} className="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-[10px]">
+                                  {s}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          plan.feeStatus === 'Paid' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
+                        }`}>
+                          {plan.feeStatus} (Rs. {plan.totalFeePkr.toLocaleString()})
+                        </span>
+                        <div className="text-[10px] text-slate-400 mt-1">{plan.status} • {plan.totalItemsCount} items</div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1.5">
+                          {plan.feeStatus !== 'Paid' && (
+                            <button
+                              onClick={() =>
+                                handleUpdateCustomPlan(
+                                  plan.planId,
+                                  { feeStatus: 'Paid', status: 'Active & Enrolled' },
+                                  `${plan.studentName} custom plan verified & activated!`
+                                )
+                              }
+                              className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] cursor-pointer"
+                            >
+                              Mark Paid
+                            </button>
+                          )}
+                          {confirmDeleteKey === `cplan-${plan.planId}` ? (
+                            <>
+                              <button
+                                onClick={() => handleDeleteCustomPlan(plan.planId)}
+                                className="px-2 py-1 rounded bg-rose-600 text-white font-bold text-[10px] cursor-pointer"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                onClick={() => setConfirmDeleteKey(null)}
+                                className="px-2 py-1 rounded bg-slate-700 text-slate-300 text-[10px] cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              onClick={() => setConfirmDeleteKey(`cplan-${plan.planId}`)}
+                              className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 cursor-pointer"
+                              title="Delete Custom Plan"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}

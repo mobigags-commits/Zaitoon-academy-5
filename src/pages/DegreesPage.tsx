@@ -17,8 +17,10 @@ import {
   Globe2,
   Video,
   MonitorCheck,
-  Laptop
+  Laptop,
+  PlusCircle
 } from 'lucide-react';
+import { useCustomPlanDraft, openCustomPlanBuilder } from '../utils/customPlanDraft';
 
 interface DegreesPageProps {
   onNavigate: (page: PageId) => void;
@@ -36,6 +38,8 @@ export const DegreesPage: React.FC<DegreesPageProps> = ({ onNavigate }) => {
   const [selectedLetter, setSelectedLetter] = useState<string>('All');
   const [selectedMode, setSelectedMode] = useState<string>('All');
   const [activeModalDegree, setActiveModalDegree] = useState<DegreeProgram | null>(null);
+  const [customDegreeInput, setCustomDegreeInput] = useState('');
+  const { draft, toggleCatalog, addCustomText } = useCustomPlanDraft();
 
   const faculties = [
     'All',
@@ -105,12 +109,59 @@ export const DegreesPage: React.FC<DegreesPageProps> = ({ onNavigate }) => {
               </p>
             </div>
 
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => openCustomPlanBuilder('build', 'degrees')}
+                className="px-4 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-md cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>My Custom Plan ({draft.degreeIds.length + draft.customDegrees.length} Degrees)</span>
+              </button>
+              <button
+                onClick={() => onNavigate('career-counselor')}
+                className="px-4 py-3 rounded-2xl bg-gradient-to-r from-red-700 to-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md hover:shadow-lg transition-all cursor-pointer"
+              >
+                <GraduationCap className="w-4 h-4 text-amber-300" />
+                <span>Aptitude Advisor</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Apni Marzi Ki Degree Quick Builder Bar */}
+          <div className="mt-5 p-4 rounded-2xl bg-red-50/70 border border-red-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div className="text-xs font-extrabold text-red-900 shrink-0">
+              Apni Marzi Ki Degree Rakhein:
+            </div>
+            <input
+              type="text"
+              value={customDegreeInput}
+              onChange={(e) => setCustomDegreeInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (customDegreeInput.trim()) {
+                    addCustomText('customDegrees', customDegreeInput);
+                    setCustomDegreeInput('');
+                    openCustomPlanBuilder('build', 'degrees');
+                  }
+                }
+              }}
+              placeholder="Type your own degree (e.g. BS Quantum AI, MS FinTech)..."
+              className="flex-1 px-3.5 py-2 rounded-xl bg-white border border-red-200 text-xs focus:outline-none focus:border-red-600"
+            />
             <button
-              onClick={() => onNavigate('career-counselor')}
-              className="shrink-0 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-red-700 to-rose-700 text-white font-bold text-xs flex items-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
+              type="button"
+              onClick={() => {
+                if (customDegreeInput.trim()) {
+                  addCustomText('customDegrees', customDegreeInput);
+                  setCustomDegreeInput('');
+                }
+                openCustomPlanBuilder('build', 'degrees');
+              }}
+              className="px-4 py-2 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-xs cursor-pointer shrink-0"
             >
-              <GraduationCap className="w-4 h-4 text-amber-300" />
-              <span>Academic Aptitude Advisor</span>
+              + Keep Custom Degree & Save
             </button>
           </div>
 
@@ -274,7 +325,20 @@ export const DegreesPage: React.FC<DegreesPageProps> = ({ onNavigate }) => {
                   <span className="text-sm font-bold text-slate-900">{deg.semesterFee}</span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => toggleCatalog('degreeIds', deg.id)}
+                    className={`px-3 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer ${
+                      draft.degreeIds.includes(deg.id)
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-amber-100 hover:bg-amber-200 text-amber-950'
+                    }`}
+                    title="Keep this Degree in your custom plan"
+                  >
+                    <PlusCircle className="w-3.5 h-3.5" />
+                    <span>{draft.degreeIds.includes(deg.id) ? 'Kept' : 'Keep'}</span>
+                  </button>
+
                   <button
                     onClick={() => setActiveModalDegree(deg)}
                     className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
@@ -285,9 +349,9 @@ export const DegreesPage: React.FC<DegreesPageProps> = ({ onNavigate }) => {
 
                   <button
                     onClick={() => onNavigate('admissions')}
-                    className="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-xs transition-colors flex items-center gap-1 cursor-pointer shadow-sm"
+                    className="px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-xs transition-colors flex items-center gap-1 cursor-pointer shadow-sm"
                   >
-                    <span>Apply Now</span>
+                    <span>Apply</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
