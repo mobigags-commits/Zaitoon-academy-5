@@ -37,7 +37,7 @@ export interface WebsiteConfig {
   checklist: DomainChecklistItem[];
 }
 
-export const DEFAULT_PUBLISHER_ID = 'ca-pub-7890123456789012';
+export const DEFAULT_PUBLISHER_ID = 'ca-pub-7550936944889241';
 export const DEFAULT_GOOGLE_ADS_ID = 'AW-1234567890';
 
 export const NINE_WEBSITES_CONFIG: WebsiteConfig[] = [

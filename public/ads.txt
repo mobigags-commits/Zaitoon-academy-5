@@ -4,4 +4,4 @@
 # Architecture: Direct Google AdSense Integration
 # Strict Security: Authorized Direct Publisher (No Resellers)
 # ==============================================================================
-google.com, pub-7890123456789012, DIRECT, f08c47fec0942fa0
+google.com, pub-7550936944889241, DIRECT, f08c47fec0942fa0
