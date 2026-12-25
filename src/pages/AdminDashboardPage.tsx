@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { PageId, AdminSession, SystemAuditLog, AdmissionApplication, TeacherApplication, VerificationRecord, SchoolClassInfo, SchoolStudentRecord, WorldSubject, SubjectEnrollmentRecord, SubjectCategory, CustomStudyPlanRecord } from '../types';
 import { apiClient, ContactMessage, BackupRecord, SecurityStatusReport } from '../utils/apiClient';
+import { BackupRecoveryCenter } from '../components/BackupRecoveryCenter';
 
 interface AdminDashboardPageProps {
   onNavigate: (page: PageId) => void;
@@ -192,7 +193,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
   const [selectedRole, setSelectedRole] = useState<'Super Admin' | 'Registrar General' | 'Finance Bursar' | 'System Auditor'>('Super Admin');
   const [adminName, setAdminName] = useState('Dr. Tariq Mahmood Zaitoon');
   const [loginError, setLoginError] = useState('');
-  const [activeTab, setActiveTab] = useState<'overview' | 'school' | 'subjects' | 'custom_plans' | 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications' | 'security' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'school' | 'subjects' | 'custom_plans' | 'admissions' | 'treasury' | 'faculty' | 'contacts' | 'verifications' | 'security' | 'backups' | 'settings'>('overview');
   const [contactsList, setContactsList] = useState<ContactMessage[]>([]);
   const [verificationsList, setVerificationsList] = useState<VerificationRecord[]>([]);
   const [schoolClassesList, setSchoolClassesList] = useState<SchoolClassInfo[]>([]);
@@ -1059,6 +1060,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
             { id: 'contacts', label: `Contact Inquiries (${contactsList.length})`, icon: MessageSquare },
             { id: 'verifications', label: `Degree Audit (${verificationsList.length})`, icon: FileText },
             { id: 'security', label: 'Security & Audit Logs', icon: Activity },
+            { id: 'backups', label: `Backup Center (${backupsList.length})`, icon: Database },
             { id: 'settings', label: 'Institutional Settings', icon: Sliders }
           ].map(tab => {
             const Icon = tab.icon;
@@ -2589,17 +2591,38 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
           </div>
         )}
 
+        {/* TAB: FULL WEBSITE BACKUP & RECOVERY CENTER */}
+        {activeTab === 'backups' && (
+          <BackupRecoveryCenter
+            onNotify={(msg) => {
+              setActionSuccessMessage(msg);
+              setTimeout(() => setActionSuccessMessage(null), 5500);
+            }}
+            onDataRestored={loadAllData}
+          />
+        )}
+
         {/* TAB 6: SETTINGS & BACKUP */}
         {activeTab === 'settings' && (
           <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-6 animate-in fade-in">
-            <div>
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <Sliders className="w-5 h-5 text-amber-400" />
-                <span>Institutional System Settings & Data Backups</span>
-              </h3>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <Sliders className="w-5 h-5 text-amber-400" />
+                  <span>Institutional System Settings & Data Backups</span>
+                </h3>
               <p className="text-xs text-slate-400">
                 Configure institution contacts, treasury channels, and export complete system snapshots
               </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('backups')}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <Database className="w-4 h-4" />
+                <span>Open Full Backup Center</span>
+              </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">

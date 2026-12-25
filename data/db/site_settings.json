@@ -1,0 +1,19 @@
+[
+  {
+    "id": "global-config",
+    "academyName": "Zaitoon Roots Academy",
+    "urduName": "زیتون روٹس اکیڈمی",
+    "whatsappSupport": "+92-344-7956085",
+    "registrarEmail": "admissions@zaitoonroots.edu",
+    "infoEmail": "info@zaitoonroots.edu",
+    "defaultTheme": "dark-crimson",
+    "googleAdsensePublisherId": "ca-pub-7550936944889241",
+    "googleAdsCustomerId": "",
+    "autoBackupEnabled": true,
+    "intervalHours": 24,
+    "maxRetentionCount": 20,
+    "includeBrowserState": true,
+    "lastAutoBackupAt": null,
+    "updatedAt": "2026-12-25T11:35:20.073Z"
+  }
+]

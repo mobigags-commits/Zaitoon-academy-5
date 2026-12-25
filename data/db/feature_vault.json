@@ -1,0 +1,15 @@
+[
+  {
+    "vaultId": "VAULT-1798198519931",
+    "label": "test-full-v3",
+    "createdAt": "2026-12-25T11:35:19.932Z",
+    "browserState": {
+      "capturedAt": "2026-12-25T11:35:19.931Z",
+      "keyCount": 2,
+      "values": {
+        "zra_site_theme": "dark-crimson",
+        "zra_google_pub_id": "ca-pub-7550936944889241"
+      }
+    }
+  }
+]

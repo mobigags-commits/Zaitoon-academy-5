@@ -5,10 +5,53 @@ export interface BackupRecord {
   sizeBytes: number;
   createdAt: string;
   reason: string;
+  backupType?: 'full-master' | 'selective' | string;
+  schemaVersion?: string;
   sha256: string;
   totalCollections: number;
   totalRecords: number;
+  hasBrowserState?: boolean;
+  browserStateKeyCount?: number;
   counts: Record<string, number>;
+}
+
+export interface BackupConfig {
+  autoBackupEnabled: boolean;
+  intervalHours: number;
+  maxRetentionCount: number;
+  includeBrowserState: boolean;
+  lastAutoBackupAt: string | null;
+}
+
+export interface BackupCollectionMeta {
+  key: string;
+  label: string;
+  count: number;
+}
+
+export interface BackupVerifyResult {
+  valid: boolean;
+  hasChecksum: boolean;
+  expectedSha256: string;
+  computedSha256: string;
+  masterValid: boolean;
+  allCollectionsValid: boolean;
+  collectionsChecked: number;
+  collectionResults: Record<string, { valid: boolean; records: number; expected?: string; computed: string }>;
+}
+
+export interface BackupInspectReport {
+  filename: string;
+  schemaVersion: string;
+  backupType: string;
+  reason: string;
+  createdAt: string;
+  totalCollections: number;
+  totalRecords: number;
+  hasBrowserState: boolean;
+  browserStateKeys: string[];
+  integrity: BackupVerifyResult;
+  collections: Array<{ key: string; label: string; records: number; checksumValid: boolean }>;
 }
 
 export interface SecurityStatusReport {
@@ -610,25 +653,116 @@ class ApiClient {
     return res.data || [];
   }
 
-  // Server-Side Backups & Recovery APIs
-  async getBackups(): Promise<{ data: BackupRecord[]; backupDir: string; count: number }> {
-    const res = await this.request<{ success: boolean; count: number; backupDir: string; data: BackupRecord[] }>('/api/backups');
-    return { data: res.data || [], backupDir: res.backupDir || '', count: res.count || 0 };
+  // Server-Side Complete Backup, Recovery & Feature Vault APIs
+  async getBackups(): Promise<{
+    data: BackupRecord[];
+    backupDir: string;
+    count: number;
+    totalSizeBytes: number;
+    config: BackupConfig;
+    collectionsMeta: BackupCollectionMeta[];
+  }> {
+    const res = await this.request<{
+      success: boolean;
+      count: number;
+      totalSizeBytes: number;
+      backupDir: string;
+      config: BackupConfig;
+      collectionsMeta: BackupCollectionMeta[];
+      data: BackupRecord[];
+    }>('/api/backups');
+    return {
+      data: res.data || [],
+      backupDir: res.backupDir || '',
+      count: res.count || 0,
+      totalSizeBytes: res.totalSizeBytes || 0,
+      config: res.config || {
+        autoBackupEnabled: true,
+        intervalHours: 24,
+        maxRetentionCount: 20,
+        includeBrowserState: true,
+        lastAutoBackupAt: null
+      },
+      collectionsMeta: res.collectionsMeta || []
+    };
   }
 
-  async createBackup(reason = 'manual-admin'): Promise<BackupRecord> {
+  async getBackupConfig(): Promise<BackupConfig> {
+    const res = await this.request<{ success: boolean; config: BackupConfig }>('/api/backups/config');
+    return res.config;
+  }
+
+  async updateBackupConfig(updates: Partial<BackupConfig>): Promise<BackupConfig> {
+    const res = await this.request<{ success: boolean; config: BackupConfig }>('/api/backups/config', {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    });
+    return res.config;
+  }
+
+  async createBackup(
+    reason = 'manual-admin',
+    options?: { selectedCollections?: string[]; browserState?: any }
+  ): Promise<BackupRecord> {
     const res = await this.request<{ success: boolean; data: BackupRecord }>('/api/backups/create', {
       method: 'POST',
-      body: JSON.stringify({ reason })
+      body: JSON.stringify({
+        reason,
+        selectedCollections: options?.selectedCollections,
+        browserState: options?.browserState
+      })
     });
     return res.data;
   }
 
-  async restoreBackup(payload: { filename?: string; snapshot?: any }): Promise<{ message: string; safetyBackup: string; restoredCounts: Record<string, number> }> {
+  async inspectBackup(filename: string): Promise<BackupInspectReport> {
+    const res = await this.request<{ success: boolean; data: BackupInspectReport }>(
+      `/api/backups/inspect/${encodeURIComponent(filename)}`
+    );
+    return res.data;
+  }
+
+  async verifyBackup(payload: { filename?: string; snapshot?: any }): Promise<BackupVerifyResult> {
+    const res = await this.request<{ success: boolean; data: BackupVerifyResult }>('/api/backups/verify', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    return res.data;
+  }
+
+  async restoreBackup(payload: {
+    filename?: string;
+    snapshot?: any;
+    selectedCollections?: string[];
+    mode?: 'replace' | 'merge';
+    restoreBrowserState?: boolean;
+  }): Promise<{
+    message: string;
+    mode: string;
+    safetyBackup: string;
+    restoredCounts: Record<string, number>;
+    browserState?: any;
+  }> {
     return this.request('/api/backups/restore', {
       method: 'POST',
       body: JSON.stringify(payload)
     });
+  }
+
+  async runBackupCleanup(maxRetentionCount?: number): Promise<{
+    keptCount: number;
+    deletedCount: number;
+    deletedFiles: string[];
+    limit: number;
+  }> {
+    const res = await this.request<{
+      success: boolean;
+      data: { keptCount: number; deletedCount: number; deletedFiles: string[]; limit: number };
+    }>('/api/backups/run-cleanup', {
+      method: 'POST',
+      body: JSON.stringify({ maxRetentionCount })
+    });
+    return res.data;
   }
 
   async deleteBackup(filename: string): Promise<boolean> {
@@ -638,8 +772,35 @@ class ApiClient {
     return true;
   }
 
-  getFullSnapshotUrl() {
+  async syncFeatureVault(browserState: any, label = 'manual-feature-sync') {
+    return this.request<{ success: boolean; data: any }>('/api/feature-vault/sync', {
+      method: 'POST',
+      body: JSON.stringify({ browserState, label })
+    });
+  }
+
+  async getSiteSettings() {
+    const res = await this.request<{ success: boolean; data: any }>('/api/site-settings');
+    return res.data;
+  }
+
+  async updateSiteSettings(updates: Record<string, any>) {
+    const res = await this.request<{ success: boolean; data: any }>('/api/site-settings', {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    });
+    return res.data;
+  }
+
+  getFullSnapshotUrl(collections?: string[]) {
+    if (collections && collections.length > 0) {
+      return `/api/backups/snapshot?collections=${encodeURIComponent(collections.join(','))}`;
+    }
     return '/api/backups/snapshot';
+  }
+
+  getCollectionJsonExportUrl(collection: string) {
+    return `/api/backups/export-json/${encodeURIComponent(collection)}`;
   }
 
   getBackupDownloadUrl(filename: string) {
@@ -671,6 +832,8 @@ class ApiClient {
       | 'degrees_catalog'
       | 'diplomas_catalog'
       | 'audit_logs'
+      | 'site_settings'
+      | 'feature_vault'
   ) {
     return `/api/export-csv/${collection}`;
   }

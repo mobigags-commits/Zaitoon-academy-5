@@ -1,5 +1,77 @@
 [
   {
+    "id": "LOG-1798198520112",
+    "timestamp": "2026-12-25 11:35:20",
+    "action": "Deleted Backup Archive",
+    "actor": "Super Admin",
+    "module": "Backup & Recovery",
+    "status": "Success",
+    "details": "Removed zra-backup-2026-12-25T11-35-20-061Z-pre-restore-safety.json"
+  },
+  {
+    "id": "LOG-1798198520109",
+    "timestamp": "2026-12-25 11:35:20",
+    "action": "Deleted Backup Archive",
+    "actor": "Super Admin",
+    "module": "Backup & Recovery",
+    "status": "Success",
+    "details": "Removed zra-backup-2026-12-25T11-35-20-009Z-test-selective.json"
+  },
+  {
+    "id": "LOG-1798198520089",
+    "timestamp": "2026-12-25 11:35:20",
+    "action": "Deleted Backup Archive",
+    "actor": "Super Admin",
+    "module": "Backup & Recovery",
+    "status": "Success",
+    "details": "Removed zra-backup-2026-12-25T11-35-19-942Z-test-full-v3.json"
+  },
+  {
+    "id": "LOG-1798198520074",
+    "timestamp": "2026-12-25 11:35:20",
+    "action": "Updated Backup Schedule",
+    "actor": "Super Admin",
+    "module": "Backup & Recovery",
+    "status": "Success",
+    "details": "Auto=true, Interval=24h, Retention=20"
+  },
+  {
+    "id": "LOG-1798198520065",
+    "timestamp": "2026-12-25 11:35:20",
+    "action": "Database Backup Restored",
+    "actor": "Super Admin",
+    "module": "Backup & Recovery",
+    "status": "Success",
+    "details": "Restored 1 collections (merge mode). Safety snapshot: zra-backup-2026-12-25T11-35-20-061Z-pre-restore-safety.json"
+  },
+  {
+    "id": "LOG-1798198520020",
+    "timestamp": "2026-12-25 11:35:20",
+    "action": "Updated Backup Schedule",
+    "actor": "Super Admin",
+    "module": "Backup & Recovery",
+    "status": "Success",
+    "details": "Auto=true, Interval=12h, Retention=25"
+  },
+  {
+    "id": "LOG-1798198520013",
+    "timestamp": "2026-12-25 11:35:20",
+    "action": "Database Backup Created",
+    "actor": "Super Admin",
+    "module": "Backup & Recovery",
+    "status": "Success",
+    "details": "Saved zra-backup-2026-12-25T11-35-20-009Z-test-selective.json (selective, 137 records, 2 collections, browserKeys=2)"
+  },
+  {
+    "id": "LOG-1798198519949",
+    "timestamp": "2026-12-25 11:35:19",
+    "action": "Database Backup Created",
+    "actor": "Super Admin",
+    "module": "Backup & Recovery",
+    "status": "Success",
+    "details": "Saved zra-backup-2026-12-25T11-35-19-942Z-test-full-v3.json (full-master, 306 records, 15 collections, browserKeys=2)"
+  },
+  {
     "id": "LOG-1798194265746",
     "timestamp": "2026-12-25 10:24:25",
     "action": "Deleted Backup Archive",

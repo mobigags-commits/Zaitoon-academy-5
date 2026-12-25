@@ -664,54 +664,179 @@ function loadDiplomasCatalog(): any[] {
   return existing;
 }
 
-function getCollectionRegistry() {
+const INITIAL_SITE_SETTINGS = [
+  {
+    id: 'global-config',
+    academyName: 'Zaitoon Roots Academy',
+    urduName: 'زیتون روٹس اکیڈمی',
+    whatsappSupport: '+92-344-7956085',
+    registrarEmail: 'admissions@zaitoonroots.edu',
+    infoEmail: 'info@zaitoonroots.edu',
+    defaultTheme: 'dark-crimson',
+    googleAdsensePublisherId: 'ca-pub-7550936944889241',
+    googleAdsCustomerId: '',
+    autoBackupEnabled: true,
+    intervalHours: 24,
+    maxRetentionCount: 20,
+    includeBrowserState: true,
+    lastAutoBackupAt: null as string | null,
+    updatedAt: new Date().toISOString()
+  }
+];
+
+const INITIAL_FEATURE_VAULT: any[] = [];
+
+const COLLECTION_PRIMARY_KEYS: Record<string, string> = {
+  admissions: 'applicationId',
+  treasury: 'id',
+  contacts: 'id',
+  faculty: 'applicationId',
+  verifications: 'verificationId',
+  school_classes: 'id',
+  school_students: 'studentId',
+  world_subjects: 'id',
+  subject_enrollments: 'enrollmentId',
+  custom_plans: 'planId',
+  degrees_catalog: 'id',
+  diplomas_catalog: 'id',
+  audit_logs: 'id',
+  site_settings: 'id',
+  feature_vault: 'vaultId'
+};
+
+const ALLOWED_BROWSER_KEYS = new Set([
+  'zra_site_theme',
+  'zra_google_pub_id',
+  'zra_google_ads_id',
+  'zra_active_domain_id',
+  'zra_cookie_consent_status',
+  'zra_wallet_balance',
+  'zra_wallet_transactions',
+  'zra_custom_plan_draft_v1',
+  'zra_app_license_paid',
+  'zra_app_license_txid',
+  'zra_app_license_pass',
+  'zra_app_license_date'
+]);
+
+function sanitizeBrowserState(raw: any): { capturedAt: string; keyCount: number; values: Record<string, string> } | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const sourceValues = raw.values && typeof raw.values === 'object' ? raw.values : raw;
+  const values: Record<string, string> = {};
+  for (const [k, v] of Object.entries(sourceValues)) {
+    if (!ALLOWED_BROWSER_KEYS.has(k)) continue;
+    values[k] = typeof v === 'string' ? v : JSON.stringify(v);
+  }
   return {
-    admissions: { file: 'admissions.json', seed: INITIAL_ADMISSIONS },
-    treasury: { file: 'treasury.json', seed: INITIAL_TREASURY },
-    contacts: { file: 'contacts.json', seed: INITIAL_CONTACTS },
-    faculty: { file: 'faculty.json', seed: INITIAL_FACULTY },
-    verifications: { file: 'verifications.json', seed: INITIAL_VERIFICATIONS },
-    school_classes: { file: 'school_classes.json', seed: SCHOOL_CLASSES_SEED },
-    school_students: { file: 'school_students.json', seed: INITIAL_SCHOOL_STUDENTS },
-    world_subjects: { file: 'world_subjects.json', seed: WORLD_SUBJECTS_SEED },
-    subject_enrollments: { file: 'subject_enrollments.json', seed: INITIAL_SUBJECT_ENROLLMENTS },
-    custom_plans: { file: 'custom_plans.json', seed: INITIAL_CUSTOM_PLANS },
-    degrees_catalog: { file: 'degrees_catalog.json', seed: ALL_DEGREES },
-    diplomas_catalog: { file: 'diplomas_catalog.json', seed: ALL_DIPLOMAS },
-    audit_logs: { file: 'audit_logs.json', seed: INITIAL_AUDIT_LOGS }
-  } as Record<string, { file: string; seed: any[] }>;
+    capturedAt: typeof raw.capturedAt === 'string' ? raw.capturedAt : new Date().toISOString(),
+    keyCount: Object.keys(values).length,
+    values
+  };
 }
 
-function buildSnapshotPayload(reason = 'manual') {
+function getSiteSettings() {
+  const rows = loadCollection<any>('site_settings.json', INITIAL_SITE_SETTINGS);
+  const first = rows.find((r: any) => r.id === 'global-config') || rows[0] || INITIAL_SITE_SETTINGS[0];
+  return { ...INITIAL_SITE_SETTINGS[0], ...first };
+}
+
+function saveSiteSettings(updates: Record<string, any>) {
+  const current = getSiteSettings();
+  const next = {
+    ...current,
+    ...updates,
+    id: 'global-config',
+    updatedAt: new Date().toISOString()
+  };
+  saveCollection('site_settings.json', [next]);
+  return next;
+}
+
+function getCollectionRegistry() {
+  return {
+    admissions: { file: 'admissions.json', seed: INITIAL_ADMISSIONS, label: 'Admissions Applications' },
+    treasury: { file: 'treasury.json', seed: INITIAL_TREASURY, label: 'Treasury & Payments' },
+    contacts: { file: 'contacts.json', seed: INITIAL_CONTACTS, label: 'Contact Inquiries' },
+    faculty: { file: 'faculty.json', seed: INITIAL_FACULTY, label: 'Faculty Applications' },
+    verifications: { file: 'verifications.json', seed: INITIAL_VERIFICATIONS, label: 'Degree Verifications' },
+    school_classes: { file: 'school_classes.json', seed: SCHOOL_CLASSES_SEED, label: 'School Classes (PG–10th)' },
+    school_students: { file: 'school_students.json', seed: INITIAL_SCHOOL_STUDENTS, label: 'School Students' },
+    world_subjects: { file: 'world_subjects.json', seed: WORLD_SUBJECTS_SEED, label: 'All World Subjects' },
+    subject_enrollments: { file: 'subject_enrollments.json', seed: INITIAL_SUBJECT_ENROLLMENTS, label: 'Subject Enrollments' },
+    custom_plans: { file: 'custom_plans.json', seed: INITIAL_CUSTOM_PLANS, label: 'Custom Plans (Deg/Dip/Subj)' },
+    degrees_catalog: { file: 'degrees_catalog.json', seed: ALL_DEGREES, label: 'Degrees, College, Arts & Sciences' },
+    diplomas_catalog: { file: 'diplomas_catalog.json', seed: ALL_DIPLOMAS, label: 'Diplomas & Short Courses' },
+    audit_logs: { file: 'audit_logs.json', seed: INITIAL_AUDIT_LOGS, label: 'Audit & Security Logs' },
+    site_settings: { file: 'site_settings.json', seed: INITIAL_SITE_SETTINGS, label: 'Site & Backup Settings' },
+    feature_vault: { file: 'feature_vault.json', seed: INITIAL_FEATURE_VAULT, label: 'Browser Feature Vault' }
+  } as Record<string, { file: string; seed: any[]; label: string }>;
+}
+
+function readCollectionData(key: string): any[] {
   const registry = getCollectionRegistry();
+  const cfg = registry[key];
+  if (!cfg) return [];
+  if (key === 'degrees_catalog') return loadDegreesCatalog();
+  if (key === 'diplomas_catalog') return loadDiplomasCatalog();
+  const data = loadCollection(cfg.file, cfg.seed);
+  return Array.isArray(data) ? data : [];
+}
+
+function sha256Of(value: string) {
+  return crypto.createHash('sha256').update(value).digest('hex');
+}
+
+function buildSnapshotPayload(
+  reason = 'manual',
+  options?: { selectedCollections?: string[]; browserState?: any }
+) {
+  const registry = getCollectionRegistry();
+  const requestedKeys =
+    Array.isArray(options?.selectedCollections) && options.selectedCollections.length > 0
+      ? options.selectedCollections.filter((k) => Boolean(registry[k]))
+      : Object.keys(registry);
+
   const collections: Record<string, any[]> = {};
   const counts: Record<string, number> = {};
+  const collectionChecksums: Record<string, string> = {};
   let totalRecords = 0;
 
-  for (const [key, cfg] of Object.entries(registry)) {
-    const data =
-      key === 'degrees_catalog'
-        ? loadDegreesCatalog()
-        : key === 'diplomas_catalog'
-          ? loadDiplomasCatalog()
-          : loadCollection(cfg.file, cfg.seed);
-    collections[key] = Array.isArray(data) ? data : [];
-    counts[key] = collections[key].length;
-    totalRecords += collections[key].length;
+  for (const key of requestedKeys) {
+    const data = readCollectionData(key);
+    collections[key] = data;
+    counts[key] = data.length;
+    collectionChecksums[key] = sha256Of(JSON.stringify(data));
+    totalRecords += data.length;
   }
 
-  const serializedData = JSON.stringify(collections);
-  const sha256 = crypto.createHash('sha256').update(serializedData).digest('hex');
+  let browserState = sanitizeBrowserState(options?.browserState);
+  if (!browserState) {
+    const vault = readCollectionData('feature_vault');
+    if (vault.length > 0 && vault[0]?.browserState) {
+      browserState = sanitizeBrowserState(vault[0].browserState);
+    }
+  }
+
+  const sha256 = sha256Of(JSON.stringify(collections));
 
   return {
     academy: 'Zaitoon Roots Academy',
-    schemaVersion: '2.0',
+    schemaVersion: '3.0',
+    backupType: requestedKeys.length === Object.keys(registry).length ? 'full-master' : 'selective',
     reason,
     createdAt: new Date().toISOString(),
     sha256,
-    totalCollections: Object.keys(collections).length,
+    collectionChecksums,
+    totalCollections: requestedKeys.length,
     totalRecords,
     counts,
+    browserState,
+    manifest: {
+      publicAssets: ['ads.txt', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'pwa-192x192.png', 'pwa-512x512.png'],
+      totalServerCollections: Object.keys(registry).length,
+      browserFeatureKeys: Array.from(ALLOWED_BROWSER_KEYS),
+      collectionLabels: Object.fromEntries(Object.entries(registry).map(([k, v]) => [k, v.label]))
+    },
     collections
   };
 }
@@ -724,8 +849,11 @@ function resolveSafeBackupPath(filename: string): string | null {
   return resolved;
 }
 
-function createDatabaseBackup(reason = 'manual') {
-  const payload = buildSnapshotPayload(reason);
+function createDatabaseBackup(
+  reason = 'manual',
+  options?: { selectedCollections?: string[]; browserState?: any }
+) {
+  const payload = buildSnapshotPayload(reason, options);
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const safeReason = reason.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 24) || 'manual';
   const filename = `zra-backup-${stamp}-${safeReason}.json`;
@@ -740,9 +868,13 @@ function createDatabaseBackup(reason = 'manual') {
     sizeBytes: stat.size,
     createdAt: payload.createdAt,
     reason: payload.reason,
+    backupType: payload.backupType,
+    schemaVersion: payload.schemaVersion,
     sha256: payload.sha256,
     totalCollections: payload.totalCollections,
     totalRecords: payload.totalRecords,
+    hasBrowserState: Boolean(payload.browserState && payload.browserState.keyCount > 0),
+    browserStateKeyCount: payload.browserState?.keyCount || 0,
     counts: payload.counts
   };
 }
@@ -763,9 +895,13 @@ function listDatabaseBackups() {
           sizeBytes: stat.size,
           createdAt: parsed.createdAt || stat.mtime.toISOString(),
           reason: parsed.reason || 'manual',
+          backupType: parsed.backupType || 'full-master',
+          schemaVersion: parsed.schemaVersion || '2.0',
           sha256: parsed.sha256 || '',
           totalCollections: parsed.totalCollections || Object.keys(parsed.collections || {}).length,
           totalRecords: parsed.totalRecords || 0,
+          hasBrowserState: Boolean(parsed.browserState && (parsed.browserState.keyCount > 0 || Object.keys(parsed.browserState.values || {}).length > 0)),
+          browserStateKeyCount: parsed.browserState?.keyCount || Object.keys(parsed.browserState?.values || {}).length || 0,
           counts: parsed.counts || {}
         };
       } catch {
@@ -774,6 +910,81 @@ function listDatabaseBackups() {
     })
     .filter((item): item is NonNullable<typeof item> => item !== null)
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+}
+
+function verifySnapshotIntegrity(snapshot: any) {
+  const collections = snapshot?.collections || {};
+  const expectedMaster = String(snapshot?.sha256 || '');
+  const computedMaster = sha256Of(JSON.stringify(collections));
+  const masterValid = !expectedMaster ? true : expectedMaster === computedMaster;
+
+  const expectedPer = snapshot?.collectionChecksums || {};
+  const collectionResults: Record<string, { valid: boolean; records: number; expected?: string; computed: string }> = {};
+  for (const [key, val] of Object.entries(collections)) {
+    const computed = sha256Of(JSON.stringify(val));
+    const expected = expectedPer[key];
+    collectionResults[key] = {
+      valid: !expected ? true : expected === computed,
+      records: Array.isArray(val) ? val.length : 0,
+      expected,
+      computed
+    };
+  }
+  const allCollectionsValid = Object.values(collectionResults).every((r) => r.valid);
+
+  return {
+    valid: masterValid && allCollectionsValid,
+    hasChecksum: Boolean(expectedMaster),
+    expectedSha256: expectedMaster,
+    computedSha256: computedMaster,
+    masterValid,
+    allCollectionsValid,
+    collectionsChecked: Object.keys(collectionResults).length,
+    collectionResults
+  };
+}
+
+function runBackupRetentionCleanup(maxRetentionOverride?: number) {
+  const settings = getSiteSettings();
+  const limit = Math.max(1, Math.min(200, Number(maxRetentionOverride ?? settings.maxRetentionCount) || 20));
+  const backups = listDatabaseBackups();
+  if (backups.length <= limit) {
+    return { keptCount: backups.length, deletedCount: 0, deletedFiles: [] as string[], limit };
+  }
+  const toDelete = backups.slice(limit);
+  const deletedFiles: string[] = [];
+  for (const item of toDelete) {
+    const safePath = resolveSafeBackupPath(item.filename);
+    if (safePath && fs.existsSync(safePath)) {
+      fs.unlinkSync(safePath);
+      deletedFiles.push(item.filename);
+    }
+  }
+  return { keptCount: backups.length - deletedFiles.length, deletedCount: deletedFiles.length, deletedFiles, limit };
+}
+
+function mergeCollectionRecords(key: string, existingRows: any[], incomingRows: any[]): any[] {
+  const pk = COLLECTION_PRIMARY_KEYS[key] || 'id';
+  const merged = [...existingRows];
+  const indexById = new Map<string, number>();
+  merged.forEach((row, idx) => {
+    const id = row?.[pk];
+    if (id !== undefined && id !== null && id !== '') {
+      indexById.set(String(id), idx);
+    }
+  });
+  for (const row of incomingRows) {
+    const id = row?.[pk];
+    if (id !== undefined && id !== null && id !== '' && indexById.has(String(id))) {
+      merged[indexById.get(String(id))!] = row;
+    } else {
+      merged.unshift(row);
+      if (id !== undefined && id !== null && id !== '') {
+        indexById.set(String(id), 0);
+      }
+    }
+  }
+  return merged;
 }
 
 function appendAuditLog(action: string, module: string, details: string, actor = 'Super Admin', status = 'Success') {
@@ -802,16 +1013,37 @@ async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
 
-  // Ensure initial seed catalogs and at least one startup backup exist
+  // Ensure initial seed catalogs, site settings, and at least one startup backup exist
   loadDegreesCatalog();
   loadDiplomasCatalog();
+  loadCollection('site_settings.json', INITIAL_SITE_SETTINGS);
+  loadCollection('feature_vault.json', INITIAL_FEATURE_VAULT);
   try {
     if (listDatabaseBackups().length === 0) {
       createDatabaseBackup('startup-initial');
+      saveSiteSettings({ lastAutoBackupAt: new Date().toISOString() });
     }
   } catch (err) {
     console.warn('Initial startup backup skipped:', err);
   }
+
+  // Automatic Scheduled Backup Engine (checks every 15 minutes)
+  setInterval(() => {
+    try {
+      const settings = getSiteSettings();
+      if (!settings.autoBackupEnabled) return;
+      const intervalMs = Math.max(1, Number(settings.intervalHours) || 24) * 60 * 60 * 1000;
+      const lastTs = settings.lastAutoBackupAt ? Date.parse(settings.lastAutoBackupAt) : 0;
+      if (!lastTs || Date.now() - lastTs >= intervalMs) {
+        const created = createDatabaseBackup('auto-scheduled');
+        saveSiteSettings({ lastAutoBackupAt: created.createdAt });
+        runBackupRetentionCleanup(settings.maxRetentionCount);
+        appendAuditLog('Scheduled Auto-Backup', 'Backup & Recovery', `Auto-saved ${created.filename} (${created.totalRecords} records)`, 'System Scheduler');
+      }
+    } catch (err) {
+      console.warn('Scheduled backup check error:', err);
+    }
+  }, 15 * 60 * 1000);
 
   // Middleware
   app.use(express.json({ limit: '20mb' }));
@@ -2235,20 +2467,93 @@ async function startServer() {
     res.json({ success: true, data: found });
   });
 
-  // ================= BACKUP & RESTORE REST APIs =================
+  // ================= COMPLETE BACKUP, RESTORE, VAULT & SITE SETTINGS APIs =================
   app.get('/api/backups', (_req: Request, res: Response) => {
     const backups = listDatabaseBackups();
-    res.json({ success: true, count: backups.length, backupDir: BACKUP_DIR, data: backups });
+    const registry = getCollectionRegistry();
+    const totalSizeBytes = backups.reduce((sum, b) => sum + (Number(b.sizeBytes) || 0), 0);
+    const settings = getSiteSettings();
+    const collectionsMeta = Object.entries(registry).map(([key, cfg]) => ({
+      key,
+      label: cfg.label,
+      count: readCollectionData(key).length
+    }));
+    res.json({
+      success: true,
+      count: backups.length,
+      totalSizeBytes,
+      backupDir: BACKUP_DIR,
+      config: {
+        autoBackupEnabled: Boolean(settings.autoBackupEnabled),
+        intervalHours: Number(settings.intervalHours) || 24,
+        maxRetentionCount: Number(settings.maxRetentionCount) || 20,
+        includeBrowserState: settings.includeBrowserState !== false,
+        lastAutoBackupAt: settings.lastAutoBackupAt || null
+      },
+      collectionsMeta,
+      data: backups
+    });
+  });
+
+  app.get('/api/backups/config', (_req: Request, res: Response) => {
+    const s = getSiteSettings();
+    res.json({
+      success: true,
+      config: {
+        autoBackupEnabled: Boolean(s.autoBackupEnabled),
+        intervalHours: Number(s.intervalHours) || 24,
+        maxRetentionCount: Number(s.maxRetentionCount) || 20,
+        includeBrowserState: s.includeBrowserState !== false,
+        lastAutoBackupAt: s.lastAutoBackupAt || null
+      }
+    });
+  });
+
+  app.put('/api/backups/config', (req: Request, res: Response) => {
+    const body = req.body || {};
+    const updates: Record<string, any> = {};
+    if (typeof body.autoBackupEnabled === 'boolean') updates.autoBackupEnabled = body.autoBackupEnabled;
+    if (body.intervalHours !== undefined) updates.intervalHours = Math.max(1, Math.min(720, Number(body.intervalHours) || 24));
+    if (body.maxRetentionCount !== undefined) updates.maxRetentionCount = Math.max(1, Math.min(200, Number(body.maxRetentionCount) || 20));
+    if (typeof body.includeBrowserState === 'boolean') updates.includeBrowserState = body.includeBrowserState;
+    const saved = saveSiteSettings(updates);
+    appendAuditLog('Updated Backup Schedule', 'Backup & Recovery', `Auto=${saved.autoBackupEnabled}, Interval=${saved.intervalHours}h, Retention=${saved.maxRetentionCount}`);
+    res.json({
+      success: true,
+      config: {
+        autoBackupEnabled: saved.autoBackupEnabled,
+        intervalHours: saved.intervalHours,
+        maxRetentionCount: saved.maxRetentionCount,
+        includeBrowserState: saved.includeBrowserState,
+        lastAutoBackupAt: saved.lastAutoBackupAt
+      }
+    });
   });
 
   app.post('/api/backups/create', (req: Request, res: Response) => {
     try {
       const reason = String(req.body?.reason || 'manual-admin').trim();
-      const backup = createDatabaseBackup(reason);
+      const selectedCollections = Array.isArray(req.body?.selectedCollections)
+        ? req.body.selectedCollections.map(String)
+        : undefined;
+      const browserState = sanitizeBrowserState(req.body?.browserState);
+
+      if (browserState && browserState.keyCount > 0) {
+        const vault = readCollectionData('feature_vault');
+        vault.unshift({
+          vaultId: `VAULT-${Date.now()}`,
+          label: reason,
+          createdAt: new Date().toISOString(),
+          browserState
+        });
+        saveCollection('feature_vault.json', vault.slice(0, 30));
+      }
+
+      const backup = createDatabaseBackup(reason, { selectedCollections, browserState });
       appendAuditLog(
         'Database Backup Created',
         'Backup & Recovery',
-        `Saved ${backup.filename} (${backup.totalRecords} records, ${backup.totalCollections} collections)`
+        `Saved ${backup.filename} (${backup.backupType}, ${backup.totalRecords} records, ${backup.totalCollections} collections, browserKeys=${backup.browserStateKeyCount})`
       );
       res.status(201).json({ success: true, data: backup });
     } catch (err: any) {
@@ -2257,12 +2562,99 @@ async function startServer() {
     }
   });
 
-  app.get('/api/backups/snapshot', (_req: Request, res: Response) => {
-    const payload = buildSnapshotPayload('direct-download');
-    const filename = `zra-full-snapshot-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+  app.get('/api/backups/snapshot', (req: Request, res: Response) => {
+    const rawCols = String(req.query.collections || '').trim();
+    const selectedCollections = rawCols ? rawCols.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
+    const payload = buildSnapshotPayload('direct-download', { selectedCollections });
+    const filename = `zra-${payload.backupType}-snapshot-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.send(JSON.stringify(payload, null, 2));
+  });
+
+  app.get('/api/backups/export-json/:collection', (req: Request, res: Response) => {
+    const key = String(req.params.collection || '');
+    const registry = getCollectionRegistry();
+    if (!registry[key]) {
+      return res.status(400).json({ success: false, message: 'Invalid collection name.' });
+    }
+    const rows = readCollectionData(key);
+    const filename = `zra-${key}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(
+      JSON.stringify(
+        {
+          academy: 'Zaitoon Roots Academy',
+          collection: key,
+          label: registry[key].label,
+          exportedAt: new Date().toISOString(),
+          count: rows.length,
+          sha256: sha256Of(JSON.stringify(rows)),
+          data: rows
+        },
+        null,
+        2
+      )
+    );
+  });
+
+  app.get('/api/backups/inspect/:filename', (req: Request, res: Response) => {
+    const safePath = resolveSafeBackupPath(req.params.filename);
+    if (!safePath || !fs.existsSync(safePath)) {
+      return res.status(404).json({ success: false, message: 'Backup file not found.' });
+    }
+    try {
+      const parsed = JSON.parse(fs.readFileSync(safePath, 'utf-8'));
+      const integrity = verifySnapshotIntegrity(parsed);
+      const registry = getCollectionRegistry();
+      const collections = parsed.collections || {};
+      const details = Object.keys(collections).map((key) => ({
+        key,
+        label: registry[key]?.label || key,
+        records: Array.isArray(collections[key]) ? collections[key].length : 0,
+        checksumValid: integrity.collectionResults[key]?.valid ?? true
+      }));
+      res.json({
+        success: true,
+        data: {
+          filename: path.basename(safePath),
+          schemaVersion: parsed.schemaVersion || '2.0',
+          backupType: parsed.backupType || 'full-master',
+          reason: parsed.reason || 'manual',
+          createdAt: parsed.createdAt,
+          totalCollections: details.length,
+          totalRecords: parsed.totalRecords || details.reduce((s, d) => s + d.records, 0),
+          hasBrowserState: Boolean(parsed.browserState?.values && Object.keys(parsed.browserState.values).length > 0),
+          browserStateKeys: Object.keys(parsed.browserState?.values || {}),
+          integrity,
+          collections: details
+        }
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, message: err?.message || 'Failed to inspect backup.' });
+    }
+  });
+
+  app.post('/api/backups/verify', (req: Request, res: Response) => {
+    try {
+      let snapshot: any = null;
+      if (req.body?.filename) {
+        const safePath = resolveSafeBackupPath(String(req.body.filename));
+        if (!safePath || !fs.existsSync(safePath)) {
+          return res.status(404).json({ success: false, message: 'Backup file not found.' });
+        }
+        snapshot = JSON.parse(fs.readFileSync(safePath, 'utf-8'));
+      } else if (req.body?.snapshot && typeof req.body.snapshot === 'object') {
+        snapshot = req.body.snapshot;
+      } else {
+        return res.status(400).json({ success: false, message: 'Filename or snapshot payload is required.' });
+      }
+      const integrity = verifySnapshotIntegrity(snapshot);
+      res.json({ success: true, data: integrity });
+    } catch (err: any) {
+      res.status(400).json({ success: false, message: err?.message || 'Verification failed.' });
+    }
   });
 
   app.get('/api/backups/download/:filename', (req: Request, res: Response) => {
@@ -2294,37 +2686,61 @@ async function startServer() {
       }
 
       const registry = getCollectionRegistry();
-      const validKeys = Object.keys(registry).filter((k) => Array.isArray(incomingCollections[k]));
-      if (validKeys.length === 0) {
-        return res.status(400).json({ success: false, message: 'No valid database collections found in snapshot.' });
+      const requestedKeys =
+        Array.isArray(req.body?.selectedCollections) && req.body.selectedCollections.length > 0
+          ? req.body.selectedCollections.map(String)
+          : Object.keys(registry);
+      const validKeys = requestedKeys.filter((k: string) => registry[k] && Array.isArray(incomingCollections[k]));
+      const restoreBrowser = req.body?.restoreBrowserState !== false;
+      const incomingBrowserState = restoreBrowser ? sanitizeBrowserState(snapshot?.browserState) : null;
+
+      if (validKeys.length === 0 && !incomingBrowserState) {
+        return res.status(400).json({ success: false, message: 'No valid database collections or feature states selected for restore.' });
       }
 
-      // Take an automatic safety backup before overwriting anything
+      const mode = req.body?.mode === 'merge' ? 'merge' : 'replace';
+
+      // Always create an automatic safety backup before modifying any collection
       const safetyBackup = createDatabaseBackup('pre-restore-safety');
 
       const restoredCounts: Record<string, number> = {};
       for (const key of validKeys) {
         const cfg = registry[key];
         const rows = incomingCollections[key];
-        saveCollection(cfg.file, rows);
-        restoredCounts[key] = rows.length;
+        const finalRows = mode === 'merge' ? mergeCollectionRecords(key, readCollectionData(key), rows) : rows;
+        saveCollection(cfg.file, finalRows);
+        restoredCounts[key] = finalRows.length;
       }
 
       appendAuditLog(
         'Database Backup Restored',
         'Backup & Recovery',
-        `Restored ${validKeys.length} collections. Safety snapshot: ${safetyBackup.filename}`
+        `Restored ${validKeys.length} collections (${mode} mode). Safety snapshot: ${safetyBackup.filename}`
       );
 
       res.json({
         success: true,
-        message: `Successfully restored ${validKeys.length} database collections.`,
+        mode,
+        message: `Successfully restored ${validKeys.length} collections (${mode} mode).`,
         safetyBackup: safetyBackup.filename,
-        restoredCounts
+        restoredCounts,
+        browserState: incomingBrowserState
       });
     } catch (err: any) {
       console.error('Restore failed:', err);
       res.status(500).json({ success: false, message: err?.message || 'Failed to restore backup.' });
+    }
+  });
+
+  app.post('/api/backups/run-cleanup', (req: Request, res: Response) => {
+    try {
+      const result = runBackupRetentionCleanup(req.body?.maxRetentionCount);
+      if (result.deletedCount > 0) {
+        appendAuditLog('Backup Retention Cleanup', 'Backup & Recovery', `Pruned ${result.deletedCount} old archives (kept ${result.keptCount})`);
+      }
+      res.json({ success: true, data: result });
+    } catch (err: any) {
+      res.status(500).json({ success: false, message: err?.message || 'Cleanup failed.' });
     }
   });
 
@@ -2336,6 +2752,49 @@ async function startServer() {
     fs.unlinkSync(safePath);
     appendAuditLog('Deleted Backup Archive', 'Backup & Recovery', `Removed ${path.basename(safePath)}`);
     res.json({ success: true, message: 'Backup archive deleted.' });
+  });
+
+  // Persistent Site Settings & Client Feature Vault APIs
+  app.get('/api/site-settings', (_req: Request, res: Response) => {
+    res.json({ success: true, data: getSiteSettings() });
+  });
+
+  app.put('/api/site-settings', (req: Request, res: Response) => {
+    const body = req.body || {};
+    const safeUpdates: Record<string, any> = {};
+    for (const k of ['academyName', 'urduName', 'whatsappSupport', 'registrarEmail', 'infoEmail', 'defaultTheme', 'googleAdsensePublisherId', 'googleAdsCustomerId']) {
+      if (body[k] !== undefined) safeUpdates[k] = String(body[k]).trim();
+    }
+    if (typeof body.autoBackupEnabled === 'boolean') safeUpdates.autoBackupEnabled = body.autoBackupEnabled;
+    if (body.intervalHours !== undefined) safeUpdates.intervalHours = Math.max(1, Math.min(720, Number(body.intervalHours) || 24));
+    if (body.maxRetentionCount !== undefined) safeUpdates.maxRetentionCount = Math.max(1, Math.min(200, Number(body.maxRetentionCount) || 20));
+    if (typeof body.includeBrowserState === 'boolean') safeUpdates.includeBrowserState = body.includeBrowserState;
+    const saved = saveSiteSettings(safeUpdates);
+    appendAuditLog('Updated Site Settings', 'Settings', 'Persisted website & feature configuration to database.');
+    res.json({ success: true, data: saved });
+  });
+
+  app.get('/api/feature-vault/latest', (_req: Request, res: Response) => {
+    const vault = readCollectionData('feature_vault');
+    res.json({ success: true, count: vault.length, data: vault[0] || null });
+  });
+
+  app.post('/api/feature-vault/sync', (req: Request, res: Response) => {
+    const browserState = sanitizeBrowserState(req.body?.browserState || req.body);
+    if (!browserState || browserState.keyCount === 0) {
+      return res.status(400).json({ success: false, message: 'No valid browser feature keys provided.' });
+    }
+    const vault = readCollectionData('feature_vault');
+    const entry = {
+      vaultId: `VAULT-${Date.now()}`,
+      label: String(req.body?.label || 'manual-feature-sync').trim().slice(0, 40),
+      createdAt: new Date().toISOString(),
+      browserState
+    };
+    vault.unshift(entry);
+    saveCollection('feature_vault.json', vault.slice(0, 30));
+    appendAuditLog('Feature Vault Synced', 'Backup & Recovery', `Synced ${browserState.keyCount} client feature keys to server vault.`);
+    res.status(201).json({ success: true, data: entry });
   });
 
   // ================= SECURITY, HTTPS, API INDEX & LINKS DIRECTORY =================
@@ -2579,6 +3038,12 @@ async function startServer() {
         break;
       case 'audit_logs':
         data = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+        break;
+      case 'site_settings':
+        data = readCollectionData('site_settings');
+        break;
+      case 'feature_vault':
+        data = readCollectionData('feature_vault');
         break;
       default:
         return res.status(400).send('Invalid collection name.');
