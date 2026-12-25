@@ -82,7 +82,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </h1>
 
               <p className="text-base sm:text-lg text-rose-100/90 leading-relaxed max-w-2xl font-normal">
-                Welcome to <strong>Zaitoon Roots Academy</strong> (زیتون روٹس اکیڈمی) — A premier international academic institution offering comprehensive undergraduate, postgraduate, doctorate degrees, and professional certifications in AI, Medicine, Engineering, Law, and Emerging Technologies.
+                Welcome to <strong>Zaitoon Roots Academy</strong> (زیتون روٹس اکیڈمی) — A premier international academic institution offering College Life (FA, FSc, ICS, I.Com, A-Level, IBDP), Arts & Humanities, Pure & Natural Sciences, Associate, Undergraduate, Postgraduate, Doctorate degrees, and professional diplomas across every subject worldwide.
               </p>
 
               {/* Action Buttons */}
@@ -358,9 +358,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       <section className="bg-[#5c0410] border-b border-red-900 py-10 px-4">
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           <div className="p-4 rounded-2xl bg-black/20 border border-red-800/60">
-            <p className="text-3xl sm:text-4xl font-black text-amber-300">120+</p>
-            <p className="text-xs sm:text-sm font-semibold text-rose-200 mt-1">World Degrees</p>
-            <p className="text-[10px] text-rose-300/80">Undergrad, Master & Doctoral</p>
+            <p className="text-3xl sm:text-4xl font-black text-amber-300">{ALL_DEGREES.length}+</p>
+            <p className="text-xs sm:text-sm font-semibold text-rose-200 mt-1">World & College Degrees</p>
+            <p className="text-[10px] text-rose-300/80">FA/FSc, Arts, Sciences, BS, MS & PhD</p>
           </div>
           <div className="p-4 rounded-2xl bg-black/20 border border-red-800/60">
             <p className="text-3xl sm:text-4xl font-black text-amber-300">80+</p>
@@ -389,7 +389,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               All The World's Degrees
             </h2>
             <p className="text-rose-200 text-sm mt-1">
-              عالمی معیار کے تمام بی ایس، ایم ایس اور پی ایچ ڈی پروگرامز
+              کالج لائف (FA/FSc/ICS/A-Level)، آرٹس، سائنسز، بی ایس، ایم ایس اور پی ایچ ڈی کے تمام عالمی پروگرامز
             </p>
           </div>
           <a

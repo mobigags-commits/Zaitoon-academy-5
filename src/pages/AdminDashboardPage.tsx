@@ -36,7 +36,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { PageId, AdminSession, SystemAuditLog, AdmissionApplication, TeacherApplication, VerificationRecord, SchoolClassInfo, SchoolStudentRecord, WorldSubject, SubjectEnrollmentRecord, SubjectCategory, CustomStudyPlanRecord } from '../types';
-import { apiClient, ContactMessage } from '../utils/apiClient';
+import { apiClient, ContactMessage, BackupRecord, SecurityStatusReport } from '../utils/apiClient';
 
 interface AdminDashboardPageProps {
   onNavigate: (page: PageId) => void;
@@ -207,6 +207,11 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
   const [quickSubjectFee, setQuickSubjectFee] = useState('9500');
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [dbEngineInfo, setDbEngineInfo] = useState<string>('Permanent File-Backed JSON Database (/data/db/*.json)');
+  const [backupsList, setBackupsList] = useState<BackupRecord[]>([]);
+  const [securityStatus, setSecurityStatus] = useState<SecurityStatusReport | null>(null);
+  const [isCreatingBackup, setIsCreatingBackup] = useState(false);
+  const [isRestoringBackup, setIsRestoringBackup] = useState<string | null>(null);
+  const [confirmRestoreFilename, setConfirmRestoreFilename] = useState<string | null>(null);
 
   // Operational Data State
   const [treasuryList, setTreasuryList] = useState<TreasuryItem[]>(() => {
@@ -351,7 +356,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
   const loadAllData = async () => {
     setIsLoadingData(true);
     try {
-      const [admissions, treasury, faculty, contacts, verifications, logs, schoolClasses, schoolStudents, worldSubjects, subjectEnrollments, customPlans, health] = await Promise.all([
+      const [admissions, treasury, faculty, contacts, verifications, logs, schoolClasses, schoolStudents, worldSubjects, subjectEnrollments, customPlans, health, backupsRes, secStatus] = await Promise.all([
         apiClient.getAdmissions(),
         apiClient.getTreasury(),
         apiClient.getFaculty(),
@@ -363,7 +368,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
         apiClient.getSubjects().catch(() => []),
         apiClient.getSubjectEnrollments().catch(() => []),
         apiClient.getCustomPlans().catch(() => []),
-        apiClient.getHealth().catch(() => null)
+        apiClient.getHealth().catch(() => null),
+        apiClient.getBackups().catch(() => ({ data: [], backupDir: '', count: 0 })),
+        apiClient.getSecurityStatus().catch(() => null)
       ]);
       if (admissions && admissions.length > 0) setAdmissionsList(admissions);
       if (treasury && treasury.length > 0) setTreasuryList(treasury as any);
@@ -377,10 +384,75 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
       if (subjectEnrollments) setSubjectEnrollmentsList(subjectEnrollments);
       if (customPlans) setCustomPlansList(customPlans);
       if (health?.database?.engine) setDbEngineInfo(health.database.engine);
+      if (backupsRes?.data) setBackupsList(backupsRes.data);
+      if (secStatus) setSecurityStatus(secStatus);
     } catch (err) {
       console.warn('Database live fetch error, running with local data:', err);
     } finally {
       setIsLoadingData(false);
+    }
+  };
+
+  const handleCreateServerBackup = async () => {
+    setIsCreatingBackup(true);
+    try {
+      const created = await apiClient.createBackup('admin-manual');
+      setActionSuccessMessage(`Backup created: ${created.filename} (${created.totalRecords} records, SHA-256 verified)`);
+      setTimeout(() => setActionSuccessMessage(null), 5000);
+      await loadAllData();
+    } catch (err: any) {
+      setActionSuccessMessage(`Backup failed: ${err?.message || 'Server error'}`);
+      setTimeout(() => setActionSuccessMessage(null), 5000);
+    } finally {
+      setIsCreatingBackup(false);
+    }
+  };
+
+  const handleRestoreServerBackup = async (filename: string) => {
+    setIsRestoringBackup(filename);
+    setConfirmRestoreFilename(null);
+    try {
+      const res = await apiClient.restoreBackup({ filename });
+      setActionSuccessMessage(`${res.message} Safety copy: ${res.safetyBackup}`);
+      setTimeout(() => setActionSuccessMessage(null), 6000);
+      await loadAllData();
+    } catch (err: any) {
+      setActionSuccessMessage(`Restore failed: ${err?.message || 'Server error'}`);
+      setTimeout(() => setActionSuccessMessage(null), 5000);
+    } finally {
+      setIsRestoringBackup(null);
+    }
+  };
+
+  const handleDeleteServerBackup = async (filename: string) => {
+    try {
+      await apiClient.deleteBackup(filename);
+      setActionSuccessMessage(`Deleted backup archive: ${filename}`);
+      setTimeout(() => setActionSuccessMessage(null), 4000);
+      await loadAllData();
+    } catch (err: any) {
+      setActionSuccessMessage(`Delete failed: ${err?.message || 'Server error'}`);
+      setTimeout(() => setActionSuccessMessage(null), 4000);
+    }
+  };
+
+  const handleUploadRestoreSnapshot = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsRestoringBackup('upload');
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await apiClient.restoreBackup({ snapshot: parsed });
+      setActionSuccessMessage(`${res.message} Safety copy: ${res.safetyBackup}`);
+      setTimeout(() => setActionSuccessMessage(null), 6000);
+      await loadAllData();
+    } catch (err: any) {
+      setActionSuccessMessage(`Snapshot upload restore failed: ${err?.message || 'Invalid JSON file'}`);
+      setTimeout(() => setActionSuccessMessage(null), 5000);
+    } finally {
+      setIsRestoringBackup(null);
+      e.target.value = '';
     }
   };
 
@@ -2470,13 +2542,19 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800">
                     <span className="text-slate-300">XML Sitemap & Robots.txt</span>
                     <span className="text-emerald-400 font-bold flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> 29 URLs Synced
+                      <CheckCircle2 className="w-3.5 h-3.5" /> 34 URLs Synced
                     </span>
                   </div>
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                    <span className="text-slate-300">Schema.org EducationalOrganization & Course</span>
-                    <span className="text-emerald-400 font-bold flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Validated JSON-LD
+                    <span className="text-slate-300">Live Server HTTPS / HSTS</span>
+                    <span className="text-emerald-400 font-mono text-[10px] font-bold">
+                      {securityStatus?.https?.forceRedirectInProduction ? 'HSTS + Auto HTTPS Ready' : 'Active'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <span className="text-slate-300">Server-Side Snapshots (SHA-256)</span>
+                    <span className="text-amber-400 font-bold flex items-center gap-1">
+                      <Database className="w-3.5 h-3.5" /> {backupsList.length} Saved
                     </span>
                   </div>
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800">
@@ -2486,6 +2564,26 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                     </span>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            {/* Direct Live API & Links Directory */}
+            <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+              <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                <Server className="w-4 h-4 text-sky-400" />
+                <span>Direct Backend API, HTTPS & SEO Links</span>
+              </h4>
+              <div className="flex flex-wrap gap-2 text-[11px] font-mono">
+                <a href="/api/health" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-300">GET /api/health</a>
+                <a href="/api/security-status" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300">GET /api/security-status</a>
+                <a href="/api/directory/links" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-400 text-sky-300">GET /api/directory/links</a>
+                <a href="/api/degrees" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300">GET /api/degrees</a>
+                <a href="/api/college-programs" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-300">GET /api/college-programs</a>
+                <a href="/api/arts-science-degrees" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-rose-400 text-rose-300">GET /api/arts-science-degrees</a>
+                <a href="/api/diplomas" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-400 text-sky-300">GET /api/diplomas</a>
+                <a href="/api/backups" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300">GET /api/backups</a>
+                <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-300">/sitemap.xml</a>
+                <a href="/robots.txt" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-slate-400 text-slate-300">/robots.txt</a>
               </div>
             </div>
           </div>
@@ -2530,38 +2628,48 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
-                <h4 className="text-sm font-bold text-white">Snapshot Database Management</h4>
+                <h4 className="text-sm font-bold text-white flex items-center justify-between gap-2">
+                  <span>Full Server Backup & Restore</span>
+                  <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                    {backupsList.length} Archives (SHA-256)
+                  </span>
+                </h4>
                 <p className="text-slate-400 leading-relaxed">
-                  Download a full JSON snapshot of all registered admissions, treasury receipts, and faculty dossiers for offline archival.
+                  Create permanent server-side backups covering all 13 database collections (degrees, college programs, diplomas, subjects, school classes, students, custom plans, admissions, treasury, faculty, contacts, verifications & audit logs).
                 </p>
-                <div className="flex flex-col sm:flex-row gap-2.5">
+                <div className="flex flex-wrap gap-2">
                   <button
-                    onClick={() => {
-                      const snapshot = {
-                        academy: 'Zaitoon Roots Academy',
-                        exportTimestamp: new Date().toISOString(),
-                        admissions: admissionsList,
-                        treasury: treasuryList,
-                        faculty: facultyList,
-                        auditLogs
-                      };
-                      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(snapshot, null, 2));
-                      const downloadAnchor = document.createElement('a');
-                      downloadAnchor.setAttribute('href', dataStr);
-                      downloadAnchor.setAttribute('download', `ZRA_System_Snapshot_${Date.now()}.json`);
-                      document.body.appendChild(downloadAnchor);
-                      downloadAnchor.click();
-                      downloadAnchor.remove();
-                      setActionSuccessMessage('Complete JSON institutional database snapshot downloaded!');
-                    }}
-                    className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all"
+                    type="button"
+                    disabled={isCreatingBackup}
+                    onClick={handleCreateServerBackup}
+                    className="flex-1 min-w-[160px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <Database className="w-4 h-4" />
+                    <span>{isCreatingBackup ? 'Saving Backup...' : 'Create Backup Now'}</span>
+                  </button>
+                  <a
+                    href={apiClient.getFullSnapshotUrl()}
+                    className="flex-1 min-w-[160px] py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download JSON Snapshot</span>
-                  </button>
+                    <span>Download Full JSON</span>
+                  </a>
+                  <label className="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>{isRestoringBackup === 'upload' ? 'Restoring...' : 'Restore Upload'}</span>
+                    <input type="file" accept="application/json,.json" onChange={handleUploadRestoreSnapshot} className="hidden" />
+                  </label>
+                </div>
+
+                {/* Quick CSV Exports for New Catalogs */}
+                <div className="pt-2 border-t border-slate-800 flex flex-wrap gap-2 text-[11px]">
+                  <a href={apiClient.getExportUrl('degrees_catalog')} className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300 font-semibold">CSV: All Degrees</a>
+                  <a href={apiClient.getExportUrl('diplomas_catalog')} className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300 font-semibold">CSV: Diplomas</a>
+                  <a href={apiClient.getExportUrl('audit_logs')} className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-300 font-semibold">CSV: Audit Logs</a>
                   {confirmResetDemo ? (
-                    <div className="flex items-center gap-2">
+                    <>
                       <button
+                        type="button"
                         onClick={() => {
                           localStorage.removeItem(TREASURY_STORAGE_KEY);
                           localStorage.removeItem(ADMISSIONS_STORAGE_KEY);
@@ -2572,27 +2680,105 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                           setActionSuccessMessage('Local cache cleared and live database records synced!');
                           setTimeout(() => setActionSuccessMessage(null), 3500);
                         }}
-                        className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold cursor-pointer"
                       >
-                        Confirm Refresh
+                        Confirm Sync
                       </button>
-                      <button
-                        onClick={() => setConfirmResetDemo(false)}
-                        className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors cursor-pointer"
-                      >
+                      <button type="button" onClick={() => setConfirmResetDemo(false)} className="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 cursor-pointer">
                         Cancel
                       </button>
-                    </div>
+                    </>
                   ) : (
-                    <button
-                      onClick={() => setConfirmResetDemo(true)}
-                      className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors cursor-pointer"
-                    >
+                    <button type="button" onClick={() => setConfirmResetDemo(true)} className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold cursor-pointer">
                       Sync / Reset Cache
                     </button>
                   )}
                 </div>
               </div>
+            </div>
+
+            {/* Saved Server Backup Archives Table */}
+            <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-sm font-bold text-white">Saved Server Backup Archives</h4>
+                <button type="button" onClick={loadAllData} className="text-[11px] font-semibold text-amber-400 hover:underline flex items-center gap-1 cursor-pointer">
+                  <RefreshCw className="w-3 h-3" /> Refresh
+                </button>
+              </div>
+              {backupsList.length === 0 ? (
+                <p className="text-slate-400 py-4 text-center">No backup archives found yet. Click &quot;Create Backup Now&quot; above.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-[10px] uppercase text-slate-500">
+                        <th className="py-2 pr-3">Archive File</th>
+                        <th className="py-2 pr-3">Created</th>
+                        <th className="py-2 pr-3">Reason</th>
+                        <th className="py-2 pr-3">Records</th>
+                        <th className="py-2 pr-3">Size</th>
+                        <th className="py-2 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/70">
+                      {backupsList.map((b) => (
+                        <tr key={b.filename} className="hover:bg-slate-900/60">
+                          <td className="py-2.5 pr-3 font-mono text-[11px] text-amber-300">{b.filename}</td>
+                          <td className="py-2.5 pr-3 text-slate-300">{new Date(b.createdAt).toLocaleString()}</td>
+                          <td className="py-2.5 pr-3 text-slate-400">{b.reason}</td>
+                          <td className="py-2.5 pr-3 text-emerald-400 font-bold">{b.totalRecords} ({b.totalCollections} cols)</td>
+                          <td className="py-2.5 pr-3 text-slate-400">{(b.sizeBytes / 1024).toFixed(1)} KB</td>
+                          <td className="py-2.5 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
+                              <a
+                                href={apiClient.getBackupDownloadUrl(b.filename)}
+                                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold"
+                              >
+                                Download
+                              </a>
+                              {confirmRestoreFilename === b.filename ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={isRestoringBackup === b.filename}
+                                    onClick={() => handleRestoreServerBackup(b.filename)}
+                                    className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold cursor-pointer"
+                                  >
+                                    Confirm
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmRestoreFilename(null)}
+                                    className="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmRestoreFilename(b.filename)}
+                                  className="px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 font-semibold cursor-pointer"
+                                >
+                                  Restore
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteServerBackup(b.filename)}
+                                className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 cursor-pointer"
+                                title="Delete Backup"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
         )}

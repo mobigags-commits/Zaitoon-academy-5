@@ -1,4 +1,5 @@
 import { DegreeProgram } from '../types';
+import { COLLEGE_ARTS_SCIENCE_WORLD_DEGREES } from './worldArtsScienceCollegeDegrees';
 
 export const ALL_DEGREES: DegreeProgram[] = [
   {
@@ -592,7 +593,8 @@ export const ALL_DEGREES: DegreeProgram[] = [
     mode: '100% Online Live Classes Available',
     alphabetLetter: 'Z',
     highlights: ['Zoological Specimen Museum', 'National Park Safari Research Expeditions', 'WWF Collaborative Projects']
-  }
+  },
+  ...COLLEGE_ARTS_SCIENCE_WORLD_DEGREES
 ].map((deg) => ({
   ...deg,
   onlineAvailable: true,

@@ -61,10 +61,11 @@ export interface PageInfo {
 }
 
 export type DegreeLevel =
+  | 'Intermediate / College'
+  | 'Associate'
   | 'Undergraduate'
   | 'Postgraduate'
   | 'Doctorate'
-  | 'Associate'
   | 'Executive'
   | string;
 

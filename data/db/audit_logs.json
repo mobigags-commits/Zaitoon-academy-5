@@ -1,5 +1,59 @@
 [
   {
+    "id": "LOG-1798194265746",
+    "timestamp": "2026-12-25 10:24:25",
+    "action": "Deleted Backup Archive",
+    "actor": "Super Admin",
+    "module": "Backup & Recovery",
+    "status": "Success",
+    "details": "Removed zra-backup-2026-12-25T10-24-25-703Z-smoke-test.json"
+  },
+  {
+    "id": "LOG-1798194265706",
+    "timestamp": "2026-12-25 10:24:25",
+    "action": "Database Backup Created",
+    "actor": "Super Admin",
+    "module": "Backup & Recovery",
+    "status": "Success",
+    "details": "Saved zra-backup-2026-12-25T10-24-25-703Z-smoke-test.json (302 records, 13 collections)"
+  },
+  {
+    "id": "LOG-1798194265661",
+    "timestamp": "2026-12-25 10:24:25",
+    "action": "Deleted Degree Program",
+    "actor": "Super Admin",
+    "module": "Degrees Catalog",
+    "status": "Success",
+    "details": "Deleted degree ID deg-custom-1798194265632"
+  },
+  {
+    "id": "LOG-1798194265652",
+    "timestamp": "2026-12-25 10:24:25",
+    "action": "Updated Degree Program",
+    "actor": "Super Admin",
+    "module": "Degrees Catalog",
+    "status": "Success",
+    "details": "Updated BS Test Verification Degree (deg-custom-1798194265632)"
+  },
+  {
+    "id": "LOG-1798194265635",
+    "timestamp": "2026-12-25 10:24:25",
+    "action": "Added Degree Program",
+    "actor": "Super Admin",
+    "module": "Degrees Catalog",
+    "status": "Success",
+    "details": "Added BS Test Verification Degree (ZRA-183)"
+  },
+  {
+    "id": "LOG-1798193904339",
+    "timestamp": "2026-12-25 10:18:24",
+    "action": "Custom Academic Plan Created",
+    "actor": "Smoke Test Student",
+    "module": "CustomPlans",
+    "status": "Success",
+    "details": "Smoke Test Student (ZRA-PLAN-2026-904) picked 3 items (3 Degrees, 0 Diplomas, 0 Courses, 0 Subjects) — Rs. 150,000."
+  },
+  {
     "id": "LOG-1797541787727",
     "timestamp": "2026-12-17 21:09:47",
     "action": "Custom Academic Plan Deleted",

@@ -1,4 +1,45 @@
-import { AdmissionApplication, TeacherApplication, VerificationRecord, SchoolClassInfo, SchoolStudentRecord, WorldSubject, SubjectEnrollmentRecord, CustomStudyPlanRecord } from '../types';
+import { AdmissionApplication, TeacherApplication, VerificationRecord, SchoolClassInfo, SchoolStudentRecord, WorldSubject, SubjectEnrollmentRecord, CustomStudyPlanRecord, DegreeProgram, DiplomaProgram } from '../types';
+
+export interface BackupRecord {
+  filename: string;
+  sizeBytes: number;
+  createdAt: string;
+  reason: string;
+  sha256: string;
+  totalCollections: number;
+  totalRecords: number;
+  counts: Record<string, number>;
+}
+
+export interface SecurityStatusReport {
+  success: boolean;
+  timestamp: string;
+  https: {
+    detectedProtocol: string;
+    isHttpsActive: boolean;
+    forceRedirectInProduction: boolean;
+    hstsHeader: string;
+    trustProxyEnabled: boolean;
+  };
+  headers: {
+    strictTransportSecurity: boolean;
+    xContentTypeOptions: string;
+    referrerPolicy: string;
+    permissionsPolicy: string;
+    dnsPrefetchControl: string;
+  };
+  backups: {
+    enabled: boolean;
+    totalSnapshots: number;
+    latestSnapshot: string | null;
+    latestCreatedAt: string | null;
+    integrityHash: string;
+  };
+  api: {
+    totalEndpoints: number;
+    status: string;
+  };
+}
 
 export interface TreasuryItem {
   id: string;
@@ -56,6 +97,23 @@ export interface DashboardStats {
     activePlans: number;
     totalCustomItems: number;
     totalEstimatedRevenuePkr: number;
+  };
+  degreesCatalog?: {
+    totalDegrees: number;
+    collegePrograms: number;
+    artsHumanities: number;
+    naturalSciences: number;
+    associateDegrees: number;
+    undergraduate: number;
+    postgraduate: number;
+    doctorate: number;
+  };
+  diplomasCatalog?: {
+    totalDiplomas: number;
+  };
+  backups?: {
+    totalSnapshots: number;
+    latestBackupAt: string | null;
   };
 }
 
@@ -496,6 +554,107 @@ class ApiClient {
     return true;
   }
 
+  // Degrees, College Life, Arts & Sciences Backend Catalog APIs
+  async getDegrees(params?: { faculty?: string; level?: string; letter?: string; mode?: string; q?: string }): Promise<DegreeProgram[]> {
+    const search = new URLSearchParams();
+    if (params?.faculty && params.faculty !== 'All') search.set('faculty', params.faculty);
+    if (params?.level && params.level !== 'All') search.set('level', params.level);
+    if (params?.letter && params.letter !== 'All') search.set('letter', params.letter);
+    if (params?.mode && params.mode !== 'All') search.set('mode', params.mode);
+    if (params?.q) search.set('q', params.q);
+    const qs = search.toString() ? `?${search.toString()}` : '';
+    const res = await this.request<{ success: boolean; data: DegreeProgram[] }>(`/api/degrees${qs}`);
+    return res.data || [];
+  }
+
+  async getCollegePrograms(): Promise<DegreeProgram[]> {
+    const res = await this.request<{ success: boolean; data: DegreeProgram[] }>('/api/college-programs');
+    return res.data || [];
+  }
+
+  async getArtsScienceDegrees(): Promise<DegreeProgram[]> {
+    const res = await this.request<{ success: boolean; data: DegreeProgram[] }>('/api/arts-science-degrees');
+    return res.data || [];
+  }
+
+  async createDegree(data: Partial<DegreeProgram>): Promise<DegreeProgram> {
+    const res = await this.request<{ success: boolean; data: DegreeProgram }>('/api/degrees', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    return res.data;
+  }
+
+  async updateDegree(id: string, updates: Partial<DegreeProgram>): Promise<DegreeProgram> {
+    const res = await this.request<{ success: boolean; data: DegreeProgram }>(`/api/degrees/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    });
+    return res.data;
+  }
+
+  async deleteDegree(id: string): Promise<boolean> {
+    await this.request<{ success: boolean }>(`/api/degrees/${encodeURIComponent(id)}`, {
+      method: 'DELETE'
+    });
+    return true;
+  }
+
+  async getDiplomas(params?: { category?: string; level?: string; q?: string }): Promise<DiplomaProgram[]> {
+    const search = new URLSearchParams();
+    if (params?.category && params.category !== 'All') search.set('category', params.category);
+    if (params?.level && params.level !== 'All') search.set('level', params.level);
+    if (params?.q) search.set('q', params.q);
+    const qs = search.toString() ? `?${search.toString()}` : '';
+    const res = await this.request<{ success: boolean; data: DiplomaProgram[] }>(`/api/diplomas${qs}`);
+    return res.data || [];
+  }
+
+  // Server-Side Backups & Recovery APIs
+  async getBackups(): Promise<{ data: BackupRecord[]; backupDir: string; count: number }> {
+    const res = await this.request<{ success: boolean; count: number; backupDir: string; data: BackupRecord[] }>('/api/backups');
+    return { data: res.data || [], backupDir: res.backupDir || '', count: res.count || 0 };
+  }
+
+  async createBackup(reason = 'manual-admin'): Promise<BackupRecord> {
+    const res = await this.request<{ success: boolean; data: BackupRecord }>('/api/backups/create', {
+      method: 'POST',
+      body: JSON.stringify({ reason })
+    });
+    return res.data;
+  }
+
+  async restoreBackup(payload: { filename?: string; snapshot?: any }): Promise<{ message: string; safetyBackup: string; restoredCounts: Record<string, number> }> {
+    return this.request('/api/backups/restore', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async deleteBackup(filename: string): Promise<boolean> {
+    await this.request<{ success: boolean }>(`/api/backups/${encodeURIComponent(filename)}`, {
+      method: 'DELETE'
+    });
+    return true;
+  }
+
+  getFullSnapshotUrl() {
+    return '/api/backups/snapshot';
+  }
+
+  getBackupDownloadUrl(filename: string) {
+    return `/api/backups/download/${encodeURIComponent(filename)}`;
+  }
+
+  // Security, HTTPS & Links Directory APIs
+  async getSecurityStatus(): Promise<SecurityStatusReport> {
+    return this.request<SecurityStatusReport>('/api/security-status');
+  }
+
+  async getLinksDirectory() {
+    return this.request<any>('/api/directory/links');
+  }
+
   // Export CSV Helper
   getExportUrl(
     collection:
@@ -509,6 +668,9 @@ class ApiClient {
       | 'world_subjects'
       | 'subject_enrollments'
       | 'custom_plans'
+      | 'degrees_catalog'
+      | 'diplomas_catalog'
+      | 'audit_logs'
   ) {
     return `/api/export-csv/${collection}`;
   }

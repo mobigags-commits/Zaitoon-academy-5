@@ -33,27 +33,71 @@ export const DegreesPage: React.FC<DegreesPageProps> = ({ onNavigate }) => {
     }
     return '';
   });
-  const [selectedFaculty, setSelectedFaculty] = useState<string>('All');
-  const [selectedLevel, setSelectedLevel] = useState<string>('All');
+  const [selectedFaculty, setSelectedFaculty] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('faculty') || 'All';
+    }
+    return 'All';
+  });
+  const [selectedLevel, setSelectedLevel] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('level') || 'All';
+    }
+    return 'All';
+  });
   const [selectedLetter, setSelectedLetter] = useState<string>('All');
   const [selectedMode, setSelectedMode] = useState<string>('All');
   const [activeModalDegree, setActiveModalDegree] = useState<DegreeProgram | null>(null);
   const [customDegreeInput, setCustomDegreeInput] = useState('');
   const { draft, toggleCatalog, addCustomText } = useCustomPlanDraft();
 
+  React.useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ faculty?: string; level?: string; q?: string }>).detail;
+      if (detail?.faculty) setSelectedFaculty(detail.faculty);
+      if (detail?.level) setSelectedLevel(detail.level);
+      if (detail?.q !== undefined) setSearchQuery(detail.q);
+      setSelectedLetter('All');
+    };
+    window.addEventListener('zra-degree-filter', handler);
+    return () => window.removeEventListener('zra-degree-filter', handler);
+  }, []);
+
   const faculties = [
     'All',
+    'College & Intermediate',
+    'Arts, Humanities & Design',
+    'Natural & Applied Sciences',
+    'Social Sciences & Humanities',
     'Computer Science & AI',
     'Medical & Health Sciences',
     'Engineering & Tech',
     'Business & Management',
     'Law & Shariah',
-    'Aviation & Aerospace',
-    'Natural & Applied Sciences',
-    'Social Sciences & Humanities'
+    'Aviation & Aerospace'
   ];
 
-  const levels = ['All', 'Undergraduate', 'Postgraduate', 'Doctorate'];
+  const levels = [
+    'All',
+    'Intermediate / College',
+    'Associate',
+    'Undergraduate',
+    'Postgraduate',
+    'Doctorate'
+  ];
+
+  const quickTabs = [
+    { label: `All (${ALL_DEGREES.length})`, faculty: 'All' },
+    { label: 'College (FA/FSc/ICS/A-Level)', faculty: 'College & Intermediate' },
+    { label: 'Arts & Humanities', faculty: 'Arts, Humanities & Design' },
+    { label: 'Pure & Natural Sciences', faculty: 'Natural & Applied Sciences' },
+    { label: 'CS & AI', faculty: 'Computer Science & AI' },
+    { label: 'Medical & Health', faculty: 'Medical & Health Sciences' },
+    { label: 'Engineering', faculty: 'Engineering & Tech' },
+    { label: 'Business', faculty: 'Business & Management' },
+    { label: 'Social Sciences', faculty: 'Social Sciences & Humanities' },
+    { label: 'Law & Shariah', faculty: 'Law & Shariah' }
+  ];
 
   const modes = [
     'All',
@@ -94,18 +138,18 @@ export const DegreesPage: React.FC<DegreesPageProps> = ({ onNavigate }) => {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <span className="px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold uppercase tracking-wider">
-                  Page 2: All The World's Degrees Directory
+                  {ALL_DEGREES.length}+ World Degrees, College, Arts & Sciences
                 </span>
                 <span className="text-xs font-bold text-slate-400">|</span>
                 <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                  ✓ 100% Online Classes Available For All Degrees
+                  ✓ 100% Online Classes Available For All Programs
                 </span>
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                All The World's Degrees Directory
+                College Life, Arts, Sciences & World Degrees
               </h1>
               <p className="text-slate-600 text-sm max-w-3xl">
-                اکیڈمی میں دنیاوی تمام ڈگریاں (All The World's Degrees): Explore full undergraduate (BS), postgraduate (MS/MBA), and professional doctoral degrees (MBBS, DPT, Pharm-D, PhD). <strong className="text-red-700 font-bold">تمام ڈگریز کی کلاسز آن لائن اور کیمپس دونوں آپشنز کے ساتھ دستیاب ہیں۔</strong>
+                کالج لائف (FA, FSc, ICS, I.Com, A-Level, IBDP, ADA/ADS/ADC)، آرٹس و ہیومینٹیز، سائنسز، بی ایس، ایم ایس/ایم اے اور پی ایچ ڈی کی تمام عالمی ڈگریاں: Explore every subject across Arts, Design, Languages, Pure & Natural Sciences, Medicine, Engineering, Law, Business, and AI. <strong className="text-red-700 font-bold">تمام ڈگریز اور کالج کلاسز آن لائن اور کیمپس دونوں آپشنز کے ساتھ دستیاب ہیں۔</strong>
               </p>
             </div>
 
@@ -223,6 +267,37 @@ export const DegreesPage: React.FC<DegreesPageProps> = ({ onNavigate }) => {
                     </option>
                   ))}
                 </select>
+              </div>
+            </div>
+
+            {/* Quick Faculty / College / Arts / Science Tabs */}
+            <div className="pt-2">
+              <div className="flex flex-wrap gap-2">
+                {quickTabs.map((tab) => {
+                  const active = selectedFaculty === tab.faculty;
+                  const count =
+                    tab.faculty === 'All'
+                      ? ALL_DEGREES.length
+                      : ALL_DEGREES.filter((d) => d.faculty === tab.faculty).length;
+                  return (
+                    <button
+                      key={tab.faculty}
+                      type="button"
+                      onClick={() => {
+                        setSelectedFaculty(tab.faculty);
+                        setSelectedLevel('All');
+                        setSelectedLetter('All');
+                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                        active
+                          ? 'bg-red-800 text-white border-red-800 shadow-sm'
+                          : 'bg-slate-50 hover:bg-red-50 text-slate-700 hover:text-red-800 border-slate-200'
+                      }`}
+                    >
+                      {tab.faculty === 'All' ? `All (${count})` : `${tab.label} (${count})`}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

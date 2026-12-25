@@ -34,6 +34,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenInstallModal, 
 
   const getPath = (id: PageId) => PAGES_SEO_METADATA[id]?.path || (id === 'home' ? '/' : `/${id}`);
 
+  const handleDegreeFilter = (faculty: string) => {
+    const targetUrl = `/degrees?faculty=${encodeURIComponent(faculty)}`;
+    onNavigate('degrees');
+    if (typeof window !== 'undefined') {
+      window.history.pushState({ pageId: 'degrees' }, '', targetUrl);
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('zra-degree-filter', { detail: { faculty } }));
+      }, 30);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <footer className="bg-[#0f172a] text-slate-300 font-sans border-t border-slate-800">
       {/* Accreditation & Quality Trust Banner */}
@@ -165,6 +177,36 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenInstallModal, 
                 <a href={getPath('teacher-portal')} onClick={(e) => { e.preventDefault(); handleNav('teacher-portal'); }} className="text-amber-400 font-bold hover:text-amber-300 transition-colors flex items-center gap-1.5">
                   <ArrowUpRight className="w-3.5 h-3.5 text-amber-400" />
                   <span>Teachers & Faculty Portal (اساتذہ پورٹل)</span>
+                </a>
+              </li>
+              <li>
+                <a href="/degrees?faculty=College+%26+Intermediate" onClick={(e) => { e.preventDefault(); handleDegreeFilter('College & Intermediate'); }} className="hover:text-amber-300 transition-colors flex items-center gap-1.5 text-amber-200 font-semibold">
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <span>College (FA/FSc/ICS/A-Level)</span>
+                </a>
+              </li>
+              <li>
+                <a href="/degrees?faculty=Arts%2C+Humanities+%26+Design" onClick={(e) => { e.preventDefault(); handleDegreeFilter('Arts, Humanities & Design'); }} className="hover:text-red-400 transition-colors flex items-center gap-1.5">
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <span>Arts & Humanities Degrees</span>
+                </a>
+              </li>
+              <li>
+                <a href="/degrees?faculty=Natural+%26+Applied+Sciences" onClick={(e) => { e.preventDefault(); handleDegreeFilter('Natural & Applied Sciences'); }} className="hover:text-red-400 transition-colors flex items-center gap-1.5">
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <span>Pure & Natural Sciences</span>
+                </a>
+              </li>
+              <li>
+                <a href={getPath('school-wing')} onClick={(e) => { e.preventDefault(); handleNav('school-wing'); }} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <span>School Wing (PG–10th / Matric)</span>
+                </a>
+              </li>
+              <li>
+                <a href={getPath('subjects')} onClick={(e) => { e.preventDefault(); handleNav('subjects'); }} className="hover:text-sky-400 transition-colors flex items-center gap-1.5">
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <span>All World Subjects</span>
                 </a>
               </li>
               <li>
@@ -422,6 +464,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenInstallModal, 
             <a href={getPath('google-ecosystem')} onClick={(e) => { e.preventDefault(); handleNav('google-ecosystem'); }} className="text-sky-400 hover:underline">Google Ecosystem Hub</a>
             <span>•</span>
             <a href={getPath('verification')} onClick={(e) => { e.preventDefault(); handleNav('verification'); }} className="hover:text-white">Verify Certificate</a>
+            <span>•</span>
+            <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">Sitemap XML</a>
+            <span>•</span>
+            <a href="/robots.txt" target="_blank" rel="noopener noreferrer" className="hover:text-white">Robots.txt</a>
+            <span>•</span>
+            <a href="/api/directory/links" target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">APIs & Links JSON</a>
+            <span>•</span>
+            <a href="/api/health" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">HTTPS/DB Health</a>
             {onOpenInstallModal && (
               <>
                 <span>•</span>

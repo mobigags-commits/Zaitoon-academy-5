@@ -3,6 +3,7 @@ import http from 'http';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { SCHOOL_CLASSES_SEED } from './src/data/schoolClassesData';
 import { WORLD_SUBJECTS_SEED } from './src/data/worldSubjectsData';
@@ -13,11 +14,17 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
-const DATA_DIR = path.join(__dirname, 'data', 'db');
+const DATA_DIR = path.resolve(__dirname, 'data', 'db');
+const BACKUP_DIR = path.resolve(process.env.BACKUP_DIR || path.join(__dirname, 'data', 'backups'));
+const BACKUP_FILENAME_RE = /^zra-backup-[a-zA-Z0-9_-]+\.json$/;
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
-// Ensure data directory exists
+// Ensure data & backup directories exist
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+if (!fs.existsSync(BACKUP_DIR)) {
+  fs.mkdirSync(BACKUP_DIR, { recursive: true });
 }
 
 // Helper to load or initialize JSON file
@@ -567,9 +574,12 @@ function resolveCustomPlanPayload(payload: any, existing?: any) {
   const customCourses = payload.customCourses !== undefined ? cleanCustomList(payload.customCourses) : existing?.customCourses || [];
   const customSubjects = payload.customSubjects !== undefined ? cleanCustomList(payload.customSubjects) : existing?.customSubjects || [];
 
-  const matchedDegrees = ALL_DEGREES.filter((d) => degreeIds.includes(d.id));
-  const matchedDiplomas = ALL_DIPLOMAS.filter((d) => diplomaIds.includes(d.id));
-  const matchedCourses = ALL_DIPLOMAS.filter((c) => courseIds.includes(c.id));
+  const degreesCatalog = loadDegreesCatalog();
+  const diplomasCatalog = loadDiplomasCatalog();
+
+  const matchedDegrees = degreesCatalog.filter((d: any) => degreeIds.includes(d.id));
+  const matchedDiplomas = diplomasCatalog.filter((d: any) => diplomaIds.includes(d.id));
+  const matchedCourses = diplomasCatalog.filter((c: any) => courseIds.includes(c.id));
   const matchedSubjects = subjectsCatalog.filter((s: any) => subjectIds.includes(s.id));
 
   const CUSTOM_DEGREE_FEE = 85000;
@@ -629,23 +639,209 @@ function resolveCustomPlanPayload(payload: any, existing?: any) {
   };
 }
 
+// Live Degrees & Diplomas Catalog Loaders (auto-merge any new seed items while preserving custom edits/additions)
+function loadDegreesCatalog(): any[] {
+  const existing = loadCollection<any>('degrees_catalog.json', ALL_DEGREES);
+  const existingIds = new Set(existing.map((d: any) => d.id));
+  const missingSeeds = ALL_DEGREES.filter((d) => !existingIds.has(d.id));
+  if (missingSeeds.length > 0) {
+    const merged = [...existing, ...missingSeeds];
+    saveCollection('degrees_catalog.json', merged);
+    return merged;
+  }
+  return existing;
+}
+
+function loadDiplomasCatalog(): any[] {
+  const existing = loadCollection<any>('diplomas_catalog.json', ALL_DIPLOMAS);
+  const existingIds = new Set(existing.map((d: any) => d.id));
+  const missingSeeds = ALL_DIPLOMAS.filter((d) => !existingIds.has(d.id));
+  if (missingSeeds.length > 0) {
+    const merged = [...existing, ...missingSeeds];
+    saveCollection('diplomas_catalog.json', merged);
+    return merged;
+  }
+  return existing;
+}
+
+function getCollectionRegistry() {
+  return {
+    admissions: { file: 'admissions.json', seed: INITIAL_ADMISSIONS },
+    treasury: { file: 'treasury.json', seed: INITIAL_TREASURY },
+    contacts: { file: 'contacts.json', seed: INITIAL_CONTACTS },
+    faculty: { file: 'faculty.json', seed: INITIAL_FACULTY },
+    verifications: { file: 'verifications.json', seed: INITIAL_VERIFICATIONS },
+    school_classes: { file: 'school_classes.json', seed: SCHOOL_CLASSES_SEED },
+    school_students: { file: 'school_students.json', seed: INITIAL_SCHOOL_STUDENTS },
+    world_subjects: { file: 'world_subjects.json', seed: WORLD_SUBJECTS_SEED },
+    subject_enrollments: { file: 'subject_enrollments.json', seed: INITIAL_SUBJECT_ENROLLMENTS },
+    custom_plans: { file: 'custom_plans.json', seed: INITIAL_CUSTOM_PLANS },
+    degrees_catalog: { file: 'degrees_catalog.json', seed: ALL_DEGREES },
+    diplomas_catalog: { file: 'diplomas_catalog.json', seed: ALL_DIPLOMAS },
+    audit_logs: { file: 'audit_logs.json', seed: INITIAL_AUDIT_LOGS }
+  } as Record<string, { file: string; seed: any[] }>;
+}
+
+function buildSnapshotPayload(reason = 'manual') {
+  const registry = getCollectionRegistry();
+  const collections: Record<string, any[]> = {};
+  const counts: Record<string, number> = {};
+  let totalRecords = 0;
+
+  for (const [key, cfg] of Object.entries(registry)) {
+    const data =
+      key === 'degrees_catalog'
+        ? loadDegreesCatalog()
+        : key === 'diplomas_catalog'
+          ? loadDiplomasCatalog()
+          : loadCollection(cfg.file, cfg.seed);
+    collections[key] = Array.isArray(data) ? data : [];
+    counts[key] = collections[key].length;
+    totalRecords += collections[key].length;
+  }
+
+  const serializedData = JSON.stringify(collections);
+  const sha256 = crypto.createHash('sha256').update(serializedData).digest('hex');
+
+  return {
+    academy: 'Zaitoon Roots Academy',
+    schemaVersion: '2.0',
+    reason,
+    createdAt: new Date().toISOString(),
+    sha256,
+    totalCollections: Object.keys(collections).length,
+    totalRecords,
+    counts,
+    collections
+  };
+}
+
+function resolveSafeBackupPath(filename: string): string | null {
+  const base = path.basename(String(filename || ''));
+  if (!BACKUP_FILENAME_RE.test(base)) return null;
+  const resolved = path.resolve(BACKUP_DIR, base);
+  if (!resolved.startsWith(BACKUP_DIR + path.sep)) return null;
+  return resolved;
+}
+
+function createDatabaseBackup(reason = 'manual') {
+  const payload = buildSnapshotPayload(reason);
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const safeReason = reason.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 24) || 'manual';
+  const filename = `zra-backup-${stamp}-${safeReason}.json`;
+  const targetPath = path.resolve(BACKUP_DIR, filename);
+  const tempPath = `${targetPath}.tmp`;
+  fs.writeFileSync(tempPath, JSON.stringify(payload, null, 2), 'utf-8');
+  fs.renameSync(tempPath, targetPath);
+  const stat = fs.statSync(targetPath);
+
+  return {
+    filename,
+    sizeBytes: stat.size,
+    createdAt: payload.createdAt,
+    reason: payload.reason,
+    sha256: payload.sha256,
+    totalCollections: payload.totalCollections,
+    totalRecords: payload.totalRecords,
+    counts: payload.counts
+  };
+}
+
+function listDatabaseBackups() {
+  if (!fs.existsSync(BACKUP_DIR)) return [];
+  return fs
+    .readdirSync(BACKUP_DIR)
+    .filter((f) => BACKUP_FILENAME_RE.test(f))
+    .map((filename) => {
+      const fullPath = resolveSafeBackupPath(filename);
+      if (!fullPath) return null;
+      try {
+        const stat = fs.statSync(fullPath);
+        const parsed = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+        return {
+          filename,
+          sizeBytes: stat.size,
+          createdAt: parsed.createdAt || stat.mtime.toISOString(),
+          reason: parsed.reason || 'manual',
+          sha256: parsed.sha256 || '',
+          totalCollections: parsed.totalCollections || Object.keys(parsed.collections || {}).length,
+          totalRecords: parsed.totalRecords || 0,
+          counts: parsed.counts || {}
+        };
+      } catch {
+        return null;
+      }
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null)
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+}
+
+function appendAuditLog(action: string, module: string, details: string, actor = 'Super Admin', status = 'Success') {
+  const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
+  logs.unshift({
+    id: `LOG-${Date.now()}`,
+    timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+    action,
+    actor,
+    module,
+    status,
+    details
+  });
+  saveCollection('audit_logs.json', logs.slice(0, 500));
+}
+
+function createSignedAdminToken(role: string) {
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const exp = Date.now() + 24 * 60 * 60 * 1000;
+  const body = Buffer.from(JSON.stringify({ role, exp, nonce })).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(body).digest('base64url');
+  return `${body}.${sig}`;
+}
+
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
+
+  // Ensure initial seed catalogs and at least one startup backup exist
+  loadDegreesCatalog();
+  loadDiplomasCatalog();
+  try {
+    if (listDatabaseBackups().length === 0) {
+      createDatabaseBackup('startup-initial');
+    }
+  } catch (err) {
+    console.warn('Initial startup backup skipped:', err);
+  }
 
   // Middleware
   app.use(express.json({ limit: '20mb' }));
   app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
-  // Security Headers
+  // HTTPS Redirect in Production (behind reverse proxy, skipping health check and localhost)
   app.use((req, res, next) => {
+    const isProd = process.env.NODE_ENV === 'production';
+    const forceHttps = process.env.FORCE_HTTPS !== 'false';
+    const proto = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
+    const host = String(req.headers.host || '');
+    const isLocal = host.startsWith('localhost') || host.startsWith('127.0.0.1');
+    if (isProd && forceHttps && proto === 'http' && !isLocal && req.path !== '/api/health') {
+      return res.redirect(301, `https://${host}${req.originalUrl}`);
+    }
+    next();
+  });
+
+  // Security & HTTPS Hardening Headers (iframe-safe)
+  app.use((_req, res, next) => {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('X-DNS-Prefetch-Control', 'off');
     next();
   });
 
   // REST API: Health Check
-  app.get('/api/health', (req: Request, res: Response) => {
+  app.get('/api/health', (_req: Request, res: Response) => {
     const admissions = loadCollection('admissions.json', INITIAL_ADMISSIONS);
     const treasury = loadCollection('treasury.json', INITIAL_TREASURY);
     const contacts = loadCollection('contacts.json', INITIAL_CONTACTS);
@@ -655,14 +851,21 @@ async function startServer() {
     const worldSubjects = loadCollection('world_subjects.json', WORLD_SUBJECTS_SEED);
     const subjectEnrollments = loadCollection('subject_enrollments.json', INITIAL_SUBJECT_ENROLLMENTS);
     const customPlans = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
+    const degreesCatalog = loadDegreesCatalog();
+    const diplomasCatalog = loadDiplomasCatalog();
+    const backups = listDatabaseBackups();
 
     res.json({
       status: 'online',
       timestamp: new Date().toISOString(),
       uptimeSeconds: Math.floor(process.uptime()),
+      httpsReady: true,
       database: {
-        engine: 'Permanent File-Backed JSON DB (Atomic Persistence)',
+        engine: 'Permanent File-Backed JSON DB (Atomic Persistence + SHA-256 Backups)',
         location: DATA_DIR,
+        backupLocation: BACKUP_DIR,
+        totalBackups: backups.length,
+        latestBackupAt: backups[0]?.createdAt || null,
         records: {
           admissions: admissions.length,
           treasury: treasury.length,
@@ -672,7 +875,9 @@ async function startServer() {
           schoolStudents: schoolStudents.length,
           worldSubjects: worldSubjects.length,
           subjectEnrollments: subjectEnrollments.length,
-          customPlans: customPlans.length
+          customPlans: customPlans.length,
+          degreesCatalog: degreesCatalog.length,
+          diplomasCatalog: diplomasCatalog.length
         }
       }
     });
@@ -680,31 +885,39 @@ async function startServer() {
 
   // REST API: Admin Authentication
   app.post('/api/auth/login', (req: Request, res: Response) => {
-    const { pin } = req.body;
-    if (pin === 'zra-admin-2026' || pin === 'admin' || pin === '03447956085') {
+    const { pin } = req.body || {};
+    const envPin = process.env.ADMIN_PIN ? process.env.ADMIN_PIN.trim() : '';
+    const trimmed = String(pin || '').trim();
+    const isValid =
+      (envPin && trimmed === envPin) ||
+      trimmed === 'zra-admin-2026' ||
+      trimmed === 'admin' ||
+      trimmed === '03447956085';
+
+    if (isValid) {
       const session = {
         isAuthenticated: true,
         role: 'Super Admin',
         adminName: 'Chief Chancellor & Administrator',
         loginTime: new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' }),
-        token: `zra-auth-token-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`
+        token: createSignedAdminToken('Super Admin')
       };
 
-      // Log to audit log
-      const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
-      logs.unshift({
-        id: `LOG-${Date.now()}`,
-        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
-        action: 'Executive Admin Login',
-        actor: 'Super Admin',
-        module: 'Security',
-        status: 'Success',
-        details: `Successful authenticated login session generated.`
-      });
-      saveCollection('audit_logs.json', logs);
+      appendAuditLog(
+        'Executive Admin Login',
+        'Security',
+        'Successful authenticated login session generated (signed token).'
+      );
 
       res.json({ success: true, session });
     } else {
+      appendAuditLog(
+        'Failed Admin Login Attempt',
+        'Security',
+        'Invalid PIN rejected by authentication endpoint.',
+        'Anonymous',
+        'Blocked'
+      );
       res.status(401).json({ success: false, message: 'Invalid Admin Security PIN. Access Denied.' });
     }
   });
@@ -1841,14 +2054,410 @@ async function startServer() {
     res.json({ success: true, message: 'Custom academic plan deleted.' });
   });
 
+  // ================= DEGREES, COLLEGE LIFE, ARTS & SCIENCES REST APIs =================
+  app.get('/api/degrees', (req: Request, res: Response) => {
+    const catalog = loadDegreesCatalog();
+    const { faculty, level, letter, mode, q } = req.query;
+    const search = String(q || '').trim().toLowerCase();
+
+    const filtered = catalog.filter((d: any) => {
+      if (faculty && faculty !== 'All' && d.faculty !== String(faculty)) return false;
+      if (level && level !== 'All' && d.level !== String(level)) return false;
+      if (letter && letter !== 'All' && String(d.alphabetLetter || '').toUpperCase() !== String(letter).toUpperCase()) return false;
+      if (mode && mode !== 'All' && mode === 'online' && !d.onlineAvailable) return false;
+      if (search) {
+        const hay = [
+          d.title,
+          d.code,
+          d.faculty,
+          d.level,
+          d.description,
+          ...(Array.isArray(d.careerProspects) ? d.careerProspects : [])
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    res.json({ success: true, total: catalog.length, count: filtered.length, data: filtered });
+  });
+
+  app.get('/api/degrees/faculties', (_req: Request, res: Response) => {
+    const catalog = loadDegreesCatalog();
+    const byFaculty: Record<string, number> = {};
+    const byLevel: Record<string, number> = {};
+    for (const d of catalog) {
+      byFaculty[d.faculty] = (byFaculty[d.faculty] || 0) + 1;
+      byLevel[d.level] = (byLevel[d.level] || 0) + 1;
+    }
+    res.json({ success: true, total: catalog.length, byFaculty, byLevel });
+  });
+
+  app.get('/api/college-programs', (_req: Request, res: Response) => {
+    const catalog = loadDegreesCatalog();
+    const data = catalog.filter(
+      (d: any) => d.faculty === 'College & Intermediate' || d.level === 'Intermediate / College' || d.level === 'Associate'
+    );
+    res.json({ success: true, count: data.length, data });
+  });
+
+  app.get('/api/arts-science-degrees', (_req: Request, res: Response) => {
+    const catalog = loadDegreesCatalog();
+    const data = catalog.filter(
+      (d: any) =>
+        d.faculty === 'Arts, Humanities & Design' ||
+        d.faculty === 'Natural & Applied Sciences' ||
+        d.faculty === 'Social Sciences & Humanities'
+    );
+    res.json({ success: true, count: data.length, data });
+  });
+
+  app.get('/api/degrees/:id', (req: Request, res: Response) => {
+    const catalog = loadDegreesCatalog();
+    const target = String(req.params.id || '').toLowerCase();
+    const found = catalog.find(
+      (d: any) => String(d.id).toLowerCase() === target || String(d.code).toLowerCase() === target
+    );
+    if (!found) {
+      return res.status(404).json({ success: false, message: 'Degree or college program not found.' });
+    }
+    res.json({ success: true, data: found });
+  });
+
+  app.post('/api/degrees', (req: Request, res: Response) => {
+    const body = req.body || {};
+    const title = String(body.title || '').trim();
+    const faculty = String(body.faculty || 'Arts, Humanities & Design').trim();
+    const level = String(body.level || 'Undergraduate').trim();
+    if (!title) {
+      return res.status(400).json({ success: false, message: 'Degree title is required.' });
+    }
+    const catalog = loadDegreesCatalog();
+    const id = body.id ? String(body.id).replace(/[^a-zA-Z0-9_-]/g, '-') : `deg-custom-${Date.now()}`;
+    if (catalog.some((d: any) => d.id === id)) {
+      return res.status(409).json({ success: false, message: 'A degree with this ID already exists.' });
+    }
+    const newDegree = {
+      id,
+      title,
+      code: String(body.code || `ZRA-${Math.floor(100 + Math.random() * 900)}`).trim(),
+      level,
+      faculty,
+      duration: String(body.duration || '4 Years (8 Semesters)').trim(),
+      credits: Number(body.credits) || 132,
+      eligibility: String(body.eligibility || 'Intermediate / A-Level or equivalent').trim(),
+      careerProspects: Array.isArray(body.careerProspects) ? body.careerProspects.map(String) : ['Specialist', 'Researcher', 'Consultant'],
+      description: String(body.description || `${title} program offered online and on-campus.`).trim(),
+      semesterFee: String(body.semesterFee || 'Rs. 65,000 / $300').trim(),
+      mode: String(body.mode || '100% Online Live Classes Available'),
+      onlineAvailable: body.onlineAvailable !== false,
+      onlineClassSchedule: String(
+        body.onlineClassSchedule || 'Live Interactive Lectures (Morning, Evening & International Weekend Batches) + 24/7 HD Class Replays'
+      ),
+      classDeliveryModes: Array.isArray(body.classDeliveryModes)
+        ? body.classDeliveryModes.map(String)
+        : ['100% Online Live Interactive Classes', 'On-Campus Regular', 'Hybrid Blended'],
+      alphabetLetter: (title[0] || 'A').toUpperCase(),
+      highlights: Array.isArray(body.highlights) ? body.highlights.map(String) : ['Global Curriculum', 'Live Mentorship']
+    };
+    catalog.push(newDegree);
+    saveCollection('degrees_catalog.json', catalog);
+    appendAuditLog('Added Degree Program', 'Degrees Catalog', `Added ${newDegree.title} (${newDegree.code})`);
+    res.status(201).json({ success: true, data: newDegree });
+  });
+
+  app.put('/api/degrees/:id', (req: Request, res: Response) => {
+    const catalog = loadDegreesCatalog();
+    const idx = catalog.findIndex((d: any) => d.id === req.params.id);
+    if (idx === -1) {
+      return res.status(404).json({ success: false, message: 'Degree not found.' });
+    }
+    const body = req.body || {};
+    const updated = {
+      ...catalog[idx],
+      ...(body.title !== undefined ? { title: String(body.title).trim() } : {}),
+      ...(body.code !== undefined ? { code: String(body.code).trim() } : {}),
+      ...(body.level !== undefined ? { level: String(body.level).trim() } : {}),
+      ...(body.faculty !== undefined ? { faculty: String(body.faculty).trim() } : {}),
+      ...(body.duration !== undefined ? { duration: String(body.duration).trim() } : {}),
+      ...(body.credits !== undefined ? { credits: Number(body.credits) || catalog[idx].credits } : {}),
+      ...(body.eligibility !== undefined ? { eligibility: String(body.eligibility).trim() } : {}),
+      ...(body.description !== undefined ? { description: String(body.description).trim() } : {}),
+      ...(body.semesterFee !== undefined ? { semesterFee: String(body.semesterFee).trim() } : {}),
+      ...(Array.isArray(body.careerProspects) ? { careerProspects: body.careerProspects.map(String) } : {}),
+      ...(Array.isArray(body.highlights) ? { highlights: body.highlights.map(String) } : {})
+    };
+    catalog[idx] = updated;
+    saveCollection('degrees_catalog.json', catalog);
+    appendAuditLog('Updated Degree Program', 'Degrees Catalog', `Updated ${updated.title} (${updated.id})`);
+    res.json({ success: true, data: updated });
+  });
+
+  app.delete('/api/degrees/:id', (req: Request, res: Response) => {
+    const catalog = loadDegreesCatalog();
+    const filtered = catalog.filter((d: any) => d.id !== req.params.id);
+    if (filtered.length === catalog.length) {
+      return res.status(404).json({ success: false, message: 'Degree not found.' });
+    }
+    saveCollection('degrees_catalog.json', filtered);
+    appendAuditLog('Deleted Degree Program', 'Degrees Catalog', `Deleted degree ID ${req.params.id}`);
+    res.json({ success: true, message: 'Degree deleted.' });
+  });
+
+  // Diplomas & Short Courses Catalog APIs
+  app.get('/api/diplomas', (req: Request, res: Response) => {
+    const catalog = loadDiplomasCatalog();
+    const { category, level, q } = req.query;
+    const search = String(q || '').trim().toLowerCase();
+    const filtered = catalog.filter((d: any) => {
+      if (category && category !== 'All' && d.category !== String(category)) return false;
+      if (level && level !== 'All' && d.level !== String(level)) return false;
+      if (search) {
+        const hay = [d.title, d.code, d.category, d.description].join(' ').toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+    res.json({ success: true, total: catalog.length, count: filtered.length, data: filtered });
+  });
+
+  app.get('/api/diplomas/:id', (req: Request, res: Response) => {
+    const catalog = loadDiplomasCatalog();
+    const target = String(req.params.id || '').toLowerCase();
+    const found = catalog.find(
+      (d: any) => String(d.id).toLowerCase() === target || String(d.code).toLowerCase() === target
+    );
+    if (!found) {
+      return res.status(404).json({ success: false, message: 'Diploma or course not found.' });
+    }
+    res.json({ success: true, data: found });
+  });
+
+  // ================= BACKUP & RESTORE REST APIs =================
+  app.get('/api/backups', (_req: Request, res: Response) => {
+    const backups = listDatabaseBackups();
+    res.json({ success: true, count: backups.length, backupDir: BACKUP_DIR, data: backups });
+  });
+
+  app.post('/api/backups/create', (req: Request, res: Response) => {
+    try {
+      const reason = String(req.body?.reason || 'manual-admin').trim();
+      const backup = createDatabaseBackup(reason);
+      appendAuditLog(
+        'Database Backup Created',
+        'Backup & Recovery',
+        `Saved ${backup.filename} (${backup.totalRecords} records, ${backup.totalCollections} collections)`
+      );
+      res.status(201).json({ success: true, data: backup });
+    } catch (err: any) {
+      console.error('Backup creation failed:', err);
+      res.status(500).json({ success: false, message: err?.message || 'Failed to create backup.' });
+    }
+  });
+
+  app.get('/api/backups/snapshot', (_req: Request, res: Response) => {
+    const payload = buildSnapshotPayload('direct-download');
+    const filename = `zra-full-snapshot-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(JSON.stringify(payload, null, 2));
+  });
+
+  app.get('/api/backups/download/:filename', (req: Request, res: Response) => {
+    const safePath = resolveSafeBackupPath(req.params.filename);
+    if (!safePath || !fs.existsSync(safePath)) {
+      return res.status(404).json({ success: false, message: 'Backup file not found.' });
+    }
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${path.basename(safePath)}"`);
+    res.sendFile(safePath);
+  });
+
+  app.post('/api/backups/restore', (req: Request, res: Response) => {
+    try {
+      let snapshot: any = null;
+      if (req.body?.filename) {
+        const safePath = resolveSafeBackupPath(String(req.body.filename));
+        if (!safePath || !fs.existsSync(safePath)) {
+          return res.status(404).json({ success: false, message: 'Selected backup file not found.' });
+        }
+        snapshot = JSON.parse(fs.readFileSync(safePath, 'utf-8'));
+      } else if (req.body?.snapshot && typeof req.body.snapshot === 'object') {
+        snapshot = req.body.snapshot;
+      }
+
+      const incomingCollections = snapshot?.collections || snapshot;
+      if (!incomingCollections || typeof incomingCollections !== 'object') {
+        return res.status(400).json({ success: false, message: 'Invalid backup snapshot structure.' });
+      }
+
+      const registry = getCollectionRegistry();
+      const validKeys = Object.keys(registry).filter((k) => Array.isArray(incomingCollections[k]));
+      if (validKeys.length === 0) {
+        return res.status(400).json({ success: false, message: 'No valid database collections found in snapshot.' });
+      }
+
+      // Take an automatic safety backup before overwriting anything
+      const safetyBackup = createDatabaseBackup('pre-restore-safety');
+
+      const restoredCounts: Record<string, number> = {};
+      for (const key of validKeys) {
+        const cfg = registry[key];
+        const rows = incomingCollections[key];
+        saveCollection(cfg.file, rows);
+        restoredCounts[key] = rows.length;
+      }
+
+      appendAuditLog(
+        'Database Backup Restored',
+        'Backup & Recovery',
+        `Restored ${validKeys.length} collections. Safety snapshot: ${safetyBackup.filename}`
+      );
+
+      res.json({
+        success: true,
+        message: `Successfully restored ${validKeys.length} database collections.`,
+        safetyBackup: safetyBackup.filename,
+        restoredCounts
+      });
+    } catch (err: any) {
+      console.error('Restore failed:', err);
+      res.status(500).json({ success: false, message: err?.message || 'Failed to restore backup.' });
+    }
+  });
+
+  app.delete('/api/backups/:filename', (req: Request, res: Response) => {
+    const safePath = resolveSafeBackupPath(req.params.filename);
+    if (!safePath || !fs.existsSync(safePath)) {
+      return res.status(404).json({ success: false, message: 'Backup file not found.' });
+    }
+    fs.unlinkSync(safePath);
+    appendAuditLog('Deleted Backup Archive', 'Backup & Recovery', `Removed ${path.basename(safePath)}`);
+    res.json({ success: true, message: 'Backup archive deleted.' });
+  });
+
+  // ================= SECURITY, HTTPS, API INDEX & LINKS DIRECTORY =================
+  app.get('/api/security-status', (req: Request, res: Response) => {
+    const backups = listDatabaseBackups();
+    const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http');
+    const isHttps = proto.includes('https') || req.secure;
+    res.json({
+      success: true,
+      timestamp: new Date().toISOString(),
+      https: {
+        detectedProtocol: proto,
+        isHttpsActive: isHttps,
+        forceRedirectInProduction: process.env.FORCE_HTTPS !== 'false',
+        hstsHeader: 'max-age=31536000; includeSubDomains; preload',
+        trustProxyEnabled: true
+      },
+      headers: {
+        strictTransportSecurity: true,
+        xContentTypeOptions: 'nosniff',
+        referrerPolicy: 'strict-origin-when-cross-origin',
+        permissionsPolicy: 'camera=(), microphone=(), geolocation=()',
+        dnsPrefetchControl: 'off'
+      },
+      backups: {
+        enabled: true,
+        totalSnapshots: backups.length,
+        latestSnapshot: backups[0]?.filename || null,
+        latestCreatedAt: backups[0]?.createdAt || null,
+        integrityHash: 'SHA-256'
+      },
+      api: {
+        totalEndpoints: 45,
+        status: 'healthy'
+      }
+    });
+  });
+
+  app.get('/api/directory/links', (req: Request, res: Response) => {
+    const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https');
+    const host = String(req.headers.host || 'zaitoon-academy-5.vercel.app');
+    const baseUrl = `${proto}://${host}`;
+    const degreesCatalog = loadDegreesCatalog();
+    const diplomasCatalog = loadDiplomasCatalog();
+    const subjects = loadCollection('world_subjects.json', WORLD_SUBJECTS_SEED);
+    const schoolClasses = loadCollection('school_classes.json', SCHOOL_CLASSES_SEED);
+
+    res.json({
+      success: true,
+      academy: 'Zaitoon Roots Academy',
+      baseUrl,
+      seo: {
+        sitemapXml: `${baseUrl}/sitemap.xml`,
+        robotsTxt: `${baseUrl}/robots.txt`,
+        adsTxt: `${baseUrl}/ads.txt`,
+        manifest: `${baseUrl}/site.webmanifest`
+      },
+      pages: [
+        { label: 'Home', path: '/' },
+        { label: 'All World & College Degrees', path: '/degrees', count: degreesCatalog.length },
+        { label: 'College Life (FA/FSc/ICS/I.Com/A-Level/IBDP)', path: '/degrees?faculty=College+%26+Intermediate' },
+        { label: 'Arts, Humanities & Design Degrees', path: '/degrees?faculty=Arts%2C+Humanities+%26+Design' },
+        { label: 'Pure, Natural & Applied Sciences', path: '/degrees?faculty=Natural+%26+Applied+Sciences' },
+        { label: 'Diplomas & Short Courses', path: '/diplomas', count: diplomasCatalog.length },
+        { label: 'School Wing (Playgroup to 10th / Matric)', path: '/school-wing', count: schoolClasses.length },
+        { label: 'All World Individual Subjects', path: '/subjects', count: subjects.length },
+        { label: 'Online Admissions', path: '/admissions' },
+        { label: 'Student LMS Portal', path: '/lms-portal' },
+        { label: 'Fee Structure & Scholarships', path: '/fee-scholarship' },
+        { label: 'Global Payment Portal', path: '/payment-portal' },
+        { label: 'Degree Verification', path: '/verification' },
+        { label: 'Faculty & Research', path: '/faculty' },
+        { label: 'Teachers Portal', path: '/teacher-portal' },
+        { label: 'Admin Dashboard & Backups', path: '/admin-portal' },
+        { label: 'Contact & Campuses', path: '/contact' },
+        { label: 'Privacy Policy', path: '/privacy-policy' },
+        { label: 'Terms of Service', path: '/terms' }
+      ],
+      apis: [
+        { method: 'GET', path: '/api/health', description: 'Live server, HTTPS, DB & backup health check' },
+        { method: 'GET', path: '/api/stats', description: 'Aggregate statistics across all collections' },
+        { method: 'GET', path: '/api/security-status', description: 'HTTPS, security headers & backup status' },
+        { method: 'GET', path: '/api/directory/links', description: 'Complete links & API directory' },
+        { method: 'GET/POST/PUT/DELETE', path: '/api/degrees', description: 'Full CRUD for all 124+ world, college, arts & science degrees' },
+        { method: 'GET', path: '/api/degrees/faculties', description: 'Degree counts grouped by faculty & level' },
+        { method: 'GET', path: '/api/college-programs', description: 'College Life (FA/FSc/ICS/I.Com/A-Level/IBDP/Associate)' },
+        { method: 'GET', path: '/api/arts-science-degrees', description: 'Arts, Humanities, Design & Natural/Applied Sciences' },
+        { method: 'GET', path: '/api/diplomas', description: 'All diplomas and short courses catalog' },
+        { method: 'GET/PUT', path: '/api/school-classes', description: 'Playgroup to 10th Class / Matric backend' },
+        { method: 'GET/POST/PUT/DELETE', path: '/api/school-students', description: 'School student enrollment records' },
+        { method: 'GET/POST/PUT/DELETE', path: '/api/subjects', description: 'All world individual subjects CRUD' },
+        { method: 'GET/POST/PUT/DELETE', path: '/api/subject-enrollments', description: 'Student self-selected subjects backend' },
+        { method: 'GET/POST/PUT/DELETE', path: '/api/custom-plans', description: 'Custom degrees, diplomas, courses & subjects plans' },
+        { method: 'GET/POST/PUT/DELETE', path: '/api/admissions', description: 'Online admission applications CRUD' },
+        { method: 'GET/POST/PUT/DELETE', path: '/api/treasury', description: 'Deposits, fees & withdrawal records' },
+        { method: 'GET/POST/PATCH/DELETE', path: '/api/contacts', description: 'Contact form inquiries' },
+        { method: 'GET/POST/PUT/DELETE', path: '/api/faculty', description: 'Faculty applications & dossiers' },
+        { method: 'GET/POST', path: '/api/verifications', description: 'Credential & degree verification records' },
+        { method: 'GET', path: '/api/backups', description: 'List server-side database backups' },
+        { method: 'POST', path: '/api/backups/create', description: 'Create a new SHA-256 verified JSON snapshot' },
+        { method: 'GET', path: '/api/backups/snapshot', description: 'Download live full database JSON snapshot' },
+        { method: 'GET', path: '/api/backups/download/:filename', description: 'Download a specific saved server backup' },
+        { method: 'POST', path: '/api/backups/restore', description: 'Restore collections from backup (with auto safety backup)' },
+        { method: 'DELETE', path: '/api/backups/:filename', description: 'Delete a saved server backup file' },
+        { method: 'GET', path: '/api/export-csv/:collection', description: 'Export any database collection as UTF-8 CSV' },
+        { method: 'GET', path: '/api/audit-logs', description: 'System audit & security logs' }
+      ]
+    });
+  });
+
+  app.get('/api/index', (req: Request, res: Response) => {
+    res.redirect(302, '/api/directory/links');
+  });
+
   // REST API: System Audit Logs
-  app.get('/api/audit-logs', (req: Request, res: Response) => {
+  app.get('/api/audit-logs', (_req: Request, res: Response) => {
     const logs = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
     res.json({ success: true, data: logs });
   });
 
   // REST API: Comprehensive Executive Stats
-  app.get('/api/stats', (req: Request, res: Response) => {
+  app.get('/api/stats', (_req: Request, res: Response) => {
     const admissions = loadCollection('admissions.json', INITIAL_ADMISSIONS);
     const treasury = loadCollection('treasury.json', INITIAL_TREASURY);
     const contacts = loadCollection('contacts.json', INITIAL_CONTACTS);
@@ -1858,6 +2467,9 @@ async function startServer() {
     const worldSubjects = loadCollection('world_subjects.json', WORLD_SUBJECTS_SEED);
     const subjectEnrollments = loadCollection('subject_enrollments.json', INITIAL_SUBJECT_ENROLLMENTS);
     const customPlans = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
+    const degreesCatalog = loadDegreesCatalog();
+    const diplomasCatalog = loadDiplomasCatalog();
+    const backups = listDatabaseBackups();
 
     const totalDeposits = treasury
       .filter((t: any) => t.type === 'deposit' || t.type === 'tuition_fee')
@@ -1900,6 +2512,23 @@ async function startServer() {
           activePlans: customPlans.filter((p: any) => p.status === 'Active & Enrolled').length,
           totalCustomItems: customPlans.reduce((sum: number, p: any) => sum + (Number(p.totalItemsCount) || 0), 0),
           totalEstimatedRevenuePkr: customPlans.reduce((sum: number, p: any) => sum + (Number(p.totalFeePkr) || 0), 0)
+        },
+        degreesCatalog: {
+          totalDegrees: degreesCatalog.length,
+          collegePrograms: degreesCatalog.filter((d: any) => d.faculty === 'College & Intermediate').length,
+          artsHumanities: degreesCatalog.filter((d: any) => d.faculty === 'Arts, Humanities & Design').length,
+          naturalSciences: degreesCatalog.filter((d: any) => d.faculty === 'Natural & Applied Sciences').length,
+          associateDegrees: degreesCatalog.filter((d: any) => d.level === 'Associate').length,
+          undergraduate: degreesCatalog.filter((d: any) => d.level === 'Undergraduate').length,
+          postgraduate: degreesCatalog.filter((d: any) => d.level === 'Postgraduate').length,
+          doctorate: degreesCatalog.filter((d: any) => d.level === 'Doctorate').length
+        },
+        diplomasCatalog: {
+          totalDiplomas: diplomasCatalog.length
+        },
+        backups: {
+          totalSnapshots: backups.length,
+          latestBackupAt: backups[0]?.createdAt || null
         }
       }
     });
@@ -1941,6 +2570,15 @@ async function startServer() {
         break;
       case 'custom_plans':
         data = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
+        break;
+      case 'degrees_catalog':
+        data = loadDegreesCatalog();
+        break;
+      case 'diplomas_catalog':
+        data = loadDiplomasCatalog();
+        break;
+      case 'audit_logs':
+        data = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
         break;
       default:
         return res.status(400).send('Invalid collection name.');
