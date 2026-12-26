@@ -9,6 +9,16 @@ import { SCHOOL_CLASSES_SEED } from './src/data/schoolClassesData';
 import { WORLD_SUBJECTS_SEED } from './src/data/worldSubjectsData';
 import { ALL_DEGREES } from './src/data/degreesData';
 import { ALL_DIPLOMAS } from './src/data/diplomasData';
+import {
+  PAGES_MANIFEST,
+  FACULTY_MEMBERS,
+  NEWS_EVENTS_DATA,
+  LIBRARY_BOOKS,
+  ALUMNI_STORIES,
+  ACADEMIC_CALENDAR_DATES,
+  CAMPUS_LOCATIONS
+} from './src/data/academyData';
+import { PAYMENT_METHODS, FEE_PURPOSES } from './src/data/paymentMethodsData';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -2467,6 +2477,198 @@ async function startServer() {
     res.json({ success: true, data: found });
   });
 
+  app.post('/api/diplomas', (req: Request, res: Response) => {
+    const body = req.body || {};
+    const title = String(body.title || '').trim();
+    if (!title) {
+      return res.status(400).json({ success: false, message: 'Diploma title is required.' });
+    }
+    const catalog = loadDiplomasCatalog();
+    const id = body.id ? String(body.id).replace(/[^a-zA-Z0-9_-]/g, '-') : `dip-custom-${Date.now()}`;
+    if (catalog.some((d: any) => d.id === id)) {
+      return res.status(409).json({ success: false, message: 'A diploma with this ID already exists.' });
+    }
+    const newDiploma = {
+      id,
+      title,
+      code: String(body.code || `DIP-${Math.floor(100 + Math.random() * 900)}`).trim(),
+      category: String(body.category || 'IT & Emerging Tech').trim(),
+      duration: String(body.duration || '6 Months').trim(),
+      level: String(body.level || 'Diploma').trim(),
+      totalFee: String(body.totalFee || 'Rs. 35,000 / $160').trim(),
+      eligibility: String(body.eligibility || 'Matric / Intermediate or equivalent').trim(),
+      description: String(body.description || `${title} practical certification program.`).trim(),
+      skillsGained: Array.isArray(body.skillsGained) ? body.skillsGained.map(String) : ['Hands-on Project', 'Global Certification'],
+      mode: String(body.mode || '100% Online Live Classes Available'),
+      onlineAvailable: body.onlineAvailable !== false
+    };
+    catalog.push(newDiploma);
+    saveCollection('diplomas_catalog.json', catalog);
+    appendAuditLog('Added Diploma Program', 'Diplomas Catalog', `Added ${newDiploma.title} (${newDiploma.code})`);
+    res.status(201).json({ success: true, data: newDiploma });
+  });
+
+  app.put('/api/diplomas/:id', (req: Request, res: Response) => {
+    const catalog = loadDiplomasCatalog();
+    const idx = catalog.findIndex((d: any) => d.id === req.params.id);
+    if (idx === -1) {
+      return res.status(404).json({ success: false, message: 'Diploma not found.' });
+    }
+    const body = req.body || {};
+    const updated = {
+      ...catalog[idx],
+      ...(body.title !== undefined ? { title: String(body.title).trim() } : {}),
+      ...(body.code !== undefined ? { code: String(body.code).trim() } : {}),
+      ...(body.category !== undefined ? { category: String(body.category).trim() } : {}),
+      ...(body.duration !== undefined ? { duration: String(body.duration).trim() } : {}),
+      ...(body.level !== undefined ? { level: String(body.level).trim() } : {}),
+      ...(body.totalFee !== undefined ? { totalFee: String(body.totalFee).trim() } : {}),
+      ...(body.eligibility !== undefined ? { eligibility: String(body.eligibility).trim() } : {}),
+      ...(body.description !== undefined ? { description: String(body.description).trim() } : {})
+    };
+    catalog[idx] = updated;
+    saveCollection('diplomas_catalog.json', catalog);
+    appendAuditLog('Updated Diploma Program', 'Diplomas Catalog', `Updated ${updated.title} (${updated.id})`);
+    res.json({ success: true, data: updated });
+  });
+
+  app.delete('/api/diplomas/:id', (req: Request, res: Response) => {
+    const catalog = loadDiplomasCatalog();
+    const filtered = catalog.filter((d: any) => d.id !== req.params.id);
+    if (filtered.length === catalog.length) {
+      return res.status(404).json({ success: false, message: 'Diploma not found.' });
+    }
+    saveCollection('diplomas_catalog.json', filtered);
+    appendAuditLog('Deleted Diploma Program', 'Diplomas Catalog', `Deleted diploma ID ${req.params.id}`);
+    res.json({ success: true, message: 'Diploma deleted.' });
+  });
+
+  // Single Verification Lookup (by roll number or verificationId)
+  app.get('/api/verifications/:id', (req: Request, res: Response) => {
+    const records = loadCollection('verifications.json', INITIAL_VERIFICATIONS);
+    const q = String(req.params.id || '').trim().toLowerCase();
+    const found = records.find(
+      (r: any) =>
+        String(r.verificationId || '').toLowerCase() === q ||
+        String(r.rollNumber || '').toLowerCase() === q
+    );
+    if (!found) {
+      return res.status(404).json({ success: false, message: 'Verification record not found.' });
+    }
+    res.json({ success: true, data: found });
+  });
+
+  // ================= INSTITUTIONAL FEATURES, CONTENT & SEARCH APIs =================
+  app.get('/api/academy/info', (req: Request, res: Response) => {
+    const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https');
+    const host = String(req.headers.host || 'zaitoon-academy-5.vercel.app');
+    const settings = getSiteSettings();
+    res.json({
+      success: true,
+      academy: settings.academyName,
+      urduName: settings.urduName,
+      baseUrl: `${proto}://${host}`,
+      httpsEnforced: true,
+      contact: {
+        whatsapp: settings.whatsappSupport,
+        admissionsEmail: settings.registrarEmail,
+        infoEmail: settings.infoEmail
+      },
+      totals: {
+        pages: PAGES_MANIFEST.length,
+        degrees: loadDegreesCatalog().length,
+        diplomas: loadDiplomasCatalog().length,
+        schoolClasses: readCollectionData('school_classes').length,
+        worldSubjects: readCollectionData('world_subjects').length,
+        campuses: CAMPUS_LOCATIONS.length,
+        facultyMembers: FACULTY_MEMBERS.length,
+        libraryBooks: LIBRARY_BOOKS.length,
+        newsEvents: NEWS_EVENTS_DATA.length,
+        alumniStories: ALUMNI_STORIES.length,
+        paymentMethods: PAYMENT_METHODS.length
+      },
+      campuses: CAMPUS_LOCATIONS
+    });
+  });
+
+  app.get('/api/campuses', (_req: Request, res: Response) => {
+    res.json({ success: true, count: CAMPUS_LOCATIONS.length, data: CAMPUS_LOCATIONS });
+  });
+
+  app.get('/api/calendar', (_req: Request, res: Response) => {
+    res.json({ success: true, count: ACADEMIC_CALENDAR_DATES.length, data: ACADEMIC_CALENDAR_DATES });
+  });
+
+  app.get('/api/library', (req: Request, res: Response) => {
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const category = String(req.query.category || 'All').trim();
+    const filtered = LIBRARY_BOOKS.filter((b: any) => {
+      if (category && category !== 'All' && b.category !== category) return false;
+      if (q) {
+        const hay = `${b.title} ${b.author} ${b.category} ${b.isbn || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    res.json({ success: true, total: LIBRARY_BOOKS.length, count: filtered.length, data: filtered });
+  });
+
+  app.get('/api/news-events', (req: Request, res: Response) => {
+    const type = String(req.query.type || 'All').trim();
+    const filtered =
+      type && type !== 'All'
+        ? NEWS_EVENTS_DATA.filter((n: any) => String(n.category || n.type || '').toLowerCase() === type.toLowerCase())
+        : NEWS_EVENTS_DATA;
+    res.json({ success: true, total: NEWS_EVENTS_DATA.length, count: filtered.length, data: filtered });
+  });
+
+  app.get('/api/alumni', (_req: Request, res: Response) => {
+    res.json({ success: true, count: ALUMNI_STORIES.length, data: ALUMNI_STORIES });
+  });
+
+  app.get('/api/faculty-directory', (req: Request, res: Response) => {
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const filtered = q
+      ? FACULTY_MEMBERS.filter((f: any) =>
+          `${f.name} ${f.designation} ${f.department} ${f.specialization || ''}`.toLowerCase().includes(q)
+        )
+      : FACULTY_MEMBERS;
+    res.json({ success: true, total: FACULTY_MEMBERS.length, count: filtered.length, data: filtered });
+  });
+
+  app.get('/api/payment-methods', (_req: Request, res: Response) => {
+    res.json({
+      success: true,
+      count: PAYMENT_METHODS.length,
+      purposesCount: FEE_PURPOSES.length,
+      data: PAYMENT_METHODS,
+      feePurposes: FEE_PURPOSES
+    });
+  });
+
+  app.get('/api/search', (req: Request, res: Response) => {
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const degrees = loadDegreesCatalog();
+    const diplomas = loadDiplomasCatalog();
+    const subjects = readCollectionData('world_subjects');
+    const schoolClasses = readCollectionData('school_classes');
+
+    const match = (s: any) => !q || String(s || '').toLowerCase().includes(q);
+
+    const results = {
+      pages: PAGES_MANIFEST.filter((p: any) => match(p.label) || match(p.description) || match(p.id)).slice(0, 10),
+      degrees: degrees.filter((d: any) => match(d.title) || match(d.code) || match(d.faculty) || match(d.level)).slice(0, 15),
+      diplomas: diplomas.filter((d: any) => match(d.title) || match(d.code) || match(d.category)).slice(0, 12),
+      subjects: subjects.filter((s: any) => match(s.title) || match(s.code) || match(s.category)).slice(0, 12),
+      schoolClasses: schoolClasses.filter((c: any) => match(c.name) || match(c.wing) || match(c.grade)).slice(0, 10),
+      library: LIBRARY_BOOKS.filter((b: any) => match(b.title) || match(b.author) || match(b.category)).slice(0, 8),
+      newsEvents: NEWS_EVENTS_DATA.filter((n: any) => match(n.title) || match(n.summary)).slice(0, 6)
+    };
+
+    const totalHits = Object.values(results).reduce((sum, arr) => sum + arr.length, 0);
+    res.json({ success: true, query: q, totalHits, results });
+  });
+
   // ================= COMPLETE BACKUP, RESTORE, VAULT & SITE SETTINGS APIs =================
   app.get('/api/backups', (_req: Request, res: Response) => {
     const backups = listDatabaseBackups();
@@ -2797,7 +2999,23 @@ async function startServer() {
     res.status(201).json({ success: true, data: entry });
   });
 
-  // ================= SECURITY, HTTPS, API INDEX & LINKS DIRECTORY =================
+  // Helper to list actual registered /api routes from Express
+  function getRegisteredApiRouteCount(): number {
+    try {
+      const stack = (app as any)._router?.stack || (app as any).router?.stack || [];
+      let count = 0;
+      for (const layer of stack) {
+        if (layer?.route?.path && String(layer.route.path).startsWith('/api')) {
+          count += Object.keys(layer.route.methods || {}).length || 1;
+        }
+      }
+      return count || 70;
+    } catch {
+      return 70;
+    }
+  }
+
+  // ================= SECURITY, HTTPS, API INDEX, OPENAPI & LINKS DIRECTORY =================
   app.get('/api/security-status', (req: Request, res: Response) => {
     const backups = listDatabaseBackups();
     const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http');
@@ -2827,7 +3045,7 @@ async function startServer() {
         integrityHash: 'SHA-256'
       },
       api: {
-        totalEndpoints: 45,
+        totalEndpoints: getRegisteredApiRouteCount(),
         status: 'healthy'
       }
     });
@@ -2839,73 +3057,196 @@ async function startServer() {
     const baseUrl = `${proto}://${host}`;
     const degreesCatalog = loadDegreesCatalog();
     const diplomasCatalog = loadDiplomasCatalog();
-    const subjects = loadCollection('world_subjects.json', WORLD_SUBJECTS_SEED);
-    const schoolClasses = loadCollection('school_classes.json', SCHOOL_CLASSES_SEED);
+    const subjects = readCollectionData('world_subjects');
+    const schoolClasses = readCollectionData('school_classes');
+
+    const pages = [
+      { id: 'home', label: 'Home', path: '/', group: 'Core' },
+      { id: 'degrees', label: 'All World & College Degrees', path: '/degrees', group: 'Academics', count: degreesCatalog.length },
+      { id: 'diplomas', label: 'Diplomas & Short Courses', path: '/diplomas', group: 'Academics', count: diplomasCatalog.length },
+      { id: 'school-wing', label: 'School Wing (Playgroup to 10th / Matric)', path: '/school-wing', group: 'Academics', count: schoolClasses.length },
+      { id: 'subjects', label: 'All World Individual Subjects', path: '/subjects', group: 'Academics', count: subjects.length },
+      { id: 'distance-learning', label: 'Global Distance Campus', path: '/distance-learning', group: 'Academics' },
+      { id: 'career-counselor', label: 'AI Career Path Matcher', path: '/career-counselor', group: 'Academics' },
+      { id: 'faculty', label: 'PhD Faculty & Research', path: '/faculty', group: 'Academics', count: FACULTY_MEMBERS.length },
+      { id: 'research', label: 'Research & Innovations', path: '/research', group: 'Academics' },
+      { id: 'calendar', label: 'Academic Calendar & Exams', path: '/calendar', group: 'Academics', count: ACADEMIC_CALENDAR_DATES.length },
+      { id: 'admissions', label: 'Online Admissions Portal', path: '/admissions', group: 'Portals' },
+      { id: 'lms-portal', label: 'Student LMS & Grades Portal', path: '/lms-portal', group: 'Portals' },
+      { id: 'teacher-portal', label: 'Teachers & Faculty Portal', path: '/teacher-portal', group: 'Portals' },
+      { id: 'admin-portal', label: 'Executive Admin & Backup Center', path: '/admin-portal', group: 'Portals' },
+      { id: 'payment-portal', label: 'Global Payment & Treasury Portal', path: '/payment-portal', group: 'Finance', count: PAYMENT_METHODS.length },
+      { id: 'fee-scholarship', label: 'Fee Structure & Scholarships', path: '/fee-scholarship', group: 'Finance' },
+      { id: 'verification', label: 'Online Degree Verification', path: '/verification', group: 'Services' },
+      { id: 'library', label: 'Digital E-Library Vault', path: '/library', group: 'Services', count: LIBRARY_BOOKS.length },
+      { id: 'downloads', label: 'Prospectus & Downloads Hub', path: '/downloads', group: 'Services' },
+      { id: 'placement', label: 'Corporate Placement Cell', path: '/placement', group: 'Services' },
+      { id: 'campus-tour', label: 'Campus Tour & Facilities', path: '/campus-tour', group: 'Campus', count: CAMPUS_LOCATIONS.length },
+      { id: 'hostel-life', label: 'Hostels & Campus Residencies', path: '/hostel-life', group: 'Campus' },
+      { id: 'student-life', label: 'Clubs, Societies & Sports', path: '/student-life', group: 'Campus' },
+      { id: 'news-events', label: 'News & Convocation Gallery', path: '/news-events', group: 'Campus', count: NEWS_EVENTS_DATA.length },
+      { id: 'alumni', label: 'Alumni Global Hall of Fame', path: '/alumni', group: 'Campus', count: ALUMNI_STORIES.length },
+      { id: 'accreditations', label: 'Accreditations & Affiliations', path: '/accreditations', group: 'Institution' },
+      { id: 'about', label: 'About ZRA & Leadership', path: '/about', group: 'Institution' },
+      { id: 'contact', label: 'Contact Campuses & Helpdesk', path: '/contact', group: 'Institution' },
+      { id: 'google-ecosystem', label: 'Google Ecosystem Command Center', path: '/google-ecosystem', group: 'SEO & Tools' },
+      { id: 'privacy-policy', label: 'Privacy & Cookie Policy', path: '/privacy-policy', group: 'Legal' },
+      { id: 'terms', label: 'Terms of Service', path: '/terms', group: 'Legal' }
+    ].map((p) => ({ ...p, url: `${baseUrl}${p.path}` }));
+
+    const facultyDeepLinks = [
+      { label: 'College Life (FA/FSc/ICS/I.Com/A-Level/IBDP)', path: '/degrees?faculty=College+%26+Intermediate' },
+      { label: 'Associate Degrees (ADA/ADS/ADC)', path: '/degrees?level=Associate' },
+      { label: 'Arts, Humanities & Design Degrees', path: '/degrees?faculty=Arts%2C+Humanities+%26+Design' },
+      { label: 'Pure, Natural & Applied Sciences', path: '/degrees?faculty=Natural+%26+Applied+Sciences' },
+      { label: 'Computer Science & AI Degrees', path: '/degrees?faculty=Computer+Science+%26+AI' },
+      { label: 'Medical & Health Sciences Degrees', path: '/degrees?faculty=Medical+%26+Health+Sciences' },
+      { label: 'Engineering & Technology Degrees', path: '/degrees?faculty=Engineering+%26+Tech' },
+      { label: 'Business & Management Degrees', path: '/degrees?faculty=Business+%26+Management' },
+      { label: 'Social Sciences & Humanities', path: '/degrees?faculty=Social+Sciences+%26+Humanities' },
+      { label: 'Law & Shariah Degrees', path: '/degrees?faculty=Law+%26+Shariah' }
+    ].map((l) => ({ ...l, url: `${baseUrl}${l.path}` }));
+
+    const apis = [
+      // System & HTTPS
+      { group: 'System & HTTPS', method: 'GET', path: '/api/health', description: 'Live server, HTTPS, DB & backup health check' },
+      { group: 'System & HTTPS', method: 'GET', path: '/api/stats', description: 'Aggregate statistics across all 15 collections' },
+      { group: 'System & HTTPS', method: 'GET', path: '/api/security-status', description: 'HTTPS, HSTS, headers & backup status' },
+      { group: 'System & HTTPS', method: 'GET', path: '/api/directory/links', description: 'Complete pages, SEO & API directory JSON' },
+      { group: 'System & HTTPS', method: 'GET', path: '/api/openapi.json', description: 'OpenAPI 3.0 specification for all APIs' },
+      { group: 'System & HTTPS', method: 'GET', path: '/api/search?q=ai', description: 'Unified global search across all modules' },
+      { group: 'System & HTTPS', method: 'POST', path: '/api/auth/login', description: 'Admin signed token authentication' },
+      { group: 'System & HTTPS', method: 'GET', path: '/api/audit-logs', description: 'Executive audit & security logs' },
+      // Degrees, College, Arts & Sciences
+      { group: 'Degrees & College', method: 'GET/POST/PUT/DELETE', path: '/api/degrees', description: 'Full CRUD for all 124+ world, college, arts & science degrees' },
+      { group: 'Degrees & College', method: 'GET', path: '/api/degrees/faculties', description: 'Degree counts grouped by faculty & level' },
+      { group: 'Degrees & College', method: 'GET', path: '/api/degrees/col-fsc-med', description: 'Lookup single degree or college program by ID or code' },
+      { group: 'Degrees & College', method: 'GET', path: '/api/college-programs', description: 'College Life (FA/FSc/ICS/I.Com/A-Level/IBDP/Associate)' },
+      { group: 'Degrees & College', method: 'GET', path: '/api/arts-science-degrees', description: 'Arts, Humanities, Design & Natural/Applied Sciences' },
+      // Diplomas & Courses
+      { group: 'Diplomas & Courses', method: 'GET/POST/PUT/DELETE', path: '/api/diplomas', description: 'Full CRUD for all 83+ diplomas and short courses' },
+      { group: 'Diplomas & Courses', method: 'GET', path: '/api/diplomas/dip-ai-gen', description: 'Lookup single diploma or course by ID or code' },
+      // School Wing & Subjects
+      { group: 'School & Subjects', method: 'GET/PUT', path: '/api/school-classes', description: 'Playgroup to 10th Class / Matric classes' },
+      { group: 'School & Subjects', method: 'GET/POST/PUT/DELETE', path: '/api/school-students', description: 'School student enrollment records CRUD' },
+      { group: 'School & Subjects', method: 'GET/POST/PUT/DELETE', path: '/api/subjects', description: 'All world individual subjects CRUD' },
+      { group: 'School & Subjects', method: 'GET/POST/PUT/DELETE', path: '/api/subject-enrollments', description: 'Student self-selected subjects enrollments CRUD' },
+      { group: 'School & Subjects', method: 'GET/POST/PUT/DELETE', path: '/api/custom-plans', description: 'Custom degrees, diplomas, courses & subjects plans CRUD' },
+      // Forms, Portals & Treasury
+      { group: 'Portals & Forms', method: 'GET/POST/PUT/DELETE', path: '/api/admissions', description: 'Online admission applications CRUD' },
+      { group: 'Portals & Forms', method: 'GET/POST/PUT/DELETE', path: '/api/treasury', description: 'Deposits, fees & withdrawal records CRUD' },
+      { group: 'Portals & Forms', method: 'GET/POST/PATCH/DELETE', path: '/api/contacts', description: 'Contact form inquiries CRUD' },
+      { group: 'Portals & Forms', method: 'GET/POST/PUT/DELETE', path: '/api/faculty', description: 'Faculty job applications & dossiers CRUD' },
+      { group: 'Portals & Forms', method: 'GET/POST', path: '/api/verifications', description: 'Degree & certificate verification registry' },
+      { group: 'Portals & Forms', method: 'GET', path: '/api/verifications/ZRA-2022-CS-041', description: 'Lookup single verification by roll number or ID' },
+      // Academy Content & Services
+      { group: 'Academy Content', method: 'GET', path: '/api/academy/info', description: 'Academy overview, contact, totals & campuses' },
+      { group: 'Academy Content', method: 'GET', path: '/api/campuses', description: 'All campus locations & details' },
+      { group: 'Academy Content', method: 'GET', path: '/api/calendar', description: 'Academic calendar & exam dates' },
+      { group: 'Academy Content', method: 'GET', path: '/api/library', description: 'Digital E-Library books catalog' },
+      { group: 'Academy Content', method: 'GET', path: '/api/news-events', description: 'News, convocations & events feed' },
+      { group: 'Academy Content', method: 'GET', path: '/api/alumni', description: 'Global alumni hall of fame stories' },
+      { group: 'Academy Content', method: 'GET', path: '/api/faculty-directory', description: 'Public PhD faculty profiles directory' },
+      { group: 'Academy Content', method: 'GET', path: '/api/payment-methods', description: 'All accepted payment gateways & fee purposes' },
+      // Backups, Settings & Vault
+      { group: 'Backups & Vault', method: 'GET', path: '/api/backups', description: 'List server backups, config & collection metadata' },
+      { group: 'Backups & Vault', method: 'GET/PUT', path: '/api/backups/config', description: 'Read or update auto-backup schedule & retention' },
+      { group: 'Backups & Vault', method: 'POST', path: '/api/backups/create', description: 'Create full master or selective SHA-256 backup' },
+      { group: 'Backups & Vault', method: 'GET', path: '/api/backups/snapshot', description: 'Download live full JSON master snapshot' },
+      { group: 'Backups & Vault', method: 'GET', path: '/api/backups/export-json/degrees_catalog', description: 'Export single collection as JSON' },
+      { group: 'Backups & Vault', method: 'GET', path: '/api/backups/inspect/:filename', description: 'Preview collections & checksums inside a backup' },
+      { group: 'Backups & Vault', method: 'POST', path: '/api/backups/verify', description: 'Verify master & per-collection SHA-256 integrity' },
+      { group: 'Backups & Vault', method: 'GET', path: '/api/backups/download/:filename', description: 'Download specific saved server backup' },
+      { group: 'Backups & Vault', method: 'POST', path: '/api/backups/restore', description: 'Selective/merge/replace restore with auto safety backup' },
+      { group: 'Backups & Vault', method: 'POST', path: '/api/backups/run-cleanup', description: 'Prune old backups beyond retention limit' },
+      { group: 'Backups & Vault', method: 'DELETE', path: '/api/backups/:filename', description: 'Delete saved backup archive' },
+      { group: 'Backups & Vault', method: 'GET/PUT', path: '/api/site-settings', description: 'Persistent site & feature settings' },
+      { group: 'Backups & Vault', method: 'GET', path: '/api/feature-vault/latest', description: 'Latest saved client feature vault snapshot' },
+      { group: 'Backups & Vault', method: 'POST', path: '/api/feature-vault/sync', description: 'Sync browser feature settings to server vault' },
+      // Exports
+      { group: 'Exports', method: 'GET', path: '/api/export-csv/degrees_catalog', description: 'Export any of the 15 collections as UTF-8 CSV' }
+    ].map((a) => ({ ...a, url: `${baseUrl}${a.path}` }));
 
     res.json({
       success: true,
       academy: 'Zaitoon Roots Academy',
       baseUrl,
+      httpsReady: true,
+      totalRegisteredRoutes: getRegisteredApiRouteCount(),
       seo: {
         sitemapXml: `${baseUrl}/sitemap.xml`,
         robotsTxt: `${baseUrl}/robots.txt`,
         adsTxt: `${baseUrl}/ads.txt`,
-        manifest: `${baseUrl}/site.webmanifest`
+        manifest: `${baseUrl}/site.webmanifest`,
+        openApiJson: `${baseUrl}/api/openapi.json`
       },
-      pages: [
-        { label: 'Home', path: '/' },
-        { label: 'All World & College Degrees', path: '/degrees', count: degreesCatalog.length },
-        { label: 'College Life (FA/FSc/ICS/I.Com/A-Level/IBDP)', path: '/degrees?faculty=College+%26+Intermediate' },
-        { label: 'Arts, Humanities & Design Degrees', path: '/degrees?faculty=Arts%2C+Humanities+%26+Design' },
-        { label: 'Pure, Natural & Applied Sciences', path: '/degrees?faculty=Natural+%26+Applied+Sciences' },
-        { label: 'Diplomas & Short Courses', path: '/diplomas', count: diplomasCatalog.length },
-        { label: 'School Wing (Playgroup to 10th / Matric)', path: '/school-wing', count: schoolClasses.length },
-        { label: 'All World Individual Subjects', path: '/subjects', count: subjects.length },
-        { label: 'Online Admissions', path: '/admissions' },
-        { label: 'Student LMS Portal', path: '/lms-portal' },
-        { label: 'Fee Structure & Scholarships', path: '/fee-scholarship' },
-        { label: 'Global Payment Portal', path: '/payment-portal' },
-        { label: 'Degree Verification', path: '/verification' },
-        { label: 'Faculty & Research', path: '/faculty' },
-        { label: 'Teachers Portal', path: '/teacher-portal' },
-        { label: 'Admin Dashboard & Backups', path: '/admin-portal' },
-        { label: 'Contact & Campuses', path: '/contact' },
-        { label: 'Privacy Policy', path: '/privacy-policy' },
-        { label: 'Terms of Service', path: '/terms' }
-      ],
-      apis: [
-        { method: 'GET', path: '/api/health', description: 'Live server, HTTPS, DB & backup health check' },
-        { method: 'GET', path: '/api/stats', description: 'Aggregate statistics across all collections' },
-        { method: 'GET', path: '/api/security-status', description: 'HTTPS, security headers & backup status' },
-        { method: 'GET', path: '/api/directory/links', description: 'Complete links & API directory' },
-        { method: 'GET/POST/PUT/DELETE', path: '/api/degrees', description: 'Full CRUD for all 124+ world, college, arts & science degrees' },
-        { method: 'GET', path: '/api/degrees/faculties', description: 'Degree counts grouped by faculty & level' },
-        { method: 'GET', path: '/api/college-programs', description: 'College Life (FA/FSc/ICS/I.Com/A-Level/IBDP/Associate)' },
-        { method: 'GET', path: '/api/arts-science-degrees', description: 'Arts, Humanities, Design & Natural/Applied Sciences' },
-        { method: 'GET', path: '/api/diplomas', description: 'All diplomas and short courses catalog' },
-        { method: 'GET/PUT', path: '/api/school-classes', description: 'Playgroup to 10th Class / Matric backend' },
-        { method: 'GET/POST/PUT/DELETE', path: '/api/school-students', description: 'School student enrollment records' },
-        { method: 'GET/POST/PUT/DELETE', path: '/api/subjects', description: 'All world individual subjects CRUD' },
-        { method: 'GET/POST/PUT/DELETE', path: '/api/subject-enrollments', description: 'Student self-selected subjects backend' },
-        { method: 'GET/POST/PUT/DELETE', path: '/api/custom-plans', description: 'Custom degrees, diplomas, courses & subjects plans' },
-        { method: 'GET/POST/PUT/DELETE', path: '/api/admissions', description: 'Online admission applications CRUD' },
-        { method: 'GET/POST/PUT/DELETE', path: '/api/treasury', description: 'Deposits, fees & withdrawal records' },
-        { method: 'GET/POST/PATCH/DELETE', path: '/api/contacts', description: 'Contact form inquiries' },
-        { method: 'GET/POST/PUT/DELETE', path: '/api/faculty', description: 'Faculty applications & dossiers' },
-        { method: 'GET/POST', path: '/api/verifications', description: 'Credential & degree verification records' },
-        { method: 'GET', path: '/api/backups', description: 'List server-side database backups' },
-        { method: 'POST', path: '/api/backups/create', description: 'Create a new SHA-256 verified JSON snapshot' },
-        { method: 'GET', path: '/api/backups/snapshot', description: 'Download live full database JSON snapshot' },
-        { method: 'GET', path: '/api/backups/download/:filename', description: 'Download a specific saved server backup' },
-        { method: 'POST', path: '/api/backups/restore', description: 'Restore collections from backup (with auto safety backup)' },
-        { method: 'DELETE', path: '/api/backups/:filename', description: 'Delete a saved server backup file' },
-        { method: 'GET', path: '/api/export-csv/:collection', description: 'Export any database collection as UTF-8 CSV' },
-        { method: 'GET', path: '/api/audit-logs', description: 'System audit & security logs' }
-      ]
+      pages,
+      facultyDeepLinks,
+      apis
     });
   });
 
-  app.get('/api/index', (req: Request, res: Response) => {
+  app.get('/api/openapi.json', (req: Request, res: Response) => {
+    const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https');
+    const host = String(req.headers.host || 'zaitoon-academy-5.vercel.app');
+    const serverUrl = `${proto}://${host}`;
+    const paths: Record<string, any> = {
+      '/api/health': { get: { summary: 'System, HTTPS, DB & backup health check', tags: ['System'] } },
+      '/api/stats': { get: { summary: 'Aggregate stats across all collections', tags: ['System'] } },
+      '/api/security-status': { get: { summary: 'HTTPS & security headers status', tags: ['System'] } },
+      '/api/directory/links': { get: { summary: 'All pages, SEO & API links', tags: ['System'] } },
+      '/api/search': { get: { summary: 'Global cross-module search', tags: ['System'] } },
+      '/api/academy/info': { get: { summary: 'Academy overview & counts', tags: ['Academy'] } },
+      '/api/campuses': { get: { summary: 'All campuses', tags: ['Academy'] } },
+      '/api/calendar': { get: { summary: 'Academic calendar dates', tags: ['Academy'] } },
+      '/api/library': { get: { summary: 'Digital E-Library books', tags: ['Academy'] } },
+      '/api/news-events': { get: { summary: 'News & events', tags: ['Academy'] } },
+      '/api/alumni': { get: { summary: 'Global alumni stories', tags: ['Academy'] } },
+      '/api/faculty-directory': { get: { summary: 'Faculty profiles directory', tags: ['Academy'] } },
+      '/api/payment-methods': { get: { summary: 'Payment gateways & fee purposes', tags: ['Finance'] } },
+      '/api/degrees': { get: { summary: 'List/filter all 124+ degrees', tags: ['Degrees'] }, post: { summary: 'Create degree', tags: ['Degrees'] } },
+      '/api/degrees/faculties': { get: { summary: 'Counts per faculty & level', tags: ['Degrees'] } },
+      '/api/degrees/{id}': { get: { summary: 'Get degree', tags: ['Degrees'] }, put: { summary: 'Update degree', tags: ['Degrees'] }, delete: { summary: 'Delete degree', tags: ['Degrees'] } },
+      '/api/college-programs': { get: { summary: 'College Life (FA/FSc/ICS/A-Level/IBDP/Associate)', tags: ['Degrees'] } },
+      '/api/arts-science-degrees': { get: { summary: 'Arts, Humanities & Sciences degrees', tags: ['Degrees'] } },
+      '/api/diplomas': { get: { summary: 'List/filter diplomas', tags: ['Diplomas'] }, post: { summary: 'Create diploma', tags: ['Diplomas'] } },
+      '/api/diplomas/{id}': { get: { summary: 'Get diploma', tags: ['Diplomas'] }, put: { summary: 'Update diploma', tags: ['Diplomas'] }, delete: { summary: 'Delete diploma', tags: ['Diplomas'] } },
+      '/api/school-classes': { get: { summary: 'School PG-10th classes', tags: ['School'] } },
+      '/api/school-students': { get: { summary: 'List school students', tags: ['School'] }, post: { summary: 'Enroll student', tags: ['School'] } },
+      '/api/subjects': { get: { summary: 'List world subjects', tags: ['Subjects'] }, post: { summary: 'Add subject', tags: ['Subjects'] } },
+      '/api/subject-enrollments': { get: { summary: 'List subject enrollments', tags: ['Subjects'] }, post: { summary: 'Enroll custom subjects', tags: ['Subjects'] } },
+      '/api/custom-plans': { get: { summary: 'List custom plans', tags: ['Custom Plans'] }, post: { summary: 'Create custom plan', tags: ['Custom Plans'] } },
+      '/api/admissions': { get: { summary: 'List admissions', tags: ['Admissions'] }, post: { summary: 'Submit admission', tags: ['Admissions'] } },
+      '/api/treasury': { get: { summary: 'List treasury transactions', tags: ['Finance'] }, post: { summary: 'Record transaction', tags: ['Finance'] } },
+      '/api/contacts': { get: { summary: 'List inquiries', tags: ['Contacts'] }, post: { summary: 'Submit inquiry', tags: ['Contacts'] } },
+      '/api/faculty': { get: { summary: 'List faculty applications', tags: ['Faculty'] }, post: { summary: 'Submit faculty application', tags: ['Faculty'] } },
+      '/api/verifications': { get: { summary: 'List verifications', tags: ['Verification'] }, post: { summary: 'Add verification record', tags: ['Verification'] } },
+      '/api/verifications/{id}': { get: { summary: 'Lookup verification by roll number or ID', tags: ['Verification'] } },
+      '/api/backups': { get: { summary: 'List backups & config', tags: ['Backups'] } },
+      '/api/backups/config': { get: { summary: 'Get auto-backup config', tags: ['Backups'] }, put: { summary: 'Update auto-backup config', tags: ['Backups'] } },
+      '/api/backups/create': { post: { summary: 'Create full or selective SHA-256 backup', tags: ['Backups'] } },
+      '/api/backups/snapshot': { get: { summary: 'Download live full JSON snapshot', tags: ['Backups'] } },
+      '/api/backups/verify': { post: { summary: 'Verify backup SHA-256 integrity', tags: ['Backups'] } },
+      '/api/backups/restore': { post: { summary: 'Restore backup (replace/merge/selective)', tags: ['Backups'] } },
+      '/api/backups/run-cleanup': { post: { summary: 'Prune old backups by retention limit', tags: ['Backups'] } },
+      '/api/site-settings': { get: { summary: 'Get persistent site settings', tags: ['Settings'] }, put: { summary: 'Update site settings', tags: ['Settings'] } },
+      '/api/feature-vault/latest': { get: { summary: 'Get latest client feature vault snapshot', tags: ['Vault'] } },
+      '/api/feature-vault/sync': { post: { summary: 'Sync browser feature keys to vault', tags: ['Vault'] } },
+      '/api/export-csv/{collection}': { get: { summary: 'Export collection as UTF-8 CSV', tags: ['Exports'] } }
+    };
+    res.json({
+      openapi: '3.0.3',
+      info: {
+        title: 'Zaitoon Roots Academy Full-Stack API',
+        version: '3.0.0',
+        description: 'Complete HTTPS-ready REST API covering all 31 pages, 124+ degrees, College Life, Arts & Sciences, diplomas, school wing PG-10th, world subjects, custom plans, admissions, treasury, backups, and security.'
+      },
+      servers: [{ url: serverUrl }],
+      paths
+    });
+  });
+
+  app.get('/api/index', (_req: Request, res: Response) => {
     res.redirect(302, '/api/directory/links');
   });
 

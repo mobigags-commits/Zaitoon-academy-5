@@ -1,5 +1,32 @@
 [
   {
+    "id": "LOG-1798307792259",
+    "timestamp": "2026-12-26 17:56:32",
+    "action": "Deleted Diploma Program",
+    "actor": "Super Admin",
+    "module": "Diplomas Catalog",
+    "status": "Success",
+    "details": "Deleted diploma ID dip-custom-1798307792237"
+  },
+  {
+    "id": "LOG-1798307792250",
+    "timestamp": "2026-12-26 17:56:32",
+    "action": "Updated Diploma Program",
+    "actor": "Super Admin",
+    "module": "Diplomas Catalog",
+    "status": "Success",
+    "details": "Updated __SMOKE_TEST_DIPLOMA__ (dip-custom-1798307792237)"
+  },
+  {
+    "id": "LOG-1798307792238",
+    "timestamp": "2026-12-26 17:56:32",
+    "action": "Added Diploma Program",
+    "actor": "Super Admin",
+    "module": "Diplomas Catalog",
+    "status": "Success",
+    "details": "Added __SMOKE_TEST_DIPLOMA__ (SMK-101)"
+  },
+  {
     "id": "LOG-1798198520112",
     "timestamp": "2026-12-25 11:35:20",
     "action": "Deleted Backup Archive",

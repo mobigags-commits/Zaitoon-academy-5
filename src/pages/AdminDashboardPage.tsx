@@ -38,6 +38,7 @@ import {
 import { PageId, AdminSession, SystemAuditLog, AdmissionApplication, TeacherApplication, VerificationRecord, SchoolClassInfo, SchoolStudentRecord, WorldSubject, SubjectEnrollmentRecord, SubjectCategory, CustomStudyPlanRecord } from '../types';
 import { apiClient, ContactMessage, BackupRecord, SecurityStatusReport } from '../utils/apiClient';
 import { BackupRecoveryCenter } from '../components/BackupRecoveryCenter';
+import { ApiLinksHub } from '../components/ApiLinksHub';
 
 interface AdminDashboardPageProps {
   onNavigate: (page: PageId) => void;
@@ -2544,7 +2545,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800">
                     <span className="text-slate-300">XML Sitemap & Robots.txt</span>
                     <span className="text-emerald-400 font-bold flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> 34 URLs Synced
+                      <CheckCircle2 className="w-3.5 h-3.5" /> 40 URLs Synced
                     </span>
                   </div>
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800">
@@ -2569,25 +2570,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
               </div>
             </div>
 
-            {/* Direct Live API & Links Directory */}
-            <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-              <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                <Server className="w-4 h-4 text-sky-400" />
-                <span>Direct Backend API, HTTPS & SEO Links</span>
-              </h4>
-              <div className="flex flex-wrap gap-2 text-[11px] font-mono">
-                <a href="/api/health" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-300">GET /api/health</a>
-                <a href="/api/security-status" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300">GET /api/security-status</a>
-                <a href="/api/directory/links" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-400 text-sky-300">GET /api/directory/links</a>
-                <a href="/api/degrees" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300">GET /api/degrees</a>
-                <a href="/api/college-programs" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-300">GET /api/college-programs</a>
-                <a href="/api/arts-science-degrees" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-rose-400 text-rose-300">GET /api/arts-science-degrees</a>
-                <a href="/api/diplomas" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-400 text-sky-300">GET /api/diplomas</a>
-                <a href="/api/backups" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300">GET /api/backups</a>
-                <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-300">/sitemap.xml</a>
-                <a href="/robots.txt" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-slate-400 text-slate-300">/robots.txt</a>
-              </div>
-            </div>
+            {/* Complete Interactive HTTPS, APIs & Links Hub */}
+            <ApiLinksHub onNavigate={onNavigate} />
           </div>
         )}
 

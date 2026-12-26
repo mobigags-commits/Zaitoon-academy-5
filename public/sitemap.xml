@@ -234,8 +234,50 @@
   <!-- 34. Pure, Natural & Applied Sciences Degrees -->
   <url>
     <loc>https://zaitoon-academy-5.vercel.app/degrees?faculty=Natural+%26+Applied+Sciences</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <!-- 35. Associate Degrees (ADA, ADS, ADC) -->
+  <url>
+    <loc>https://zaitoon-academy-5.vercel.app/degrees?level=Associate</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <!-- 36. Computer Science & AI Degrees -->
+  <url>
+    <loc>https://zaitoon-academy-5.vercel.app/degrees?faculty=Computer+Science+%26+AI</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- 37. Medical & Health Sciences Degrees -->
+  <url>
+    <loc>https://zaitoon-academy-5.vercel.app/degrees?faculty=Medical+%26+Health+Sciences</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- 38. Engineering & Technology Degrees -->
+  <url>
+    <loc>https://zaitoon-academy-5.vercel.app/degrees?faculty=Engineering+%26+Tech</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- 39. Business & Management Degrees -->
+  <url>
+    <loc>https://zaitoon-academy-5.vercel.app/degrees?faculty=Business+%26+Management</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <!-- 40. Law & Shariah Degrees -->
+  <url>
+    <loc>https://zaitoon-academy-5.vercel.app/degrees?faculty=Law+%26+Shariah</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>
