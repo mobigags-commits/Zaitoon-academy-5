@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PageId } from '../types';
+import { apiClient } from '../utils/apiClient';
 import {
   NINE_WEBSITES_CONFIG,
   WebsiteConfig,
@@ -42,17 +43,38 @@ export const GoogleEcosystemPage: React.FC<GoogleEcosystemPageProps> = ({ onNavi
   const [copiedAdsTxt, setCopiedAdsTxt] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
 
+  useEffect(() => {
+    apiClient.getGoogleEcosystem()
+      .then((cfg) => {
+        if (!cfg) return;
+        if (cfg.publisherId) setPublisherIdInput(cfg.publisherId);
+        if (cfg.googleAdsId) setGoogleAdsInput(cfg.googleAdsId);
+        if (cfg.activeDomainId) setSelectedSiteId(Number(cfg.activeDomainId));
+      })
+      .catch(() => {});
+  }, []);
+
   const currentSite = NINE_WEBSITES_CONFIG.find(s => s.id === selectedSiteId) || NINE_WEBSITES_CONFIG[0];
   const fullAdsTxtContent = generateFullAdsTxt(publisherIdInput);
 
   const handleSelectSite = (site: WebsiteConfig) => {
     setSelectedSiteId(site.id);
     setActiveWebsiteConfig(site.id);
+    apiClient.updateGoogleEcosystem({ activeDomainId: site.id }).catch(() => {});
   };
 
-  const handleSaveIds = () => {
+  const handleSaveIds = async () => {
     saveCustomPublisherId(publisherIdInput);
     saveCustomGoogleAdsId(googleAdsInput);
+    try {
+      await apiClient.updateGoogleEcosystem({
+        publisherId: publisherIdInput,
+        googleAdsId: googleAdsInput,
+        activeDomainId: selectedSiteId
+      });
+    } catch (err) {
+      console.error(err);
+    }
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3000);
   };

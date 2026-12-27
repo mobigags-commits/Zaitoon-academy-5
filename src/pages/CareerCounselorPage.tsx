@@ -214,17 +214,15 @@ export const CareerCounselorPage: React.FC<CareerCounselorPageProps> = ({ onNavi
       e.preventDefault();
       setIsSubmitting(true);
       try {
-        await apiClient.createContact({
+        await apiClient.createCounselingBooking({
           name: counselingName,
-          email: 'counseling.applicant@zra.edu.pk',
           phone: counselingPhone,
-          subject: `1-on-1 Career Counseling Request (${preferredMode})`,
-          message: `Applicant Background: ${currentEducation} • Consultation Mode: ${preferredMode}. Requesting personal academic roadmap session.`
+          currentEducation,
+          preferredMode
         });
         setIsBooked(true);
       } catch (err) {
         console.error(err);
-        setIsBooked(true);
       } finally {
         setIsSubmitting(false);
       }

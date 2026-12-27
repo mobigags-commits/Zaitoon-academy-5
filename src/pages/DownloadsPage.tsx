@@ -1,61 +1,46 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PageId } from '../types';
 import { Download, FileText, CheckCircle2, Search, BookOpen, ShieldCheck } from 'lucide-react';
+import { apiClient } from '../utils/apiClient';
 
 interface DownloadsPageProps {
   onNavigate: (page: PageId) => void;
 }
 
+const FALLBACK_DOCS = [
+  { id: '1', title: 'ZRA Official Undergraduate Prospectus 2026-27 (Complete A-Z Degrees)', size: '18.4 MB', type: 'PDF Document', category: 'Prospectus', downloadsCount: 0 },
+  { id: '2', title: 'A-Z Professional Diplomas & Technical Certifications Catalog', size: '12.1 MB', type: 'PDF Document', category: 'Prospectus', downloadsCount: 0 },
+  { id: '3', title: 'HEC Credit Transfer & Equivalence Policy Guidelines', size: '2.4 MB', type: 'PDF Document', category: 'Rules', downloadsCount: 0 },
+  { id: '4', title: 'Semester Fee Schedule & 3-Installment Challan Form', size: '1.2 MB', type: 'PDF Form', category: 'Finance', downloadsCount: 0 },
+  { id: '5', title: 'Student Hostel Admission & Resident Code of Conduct', size: '3.1 MB', type: 'PDF Document', category: 'Campus Life', downloadsCount: 0 },
+  { id: '6', title: 'Scholarship Application & Financial Need Assessment Dossier', size: '1.8 MB', type: 'Editable Form', category: 'Finance', downloadsCount: 0 },
+  { id: '7', title: 'Convocation & Degree Clearance Form', size: '950 KB', type: 'PDF Form', category: 'Graduation', downloadsCount: 0 },
+  { id: '8', title: 'Research Ethical Committee (REC) Approval Application Template', size: '1.5 MB', type: 'DOCX Template', category: 'Research', downloadsCount: 0 }
+];
+
 export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onNavigate }) => {
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
+  const [docs, setDocs] = useState<any[]>(FALLBACK_DOCS);
 
-  const docs = [
-    { id: '1', title: 'ZRA Official Undergraduate Prospectus 2026-27 (Complete A-Z Degrees)', size: '18.4 MB', type: 'PDF Document', category: 'Prospectus' },
-    { id: '2', title: 'A-Z Professional Diplomas & Technical Certifications Catalog', size: '12.1 MB', type: 'PDF Document', category: 'Prospectus' },
-    { id: '3', title: 'HEC Credit Transfer & Equivalence Policy Guidelines', size: '2.4 MB', type: 'PDF Document', category: 'Rules' },
-    { id: '4', title: 'Semester Fee Schedule & 3-Installment Challan Form', size: '1.2 MB', type: 'PDF Form', category: 'Finance' },
-    { id: '5', title: 'Student Hostel Admission & Resident Code of Conduct', size: '3.1 MB', type: 'PDF Document', category: 'Campus Life' },
-    { id: '6', title: 'Scholarship Application & Financial Need Assessment Dossier', size: '1.8 MB', type: 'Editable Form', category: 'Finance' },
-    { id: '7', title: 'Convocation & Degree Clearance Clearance Form', size: '950 KB', type: 'PDF Form', category: 'Graduation' },
-    { id: '8', title: 'Research Ethical Committee (REC) Approval Application Template', size: '1.5 MB', type: 'DOCX Template', category: 'Research' }
-  ];
+  useEffect(() => {
+    apiClient.getDownloadsCatalog()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) setDocs(rows);
+      })
+      .catch(() => {});
+  }, []);
 
-  const handleDownload = (doc: typeof docs[number]) => {
-    const safeName = doc.title.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
-    const htmlContent = `<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><title>${doc.title}</title>
-<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:40px auto;padding:24px;color:#0f172a;line-height:1.6}h1{color:#8B0000;border-bottom:2px solid #8B0000;padding-bottom:8px}.meta{background:#f8fafc;border:1px solid #cbd5e1;padding:12px 16px;border-radius:8px;margin:16px 0;font-size:14px}.footer{margin-top:32px;font-size:12px;color:#475569;border-top:1px solid #e2e8f0;padding-top:12px}</style>
-</head>
-<body>
-  <h1>ZAITOON ROOTS ACADEMY — OFFICIAL DOCUMENT</h1>
-  <h2>${doc.title}</h2>
-  <div class="meta">
-    <strong>Category:</strong> ${doc.category} &nbsp;|&nbsp;
-    <strong>Document Format:</strong> ${doc.type} &nbsp;|&nbsp;
-    <strong>Session:</strong> 2026-2027 &nbsp;|&nbsp;
-    <strong>Issued:</strong> ${new Date().toLocaleDateString()}
-  </div>
-  <p>This official academic resource packet is issued by the Office of the Registrar, Zaitoon Roots Academy (Islamabad, Lahore, Karachi & Global Online Campus).</p>
-  <h3>Key Official Guidelines & Verification</h3>
-  <ul>
-    <li>All undergraduate, graduate, doctorate, and diploma admissions require verified academic transcripts and CNIC/B-Form copies.</li>
-    <li>Fee payments and installment vouchers are settled exclusively via official ZRA Treasury channels (JazzCash / EasyPaisa / Raast: 0344-7956085, or 1Bill / HBL / Meezan Bank).</li>
-    <li>Online verification of degrees, diplomas, and official documents is available 24/7 at the ZRA Verification Desk.</li>
-  </ul>
-  <div class="footer">Zaitoon Roots Academy • Helpline / WhatsApp: +92-344-7956085 • Email: mobigags@gmail.com</div>
-</body>
-</html>`;
-    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
+  const handleDownload = (doc: any) => {
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `ZRA_${safeName}.html`;
+    a.href = apiClient.getDocumentFileUrl(String(doc.id));
+    a.rel = 'noopener noreferrer';
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
 
+    setDocs((prev) =>
+      prev.map((d) => (String(d.id) === String(doc.id) ? { ...d, downloadsCount: (Number(d.downloadsCount) || 0) + 1 } : d))
+    );
     setDownloadedId(doc.id);
     setTimeout(() => setDownloadedId(null), 3000);
   };

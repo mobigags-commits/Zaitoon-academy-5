@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PageId } from '../types';
 import { NEWS_EVENTS_DATA } from '../data/academyData';
 import { Newspaper, Calendar, Bell, ArrowRight, Sparkles, Filter } from 'lucide-react';
+import { apiClient } from '../utils/apiClient';
 
 interface NewsEventsPageProps {
   onNavigate: (page: PageId) => void;
@@ -9,10 +10,19 @@ interface NewsEventsPageProps {
 
 export const NewsEventsPage: React.FC<NewsEventsPageProps> = ({ onNavigate }) => {
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [items, setItems] = useState(NEWS_EVENTS_DATA);
+
+  useEffect(() => {
+    apiClient.getNewsEvents()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) setItems(rows);
+      })
+      .catch(() => {});
+  }, []);
 
   const categories = ['All', 'Notice', 'Convocation', 'News', 'Event'];
 
-  const filteredNews = NEWS_EVENTS_DATA.filter(
+  const filteredNews = items.filter(
     n => selectedCategory === 'All' || n.category === selectedCategory
   );
 

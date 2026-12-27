@@ -153,17 +153,16 @@ const TourBookingSection: React.FC = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      await apiClient.createContact({
-        name: visitorName,
-        email: 'tour.visitor@zra.edu.pk',
-        phone: visitorPhone,
-        subject: `Campus Tour Booking: ${campus}`,
-        message: `Reservation for ${guestsCount} visitors on ${preferredDate || 'Upcoming Weekend'}. Campus: ${campus}.`
+      await apiClient.createCampusTour({
+        visitorName,
+        visitorPhone,
+        campus,
+        preferredDate: preferredDate || 'Upcoming Weekend',
+        guestsCount: Number(guestsCount) || 1
       });
       setSubmitted(true);
     } catch (err) {
       console.error(err);
-      setSubmitted(true);
     } finally {
       setIsSubmitting(false);
     }

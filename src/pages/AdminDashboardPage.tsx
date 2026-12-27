@@ -507,16 +507,14 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
         setLoginError('Invalid Administrator Passcode. Please enter the authorized PIN.');
         return;
       }
-      // Network/offline fallback when PIN matches authorized local list
-      if (trimmedPin === DEFAULT_ADMIN_PIN || trimmedPin === 'admin' || trimmedPin === '03447956085') {
-        applyAuthorizedSession();
-        return;
-      }
+      setLoginError('Unable to reach authentication server. Please try again.');
+      return;
     }
     setLoginError('Invalid Administrator Passcode. Please enter the authorized PIN.');
   };
 
   const handleLogout = () => {
+    apiClient.logoutAdmin().catch(() => {});
     setSession(null);
     localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
     setEnteredPin('');
@@ -524,20 +522,25 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
 
   const handleQuickDemoAccess = async () => {
     setEnteredPin(DEFAULT_ADMIN_PIN);
-    const newSession: AdminSession = {
-      isAuthenticated: true,
-      role: 'Super Admin',
-      adminName: 'Dr. Tariq Mahmood Zaitoon',
-      loginTime: new Date().toLocaleTimeString()
-    };
-    setSession(newSession);
-    localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify(newSession));
     try {
-      await apiClient.loginAdmin(DEFAULT_ADMIN_PIN);
-      const logs = await apiClient.getAuditLogs();
-      if (logs && logs.length > 0) setAuditLogs(logs);
+      const res = await apiClient.loginAdmin(DEFAULT_ADMIN_PIN);
+      if (res?.success) {
+        const newSession: AdminSession = {
+          isAuthenticated: true,
+          role: 'Super Admin',
+          adminName: 'Dr. Tariq Mahmood Zaitoon',
+          loginTime: new Date().toLocaleTimeString()
+        };
+        setSession(newSession);
+        localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify(newSession));
+        setLoginError('');
+        const logs = await apiClient.getAuditLogs();
+        if (logs && logs.length > 0) setAuditLogs(logs);
+      } else {
+        setLoginError('Demo login is disabled when a custom ADMIN_PIN secret is configured.');
+      }
     } catch {
-      // safe offline fallback
+      setLoginError('Demo login is disabled when a custom ADMIN_PIN secret is configured.');
     }
   };
 

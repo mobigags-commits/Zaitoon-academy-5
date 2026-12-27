@@ -1,5 +1,59 @@
 [
   {
+    "id": "LOG-1798414695335",
+    "timestamp": "2026-12-27 23:38:15",
+    "action": "Attestation Requested",
+    "actor": "Super Admin",
+    "module": "Verification",
+    "status": "Success",
+    "details": "ID ZRA-SMK-1 requested by Smoke Desk"
+  },
+  {
+    "id": "LOG-1798414695326",
+    "timestamp": "2026-12-27 23:38:15",
+    "action": "Counseling Booked",
+    "actor": "Super Admin",
+    "module": "Career Counselor",
+    "status": "Success",
+    "details": "Smoke Student booked Zoom"
+  },
+  {
+    "id": "LOG-1798414695316",
+    "timestamp": "2026-12-27 23:38:15",
+    "action": "Campus Tour Booked",
+    "actor": "Super Admin",
+    "module": "Campus Tour",
+    "status": "Success",
+    "details": "Smoke Visitor booked Main"
+  },
+  {
+    "id": "LOG-1798414695307",
+    "timestamp": "2026-12-27 23:38:15",
+    "action": "Faculty Leave Submitted",
+    "actor": "Super Admin",
+    "module": "Teacher Portal",
+    "status": "Success",
+    "details": "Smoke Test requested Casual"
+  },
+  {
+    "id": "LOG-1798414695271",
+    "timestamp": "2026-12-27 23:38:15",
+    "action": "Executive Admin Logout",
+    "actor": "Super Admin",
+    "module": "Security",
+    "status": "Success",
+    "details": "Admin session ended cleanly."
+  },
+  {
+    "id": "LOG-1798414695259",
+    "timestamp": "2026-12-27 23:38:15",
+    "action": "Executive Admin Login",
+    "actor": "Super Admin",
+    "module": "Security",
+    "status": "Success",
+    "details": "Successful authenticated login session generated (signed token)."
+  },
+  {
     "id": "LOG-1798307792259",
     "timestamp": "2026-12-26 17:56:32",
     "action": "Deleted Diploma Program",

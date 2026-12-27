@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Cookie, X, Settings } from 'lucide-react';
 import { PageId } from '../types';
+import { apiClient } from '../utils/apiClient';
 
 interface CookieConsentBannerProps {
   onNavigate: (page: PageId) => void;
@@ -28,6 +29,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onNavi
   const handleAcceptAll = () => {
     if (typeof window !== 'undefined') {
       localStorage.setItem(STORAGE_CONSENT_KEY, 'accepted_all');
+      apiClient.updatePreferences({ cookieConsent: 'accepted_all', adConsent: true, analyticsConsent: true }).catch(() => {});
       // Update Google Consent Mode v2
       if (typeof window.gtag === 'function') {
         window.gtag('consent', 'update', {
@@ -43,7 +45,9 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onNavi
 
   const handleSavePreferences = () => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem(STORAGE_CONSENT_KEY, `custom_${adConsent}_${analyticsConsent}`);
+      const status = `custom_${adConsent}_${analyticsConsent}`;
+      localStorage.setItem(STORAGE_CONSENT_KEY, status);
+      apiClient.updatePreferences({ cookieConsent: status, adConsent, analyticsConsent }).catch(() => {});
       if (typeof window.gtag === 'function') {
         window.gtag('consent', 'update', {
           ad_storage: adConsent ? 'granted' : 'denied',
@@ -59,6 +63,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onNavi
   const handleDeclineNonEssential = () => {
     if (typeof window !== 'undefined') {
       localStorage.setItem(STORAGE_CONSENT_KEY, 'declined_non_essential');
+      apiClient.updatePreferences({ cookieConsent: 'declined_non_essential', adConsent: false, analyticsConsent: false }).catch(() => {});
       if (typeof window.gtag === 'function') {
         window.gtag('consent', 'update', {
           ad_storage: 'denied',

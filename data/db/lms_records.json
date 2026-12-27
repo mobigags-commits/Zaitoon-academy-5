@@ -1,0 +1,26 @@
+[
+  {
+    "id": "LMS-2026-101",
+    "studentRoll": "ZRA-BSCS-2023-012",
+    "studentName": "Hamza Bilal",
+    "courseTitle": "Artificial Intelligence & Deep Learning",
+    "itemType": "assignment",
+    "title": "Lab 04: Convolutional Neural Network Pipeline",
+    "notes": "Submitted PyTorch notebook & evaluation metrics.",
+    "status": "Submitted",
+    "score": "18/20",
+    "createdAt": "2026-10-11T15:20:00.000Z"
+  },
+  {
+    "id": "LMS-2026-102",
+    "studentRoll": "ZRA-BSCS-2023-018",
+    "studentName": "Ayesha Siddiqua",
+    "courseTitle": "Data Structures & Algorithms",
+    "itemType": "lecture_download",
+    "title": "Week 07: Dynamic Programming Slides & Notebook",
+    "notes": "Downloaded offline study pack.",
+    "status": "Completed",
+    "score": "—",
+    "createdAt": "2026-10-12T09:40:00.000Z"
+  }
+]

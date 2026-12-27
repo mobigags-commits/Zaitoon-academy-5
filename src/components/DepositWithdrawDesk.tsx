@@ -98,7 +98,19 @@ export const DepositWithdrawDesk: React.FC<DepositWithdrawDeskProps> = ({
     return DEFAULT_TRANSACTIONS;
   });
 
-  // Sync with localStorage
+  // Sync with backend wallet ledger (server-computed balance)
+  useEffect(() => {
+    apiClient.getWallet()
+      .then((res) => {
+        if (res?.success) {
+          setBalance(res.balancePkr);
+          setTransactions(res.transactions);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Mirror latest snapshot for offline display cache
   useEffect(() => {
     localStorage.setItem('zra_wallet_balance', balance.toString());
   }, [balance]);
@@ -140,8 +152,8 @@ export const DepositWithdrawDesk: React.FC<DepositWithdrawDeskProps> = ({
   const [withdrawError, setWithdrawError] = useState('');
   const [isProcessingWithdraw, setIsProcessingWithdraw] = useState(false);
 
-  // Handle Deposit Submission
-  const handleDepositSubmit = (e: React.FormEvent) => {
+  // Handle Deposit Submission (Server-authoritative)
+  const handleDepositSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setDepositError('');
 
@@ -159,57 +171,36 @@ export const DepositWithdrawDesk: React.FC<DepositWithdrawDeskProps> = ({
     }
 
     setIsProcessingDeposit(true);
-    const generatedRef = `ZRA-DEP-${Math.floor(100000 + Math.random() * 900000)}`;
-    const newTxn: WalletTransaction = {
-      id: `TXN-${Date.now().toString().slice(-5)}`,
-      type: 'deposit',
-      amountPkr: depositAmount,
-      method:
-        depositMethod === 'jazzcash'
-          ? 'JazzCash (0344-7956085)'
-          : depositMethod === 'easypaisa'
-          ? 'EasyPaisa (0344-7956085)'
-          : depositMethod === 'raast'
-          ? 'Raast (03447956085)'
-          : 'Bank Transfer (Meezan)',
-      accountTitle: depositorName,
-      accountNumber: depositorPhone,
-      purpose: depositPurpose,
-      status: 'Completed',
-      timestamp: new Date().toLocaleString('en-US', {
-        dateStyle: 'short',
-        timeStyle: 'short'
-      }),
-      referenceId: generatedRef,
-      notes: `TID: ${depositTxId.toUpperCase()} • Depositor: ${depositorName}`
-    };
+    const methodLabel =
+      depositMethod === 'jazzcash'
+        ? 'JazzCash (0344-7956085)'
+        : depositMethod === 'easypaisa'
+        ? 'EasyPaisa (0344-7956085)'
+        : depositMethod === 'raast'
+        ? 'Raast (03447956085)'
+        : 'Bank Transfer (Meezan)';
 
-    // Save to permanent backend database
-    apiClient.createTransaction({
-      id: newTxn.id,
-      type: 'deposit',
-      amount: depositAmount,
-      gateway: newTxn.method,
-      accountTitle: depositorName,
-      accountNumber: depositorPhone,
-      referenceNumber: depositTxId.toUpperCase(),
-      studentName: depositorName,
-      date: newTxn.timestamp,
-      status: 'Completed',
-      notes: newTxn.notes,
-      purpose: depositPurpose
-    }).catch(console.error);
-
-    setTimeout(() => {
-      setBalance((prev) => prev + depositAmount);
-      setTransactions((prev) => [newTxn, ...prev]);
-      setDepositSuccessVoucher(newTxn);
+    try {
+      const res = await apiClient.depositWallet({
+        amountPkr: depositAmount,
+        method: methodLabel,
+        accountTitle: depositorName.trim(),
+        accountNumber: depositorPhone.trim(),
+        purpose: depositPurpose,
+        transactionId: depositTxId.trim()
+      });
+      setBalance(res.balancePkr);
+      setTransactions(res.transactions);
+      setDepositSuccessVoucher(res.data);
+    } catch (err: any) {
+      setDepositError(err?.message || 'Deposit failed on server. Please try again.');
+    } finally {
       setIsProcessingDeposit(false);
-    }, 800);
+    }
   };
 
-  // Handle Withdraw Submission
-  const handleWithdrawSubmit = (e: React.FormEvent) => {
+  // Handle Withdraw Submission (Server-authoritative balance check)
+  const handleWithdrawSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setWithdrawError('');
 
@@ -227,7 +218,6 @@ export const DepositWithdrawDesk: React.FC<DepositWithdrawDeskProps> = ({
     }
 
     setIsProcessingWithdraw(true);
-    const generatedRef = `ZRA-WTH-${Math.floor(100000 + Math.random() * 900000)}`;
     const channelName =
       withdrawChannel === 'jazzcash'
         ? `JazzCash (${withdrawAccountNumber})`
@@ -237,46 +227,23 @@ export const DepositWithdrawDesk: React.FC<DepositWithdrawDeskProps> = ({
         ? `Raast ID (${withdrawAccountNumber})`
         : `${withdrawBankName} (${withdrawAccountNumber})`;
 
-    const newTxn: WalletTransaction = {
-      id: `TXN-${Date.now().toString().slice(-5)}`,
-      type: 'withdraw',
-      amountPkr: withdrawAmount,
-      method: channelName,
-      accountTitle: withdrawAccountTitle,
-      accountNumber: withdrawAccountNumber,
-      purpose: withdrawPurpose,
-      status: 'Processing',
-      timestamp: new Date().toLocaleString('en-US', {
-        dateStyle: 'short',
-        timeStyle: 'short'
-      }),
-      referenceId: generatedRef,
-      notes: `Recipient: ${withdrawAccountTitle} • Roll/ID: ${studentRollNo || 'General'} • Owner Clearance Pending`
-    };
-
-    // Save to permanent backend database
-    apiClient.createTransaction({
-      id: newTxn.id,
-      type: 'withdraw',
-      amount: withdrawAmount,
-      gateway: channelName,
-      accountTitle: withdrawAccountTitle,
-      accountNumber: withdrawAccountNumber,
-      referenceNumber: generatedRef,
-      studentName: withdrawAccountTitle,
-      studentRoll: studentRollNo,
-      date: newTxn.timestamp,
-      status: 'Pending Verification',
-      notes: newTxn.notes,
-      purpose: withdrawPurpose
-    }).catch(console.error);
-
-    setTimeout(() => {
-      setBalance((prev) => Math.max(0, prev - withdrawAmount));
-      setTransactions((prev) => [newTxn, ...prev]);
-      setWithdrawSuccessVoucher(newTxn);
+    try {
+      const res = await apiClient.withdrawWallet({
+        amountPkr: withdrawAmount,
+        method: channelName,
+        accountTitle: withdrawAccountTitle.trim(),
+        accountNumber: withdrawAccountNumber.trim(),
+        purpose: withdrawPurpose,
+        studentRollNo: studentRollNo.trim()
+      });
+      setBalance(res.balancePkr);
+      setTransactions(res.transactions);
+      setWithdrawSuccessVoucher(res.data);
+    } catch (err: any) {
+      setWithdrawError(err?.message || 'Withdrawal request failed on server.');
+    } finally {
       setIsProcessingWithdraw(false);
-    }, 800);
+    }
   };
 
   const handlePrint = () => {
@@ -1310,9 +1277,15 @@ export const DepositWithdrawDesk: React.FC<DepositWithdrawDeskProps> = ({
                 {confirmResetWallet ? (
                   <div className="flex items-center gap-1.5">
                     <button
-                      onClick={() => {
-                        setTransactions(DEFAULT_TRANSACTIONS);
-                        setBalance(3500);
+                      onClick={async () => {
+                        try {
+                          const res = await apiClient.resetWallet();
+                          setTransactions(res.transactions);
+                          setBalance(res.balancePkr);
+                        } catch {
+                          setTransactions(DEFAULT_TRANSACTIONS);
+                          setBalance(3500);
+                        }
                         setConfirmResetWallet(false);
                       }}
                       className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition cursor-pointer"

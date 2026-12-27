@@ -696,6 +696,197 @@ const INITIAL_SITE_SETTINGS = [
 
 const INITIAL_FEATURE_VAULT: any[] = [];
 
+const INITIAL_WALLET_TRANSACTIONS = [
+  {
+    id: 'TXN-101',
+    type: 'deposit',
+    amountPkr: 2500,
+    method: 'JazzCash',
+    accountTitle: 'ZAITOON ROOTS ACADEMY',
+    accountNumber: '0344-7956085',
+    purpose: 'Student Account Advance Deposit (فیس ایڈوانس)',
+    status: 'Completed',
+    timestamp: '2026-10-06 14:32',
+    referenceId: 'ZRA-DEP-884219',
+    notes: 'Verified via JazzCash Till 984521'
+  },
+  {
+    id: 'TXN-102',
+    type: 'withdraw',
+    amountPkr: 1000,
+    method: 'EasyPaisa',
+    accountTitle: 'Muhammad Usman',
+    accountNumber: '0312-9876543',
+    purpose: 'Merit Scholarship Stipend (ماہانہ وظیفہ)',
+    status: 'Completed',
+    timestamp: '2026-10-07 10:15',
+    referenceId: 'ZRA-WTH-552190',
+    notes: 'Approved & Sent to EasyPaisa'
+  }
+];
+const WALLET_OPENING_BALANCE_PKR = 2000;
+
+const INITIAL_APP_LICENSES: any[] = [];
+
+const INITIAL_TEACHER_LEAVES = [
+  {
+    id: 'ZRA-FAC-LV-2026-001',
+    facultyName: 'Dr. Muhammad Tariq Khan',
+    leaveType: 'Academic / Conference Duty Leave',
+    startDate: '2026-10-20',
+    endDate: '2026-10-22',
+    substituteTeacher: 'Dr. Fatima Zahra (Associate Prof)',
+    reason: 'Keynote presentation at IEEE International AI Symposium on Foundation Models',
+    status: 'Approved',
+    createdAt: '2026-10-10T09:00:00.000Z'
+  }
+];
+
+const INITIAL_TEACHER_ATTENDANCE = [
+  { id: 'att-1', date: '2026-10-12', lectureNo: '18', topic: 'Convolutional Layers, Kernel Operations & Stride Pooling', rollNumber: 'ZRA-BSCS-2023-012', studentName: 'Hamza Bilal', status: 'Present', remarks: '' },
+  { id: 'att-2', date: '2026-10-12', lectureNo: '18', topic: 'Convolutional Layers, Kernel Operations & Stride Pooling', rollNumber: 'ZRA-BSCS-2023-018', studentName: 'Ayesha Siddiqua', status: 'Present', remarks: '' },
+  { id: 'att-3', date: '2026-10-12', lectureNo: '18', topic: 'Convolutional Layers, Kernel Operations & Stride Pooling', rollNumber: 'ZRA-BSCS-2023-025', studentName: 'Muhammad Daniyal', status: 'Present', remarks: '' },
+  { id: 'att-4', date: '2026-10-12', lectureNo: '18', topic: 'Convolutional Layers, Kernel Operations & Stride Pooling', rollNumber: 'ZRA-BSCS-2023-031', studentName: 'Zainab Noor', status: 'Late', remarks: 'Joined at 09:12 AM' },
+  { id: 'att-5', date: '2026-10-12', lectureNo: '18', topic: 'Convolutional Layers, Kernel Operations & Stride Pooling', rollNumber: 'ZRA-BSCS-2023-044', studentName: 'Usman Farooq', status: 'Absent', remarks: 'Medical application pending' },
+  { id: 'att-6', date: '2026-10-12', lectureNo: '18', topic: 'Convolutional Layers, Kernel Operations & Stride Pooling', rollNumber: 'ZRA-BSCS-2023-059', studentName: 'Fatima Batool', status: 'Present', remarks: '' }
+];
+
+const INITIAL_TEACHER_GRADES = [
+  { id: '1', rollNumber: 'ZRA-BSCS-2023-012', studentName: 'Hamza Bilal', quizMarks: 14, assignmentMarks: 9, midtermMarks: 22, finalMarks: 32, totalMarks: 77, grade: 'B+', gpa: 3.3, remarks: 'Strong neural network implementation' },
+  { id: '2', rollNumber: 'ZRA-BSCS-2023-018', studentName: 'Ayesha Siddiqua', quizMarks: 15, assignmentMarks: 10, midtermMarks: 25, finalMarks: 35, totalMarks: 85, grade: 'A', gpa: 4.0, remarks: 'Top performer in PyTorch labs' },
+  { id: '3', rollNumber: 'ZRA-BSCS-2023-025', studentName: 'Muhammad Daniyal', quizMarks: 12, assignmentMarks: 8, midtermMarks: 19, finalMarks: 28, totalMarks: 67, grade: 'B', gpa: 3.0, remarks: 'Good analytical skills' },
+  { id: '4', rollNumber: 'ZRA-BSCS-2023-031', studentName: 'Zainab Noor', quizMarks: 14, assignmentMarks: 9, midtermMarks: 22, finalMarks: 31, totalMarks: 76, grade: 'B+', gpa: 3.3, remarks: 'Active classroom participation' },
+  { id: '5', rollNumber: 'ZRA-BSCS-2023-044', studentName: 'Usman Farooq', quizMarks: 10, assignmentMarks: 7, midtermMarks: 16, finalMarks: 24, totalMarks: 57, grade: 'C+', gpa: 2.3, remarks: 'Recommended for extra lab tutoring' },
+  { id: '6', rollNumber: 'ZRA-BSCS-2023-059', studentName: 'Fatima Batool', quizMarks: 15, assignmentMarks: 10, midtermMarks: 23, finalMarks: 34, totalMarks: 82, grade: 'A-', gpa: 3.7, remarks: 'Outstanding research paper review' }
+];
+
+const INITIAL_CAMPUS_TOURS = [
+  {
+    id: 'TOUR-2026-101',
+    visitorName: 'Tariq Mehmood',
+    visitorPhone: '0301-4455667',
+    campus: 'Islamabad Central Flagship Campus',
+    preferredDate: '2026-11-15',
+    guestsCount: 3,
+    status: 'Confirmed',
+    createdAt: '2026-10-12T10:30:00.000Z'
+  }
+];
+
+const INITIAL_COUNSELING_BOOKINGS = [
+  {
+    id: 'CNS-2026-101',
+    name: 'Hira Naveed',
+    phone: '0334-2233445',
+    currentEducation: 'Intermediate (FSc/ICS)',
+    preferredMode: 'Online Zoom Video Session',
+    status: 'Scheduled',
+    createdAt: '2026-10-14T11:00:00.000Z'
+  }
+];
+
+const INITIAL_ATTESTATION_REQUESTS = [
+  {
+    id: 'ATT-2026-101',
+    verificationCode: 'ZRA-2025-DEG-8910',
+    requesterName: 'Embassy Verification Desk',
+    contact: 'verify@embassy.example.org',
+    notes: 'Apostille & WES equivalency attestation request.',
+    status: 'Pending Review',
+    createdAt: '2026-10-15T08:00:00.000Z'
+  }
+];
+
+const INITIAL_LMS_RECORDS = [
+  {
+    id: 'LMS-2026-101',
+    studentRoll: 'ZRA-BSCS-2023-012',
+    studentName: 'Hamza Bilal',
+    courseTitle: 'Artificial Intelligence & Deep Learning',
+    itemType: 'assignment',
+    title: 'Lab 04: Convolutional Neural Network Pipeline',
+    notes: 'Submitted PyTorch notebook & evaluation metrics.',
+    status: 'Submitted',
+    score: '18/20',
+    createdAt: '2026-10-11T15:20:00.000Z'
+  },
+  {
+    id: 'LMS-2026-102',
+    studentRoll: 'ZRA-BSCS-2023-018',
+    studentName: 'Ayesha Siddiqua',
+    courseTitle: 'Data Structures & Algorithms',
+    itemType: 'lecture_download',
+    title: 'Week 07: Dynamic Programming Slides & Notebook',
+    notes: 'Downloaded offline study pack.',
+    status: 'Completed',
+    score: '—',
+    createdAt: '2026-10-12T09:40:00.000Z'
+  }
+];
+
+const INITIAL_DOWNLOADS_CATALOG = [
+  { id: '1', title: 'ZRA Official Undergraduate Prospectus 2026-27 (Complete A-Z Degrees)', size: '18.4 MB', type: 'PDF Document', category: 'Prospectus', downloadsCount: 142 },
+  { id: '2', title: 'A-Z Professional Diplomas & Technical Certifications Catalog', size: '12.1 MB', type: 'PDF Document', category: 'Prospectus', downloadsCount: 98 },
+  { id: '3', title: 'HEC Credit Transfer & Equivalence Policy Guidelines', size: '2.4 MB', type: 'PDF Document', category: 'Rules', downloadsCount: 64 },
+  { id: '4', title: 'Semester Fee Schedule & 3-Installment Challan Form', size: '1.2 MB', type: 'PDF Form', category: 'Finance', downloadsCount: 215 },
+  { id: '5', title: 'Student Hostel Admission & Resident Code of Conduct', size: '3.1 MB', type: 'PDF Document', category: 'Campus Life', downloadsCount: 53 },
+  { id: '6', title: 'Scholarship Application & Financial Need Assessment Dossier', size: '1.8 MB', type: 'Editable Form', category: 'Finance', downloadsCount: 187 },
+  { id: '7', title: 'Convocation & Degree Clearance Form', size: '950 KB', type: 'PDF Form', category: 'Graduation', downloadsCount: 41 },
+  { id: '8', title: 'Research Ethical Committee (REC) Approval Application Template', size: '1.5 MB', type: 'DOCX Template', category: 'Research', downloadsCount: 29 }
+];
+
+const INITIAL_GOOGLE_ECOSYSTEM = [
+  {
+    id: 'global-google',
+    publisherId: 'ca-pub-7550936944889241',
+    googleAdsId: 'AW-11428950231',
+    activeDomainId: 1,
+    updatedAt: new Date().toISOString()
+  }
+];
+
+const INITIAL_USER_PREFERENCES = [
+  {
+    id: 'default-prefs',
+    theme: 'dark',
+    cookieConsent: 'accepted_all',
+    adConsent: true,
+    analyticsConsent: true,
+    updatedAt: new Date().toISOString()
+  }
+];
+
+function escapeHtml(value: any): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function computeGradeAndGpa(total: number): { grade: string; gpa: number } {
+  if (total >= 85) return { grade: 'A', gpa: 4.0 };
+  if (total >= 80) return { grade: 'A-', gpa: 3.7 };
+  if (total >= 75) return { grade: 'B+', gpa: 3.3 };
+  if (total >= 70) return { grade: 'B', gpa: 3.0 };
+  if (total >= 65) return { grade: 'B-', gpa: 2.7 };
+  if (total >= 60) return { grade: 'C+', gpa: 2.3 };
+  if (total >= 50) return { grade: 'C', gpa: 2.0 };
+  return { grade: 'F', gpa: 0.0 };
+}
+
+function computeWalletBalance(txns: any[]): number {
+  const delta = txns.reduce((sum, t) => {
+    const amt = Number(t?.amountPkr) || 0;
+    if (t?.status === 'Rejected') return sum;
+    if (t?.type === 'deposit') return sum + amt;
+    if (t?.type === 'withdraw') return sum - amt;
+    return sum;
+  }, 0);
+  return WALLET_OPENING_BALANCE_PKR + delta;
+}
+
 const COLLECTION_PRIMARY_KEYS: Record<string, string> = {
   admissions: 'applicationId',
   treasury: 'id',
@@ -711,7 +902,25 @@ const COLLECTION_PRIMARY_KEYS: Record<string, string> = {
   diplomas_catalog: 'id',
   audit_logs: 'id',
   site_settings: 'id',
-  feature_vault: 'vaultId'
+  feature_vault: 'vaultId',
+  wallet_transactions: 'id',
+  app_licenses: 'passId',
+  teacher_leaves: 'id',
+  teacher_attendance: 'id',
+  teacher_grades: 'id',
+  campus_tours: 'id',
+  counseling_bookings: 'id',
+  attestation_requests: 'id',
+  lms_records: 'id',
+  campuses_catalog: 'id',
+  calendar_catalog: 'id',
+  library_catalog: 'id',
+  news_events_catalog: 'id',
+  alumni_catalog: 'id',
+  downloads_catalog: 'id',
+  faculty_directory_catalog: 'id',
+  google_ecosystem: 'id',
+  user_preferences: 'id'
 };
 
 const ALLOWED_BROWSER_KEYS = new Set([
@@ -778,7 +987,25 @@ function getCollectionRegistry() {
     diplomas_catalog: { file: 'diplomas_catalog.json', seed: ALL_DIPLOMAS, label: 'Diplomas & Short Courses' },
     audit_logs: { file: 'audit_logs.json', seed: INITIAL_AUDIT_LOGS, label: 'Audit & Security Logs' },
     site_settings: { file: 'site_settings.json', seed: INITIAL_SITE_SETTINGS, label: 'Site & Backup Settings' },
-    feature_vault: { file: 'feature_vault.json', seed: INITIAL_FEATURE_VAULT, label: 'Browser Feature Vault' }
+    feature_vault: { file: 'feature_vault.json', seed: INITIAL_FEATURE_VAULT, label: 'Browser Feature Vault' },
+    wallet_transactions: { file: 'wallet_transactions.json', seed: INITIAL_WALLET_TRANSACTIONS, label: 'Wallet Deposit & Withdraw Ledger' },
+    app_licenses: { file: 'app_licenses.json', seed: INITIAL_APP_LICENSES, label: 'Mobile App Download Licenses' },
+    teacher_leaves: { file: 'teacher_leaves.json', seed: INITIAL_TEACHER_LEAVES, label: 'Teacher Leave & Duty Requests' },
+    teacher_attendance: { file: 'teacher_attendance.json', seed: INITIAL_TEACHER_ATTENDANCE, label: 'Teacher Attendance Register' },
+    teacher_grades: { file: 'teacher_grades.json', seed: INITIAL_TEACHER_GRADES, label: 'Teacher Gradebook Marks' },
+    campus_tours: { file: 'campus_tours.json', seed: INITIAL_CAMPUS_TOURS, label: 'Campus Tour Bookings' },
+    counseling_bookings: { file: 'counseling_bookings.json', seed: INITIAL_COUNSELING_BOOKINGS, label: 'Career Counseling Bookings' },
+    attestation_requests: { file: 'attestation_requests.json', seed: INITIAL_ATTESTATION_REQUESTS, label: 'Degree Attestation Requests' },
+    lms_records: { file: 'lms_records.json', seed: INITIAL_LMS_RECORDS, label: 'LMS Submissions & Activity' },
+    campuses_catalog: { file: 'campuses_catalog.json', seed: CAMPUS_LOCATIONS as any[], label: 'Campuses Directory' },
+    calendar_catalog: { file: 'calendar_catalog.json', seed: ACADEMIC_CALENDAR_DATES as any[], label: 'Academic Calendar & Exams' },
+    library_catalog: { file: 'library_catalog.json', seed: (LIBRARY_BOOKS as any[]).map((b) => ({ ...b, downloadsCount: 0 })), label: 'Digital E-Library Books' },
+    news_events_catalog: { file: 'news_events_catalog.json', seed: NEWS_EVENTS_DATA as any[], label: 'News, Events & Convocations' },
+    alumni_catalog: { file: 'alumni_catalog.json', seed: ALUMNI_STORIES as any[], label: 'Alumni Hall of Fame' },
+    downloads_catalog: { file: 'downloads_catalog.json', seed: INITIAL_DOWNLOADS_CATALOG, label: 'Official Downloads Hub' },
+    faculty_directory_catalog: { file: 'faculty_directory_catalog.json', seed: FACULTY_MEMBERS as any[], label: 'Public PhD Faculty Profiles' },
+    google_ecosystem: { file: 'google_ecosystem.json', seed: INITIAL_GOOGLE_ECOSYSTEM, label: 'Google AdSense & Ads Config' },
+    user_preferences: { file: 'user_preferences.json', seed: INITIAL_USER_PREFERENCES, label: 'Theme & Cookie Preferences' }
   } as Record<string, { file: string; seed: any[]; label: string }>;
 }
 
@@ -1019,15 +1246,34 @@ function createSignedAdminToken(role: string) {
   return `${body}.${sig}`;
 }
 
+function verifySignedAdminToken(token: string): { valid: boolean; role?: string } {
+  try {
+    if (!token || !token.includes('.')) return { valid: false };
+    const [body, sig] = token.split('.');
+    if (!body || !sig) return { valid: false };
+    const expected = crypto.createHmac('sha256', SESSION_SECRET).update(body).digest('base64url');
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return { valid: false };
+    const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf-8'));
+    if (!payload?.exp || Date.now() > Number(payload.exp)) return { valid: false };
+    return { valid: true, role: String(payload.role || 'Super Admin') };
+  } catch {
+    return { valid: false };
+  }
+}
+
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
 
-  // Ensure initial seed catalogs, site settings, and at least one startup backup exist
-  loadDegreesCatalog();
-  loadDiplomasCatalog();
-  loadCollection('site_settings.json', INITIAL_SITE_SETTINGS);
-  loadCollection('feature_vault.json', INITIAL_FEATURE_VAULT);
+  // Ensure ALL 33 persistent collections exist on disk at startup
+  const startupRegistry = getCollectionRegistry();
+  for (const [key, cfg] of Object.entries(startupRegistry)) {
+    if (key === 'degrees_catalog') loadDegreesCatalog();
+    else if (key === 'diplomas_catalog') loadDiplomasCatalog();
+    else loadCollection(cfg.file, cfg.seed);
+  }
   try {
     if (listDatabaseBackups().length === 0) {
       createDatabaseBackup('startup-initial');
@@ -1082,19 +1328,16 @@ async function startServer() {
     next();
   });
 
-  // REST API: Health Check
+  // REST API: Health Check (covers all 33 persistent collections)
   app.get('/api/health', (_req: Request, res: Response) => {
-    const admissions = loadCollection('admissions.json', INITIAL_ADMISSIONS);
-    const treasury = loadCollection('treasury.json', INITIAL_TREASURY);
-    const contacts = loadCollection('contacts.json', INITIAL_CONTACTS);
-    const faculty = loadCollection('faculty.json', INITIAL_FACULTY);
-    const schoolClasses = loadCollection('school_classes.json', SCHOOL_CLASSES_SEED);
-    const schoolStudents = loadCollection('school_students.json', INITIAL_SCHOOL_STUDENTS);
-    const worldSubjects = loadCollection('world_subjects.json', WORLD_SUBJECTS_SEED);
-    const subjectEnrollments = loadCollection('subject_enrollments.json', INITIAL_SUBJECT_ENROLLMENTS);
-    const customPlans = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
-    const degreesCatalog = loadDegreesCatalog();
-    const diplomasCatalog = loadDiplomasCatalog();
+    const registry = getCollectionRegistry();
+    const records: Record<string, number> = {};
+    let totalRecords = 0;
+    for (const key of Object.keys(registry)) {
+      const count = readCollectionData(key).length;
+      records[key] = count;
+      totalRecords += count;
+    }
     const backups = listDatabaseBackups();
 
     res.json({
@@ -1106,35 +1349,38 @@ async function startServer() {
         engine: 'Permanent File-Backed JSON DB (Atomic Persistence + SHA-256 Backups)',
         location: DATA_DIR,
         backupLocation: BACKUP_DIR,
+        totalCollections: Object.keys(registry).length,
+        totalRecords,
         totalBackups: backups.length,
         latestBackupAt: backups[0]?.createdAt || null,
-        records: {
-          admissions: admissions.length,
-          treasury: treasury.length,
-          contacts: contacts.length,
-          faculty: faculty.length,
-          schoolClasses: schoolClasses.length,
-          schoolStudents: schoolStudents.length,
-          worldSubjects: worldSubjects.length,
-          subjectEnrollments: subjectEnrollments.length,
-          customPlans: customPlans.length,
-          degreesCatalog: degreesCatalog.length,
-          diplomasCatalog: diplomasCatalog.length
-        }
+        records
       }
     });
   });
 
-  // REST API: Admin Authentication
+  // REST API: Admin Authentication Status, Login, Token Verify & Logout
+  app.get('/api/auth/status', (_req: Request, res: Response) => {
+    const envPin = process.env.ADMIN_PIN ? process.env.ADMIN_PIN.trim() : '';
+    res.json({
+      success: true,
+      envPinConfigured: Boolean(envPin),
+      mode: envPin ? 'env-secret' : 'preview-managed'
+    });
+  });
+
   app.post('/api/auth/login', (req: Request, res: Response) => {
     const { pin } = req.body || {};
     const envPin = process.env.ADMIN_PIN ? process.env.ADMIN_PIN.trim() : '';
     const trimmed = String(pin || '').trim();
-    const isValid =
-      (envPin && trimmed === envPin) ||
-      trimmed === 'zra-admin-2026' ||
-      trimmed === 'admin' ||
-      trimmed === '03447956085';
+    const safeEqual = (a: string, b: string) => {
+      const ba = Buffer.from(a);
+      const bb = Buffer.from(b);
+      if (ba.length !== bb.length) return false;
+      return crypto.timingSafeEqual(ba, bb);
+    };
+    const isValid = envPin
+      ? safeEqual(trimmed, envPin)
+      : safeEqual(trimmed, 'zra-admin-2026') || safeEqual(trimmed, 'admin') || safeEqual(trimmed, '03447956085');
 
     if (isValid) {
       const session = {
@@ -1162,6 +1408,21 @@ async function startServer() {
       );
       res.status(401).json({ success: false, message: 'Invalid Admin Security PIN. Access Denied.' });
     }
+  });
+
+  app.post('/api/auth/verify', (req: Request, res: Response) => {
+    const authHeader = String(req.headers.authorization || '');
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : String(req.body?.token || '').trim();
+    const result = verifySignedAdminToken(bearer);
+    if (!result.valid) {
+      return res.status(401).json({ success: false, valid: false, message: 'Invalid or expired session token.' });
+    }
+    res.json({ success: true, valid: true, role: result.role });
+  });
+
+  app.post('/api/auth/logout', (_req: Request, res: Response) => {
+    appendAuditLog('Executive Admin Logout', 'Security', 'Admin session ended cleanly.');
+    res.json({ success: true, message: 'Logged out successfully.' });
   });
 
   // REST API: Admissions CRUD
@@ -2591,51 +2852,269 @@ async function startServer() {
     });
   });
 
+  // ================= PERSISTENT CMS CATALOG CRUD APIs =================
+  // Campuses CRUD
   app.get('/api/campuses', (_req: Request, res: Response) => {
-    res.json({ success: true, count: CAMPUS_LOCATIONS.length, data: CAMPUS_LOCATIONS });
+    const list = loadCollection('campuses_catalog.json', CAMPUS_LOCATIONS as any[]);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/campuses', (req: Request, res: Response) => {
+    const { name, city, address, phone, email, description } = req.body || {};
+    if (!name || !String(name).trim()) return res.status(400).json({ success: false, message: 'Campus name is required.' });
+    const list = loadCollection<any>('campuses_catalog.json', CAMPUS_LOCATIONS as any[]);
+    const item = {
+      id: `campus-${Date.now()}`,
+      name: String(name).trim(),
+      city: String(city || 'Pakistan').trim(),
+      address: String(address || '').trim(),
+      phone: String(phone || '+92-344-7956085').trim(),
+      email: String(email || 'info@zaitoonroots.edu').trim(),
+      description: String(description || '').trim()
+    };
+    list.push(item);
+    saveCollection('campuses_catalog.json', list);
+    appendAuditLog('Campus Added', 'Campuses', `Added campus: ${item.name}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.put('/api/campuses/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('campuses_catalog.json', CAMPUS_LOCATIONS as any[]);
+    const idx = list.findIndex((c: any) => String(c.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Campus not found.' });
+    list[idx] = { ...list[idx], ...req.body, id: list[idx].id };
+    saveCollection('campuses_catalog.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.delete('/api/campuses/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('campuses_catalog.json', CAMPUS_LOCATIONS as any[]);
+    const filtered = list.filter((c: any) => String(c.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Campus not found.' });
+    saveCollection('campuses_catalog.json', filtered);
+    res.json({ success: true, message: 'Campus deleted.' });
   });
 
+  // Academic Calendar CRUD
   app.get('/api/calendar', (_req: Request, res: Response) => {
-    res.json({ success: true, count: ACADEMIC_CALENDAR_DATES.length, data: ACADEMIC_CALENDAR_DATES });
+    const list = loadCollection('calendar_catalog.json', ACADEMIC_CALENDAR_DATES as any[]);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/calendar', (req: Request, res: Response) => {
+    const { title, date, category, term, description } = req.body || {};
+    if (!title || !date) return res.status(400).json({ success: false, message: 'Event title and date are required.' });
+    const list = loadCollection<any>('calendar_catalog.json', ACADEMIC_CALENDAR_DATES as any[]);
+    const item = {
+      id: `cal-${Date.now()}`,
+      title: String(title).trim(),
+      date: String(date).trim(),
+      category: String(category || 'Academic').trim(),
+      term: String(term || '2026-2027').trim(),
+      description: String(description || '').trim()
+    };
+    list.unshift(item);
+    saveCollection('calendar_catalog.json', list);
+    appendAuditLog('Calendar Event Added', 'Calendar', `Added event: ${item.title}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.put('/api/calendar/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('calendar_catalog.json', ACADEMIC_CALENDAR_DATES as any[]);
+    const idx = list.findIndex((c: any) => String(c.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Calendar event not found.' });
+    list[idx] = { ...list[idx], ...req.body, id: list[idx].id };
+    saveCollection('calendar_catalog.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.delete('/api/calendar/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('calendar_catalog.json', ACADEMIC_CALENDAR_DATES as any[]);
+    const filtered = list.filter((c: any) => String(c.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Calendar event not found.' });
+    saveCollection('calendar_catalog.json', filtered);
+    res.json({ success: true, message: 'Calendar event deleted.' });
   });
 
+  // Digital E-Library CRUD + Download Counter
   app.get('/api/library', (req: Request, res: Response) => {
     const q = String(req.query.q || '').trim().toLowerCase();
-    const category = String(req.query.category || 'All').trim();
-    const filtered = LIBRARY_BOOKS.filter((b: any) => {
-      if (category && category !== 'All' && b.category !== category) return false;
+    const category = String(req.query.category || req.query.type || 'All').trim();
+    const list = loadCollection<any>('library_catalog.json', (LIBRARY_BOOKS as any[]).map((b) => ({ ...b, downloadsCount: 0 })));
+    const filtered = list.filter((b: any) => {
+      if (category && category !== 'All' && b.category !== category && b.type !== category) return false;
       if (q) {
-        const hay = `${b.title} ${b.author} ${b.category} ${b.isbn || ''}`.toLowerCase();
+        const hay = `${b.title} ${b.author} ${b.subject || ''} ${b.category || ''} ${b.isbn || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-    res.json({ success: true, total: LIBRARY_BOOKS.length, count: filtered.length, data: filtered });
+    res.json({ success: true, total: list.length, count: filtered.length, data: filtered });
+  });
+  app.post('/api/library', (req: Request, res: Response) => {
+    const { title, author, subject, type, pages, format } = req.body || {};
+    if (!title || !author) return res.status(400).json({ success: false, message: 'Title and author are required.' });
+    const list = loadCollection<any>('library_catalog.json', (LIBRARY_BOOKS as any[]).map((b) => ({ ...b, downloadsCount: 0 })));
+    const item = {
+      id: `lib-${Date.now()}`,
+      title: String(title).trim(),
+      author: String(author).trim(),
+      subject: String(subject || 'General Studies').trim(),
+      type: String(type || 'E-Book').trim(),
+      pages: Number(pages) || 120,
+      format: String(format || 'PDF').trim(),
+      downloadsCount: 0
+    };
+    list.unshift(item);
+    saveCollection('library_catalog.json', list);
+    appendAuditLog('Library Book Added', 'Library', `Added: ${item.title}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.post('/api/library/:id/download', (req: Request, res: Response) => {
+    const list = loadCollection<any>('library_catalog.json', (LIBRARY_BOOKS as any[]).map((b) => ({ ...b, downloadsCount: 0 })));
+    const idx = list.findIndex((b: any) => String(b.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Book not found.' });
+    list[idx].downloadsCount = (Number(list[idx].downloadsCount) || 0) + 1;
+    saveCollection('library_catalog.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.put('/api/library/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('library_catalog.json', (LIBRARY_BOOKS as any[]).map((b) => ({ ...b, downloadsCount: 0 })));
+    const idx = list.findIndex((b: any) => String(b.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Book not found.' });
+    list[idx] = { ...list[idx], ...req.body, id: list[idx].id };
+    saveCollection('library_catalog.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.delete('/api/library/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('library_catalog.json', (LIBRARY_BOOKS as any[]).map((b) => ({ ...b, downloadsCount: 0 })));
+    const filtered = list.filter((b: any) => String(b.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Book not found.' });
+    saveCollection('library_catalog.json', filtered);
+    res.json({ success: true, message: 'Library item deleted.' });
   });
 
+  // News & Events CRUD
   app.get('/api/news-events', (req: Request, res: Response) => {
     const type = String(req.query.type || 'All').trim();
+    const list = loadCollection<any>('news_events_catalog.json', NEWS_EVENTS_DATA as any[]);
     const filtered =
       type && type !== 'All'
-        ? NEWS_EVENTS_DATA.filter((n: any) => String(n.category || n.type || '').toLowerCase() === type.toLowerCase())
-        : NEWS_EVENTS_DATA;
-    res.json({ success: true, total: NEWS_EVENTS_DATA.length, count: filtered.length, data: filtered });
+        ? list.filter((n: any) => String(n.category || n.type || '').toLowerCase() === type.toLowerCase())
+        : list;
+    res.json({ success: true, total: list.length, count: filtered.length, data: filtered });
+  });
+  app.post('/api/news-events', (req: Request, res: Response) => {
+    const { title, summary, category, date, location } = req.body || {};
+    if (!title) return res.status(400).json({ success: false, message: 'Title is required.' });
+    const list = loadCollection<any>('news_events_catalog.json', NEWS_EVENTS_DATA as any[]);
+    const item = {
+      id: `news-${Date.now()}`,
+      title: String(title).trim(),
+      summary: String(summary || '').trim(),
+      category: String(category || 'News').trim(),
+      date: String(date || new Date().toISOString().slice(0, 10)).trim(),
+      location: String(location || 'Main Campus').trim()
+    };
+    list.unshift(item);
+    saveCollection('news_events_catalog.json', list);
+    appendAuditLog('News/Event Published', 'News & Events', `Published: ${item.title}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.put('/api/news-events/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('news_events_catalog.json', NEWS_EVENTS_DATA as any[]);
+    const idx = list.findIndex((n: any) => String(n.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Item not found.' });
+    list[idx] = { ...list[idx], ...req.body, id: list[idx].id };
+    saveCollection('news_events_catalog.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.delete('/api/news-events/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('news_events_catalog.json', NEWS_EVENTS_DATA as any[]);
+    const filtered = list.filter((n: any) => String(n.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Item not found.' });
+    saveCollection('news_events_catalog.json', filtered);
+    res.json({ success: true, message: 'News/event item deleted.' });
   });
 
+  // Alumni CRUD
   app.get('/api/alumni', (_req: Request, res: Response) => {
-    res.json({ success: true, count: ALUMNI_STORIES.length, data: ALUMNI_STORIES });
+    const list = loadCollection<any>('alumni_catalog.json', ALUMNI_STORIES as any[]);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/alumni', (req: Request, res: Response) => {
+    const { name, program, batch, role, company, country, quote } = req.body || {};
+    if (!name || !program) return res.status(400).json({ success: false, message: 'Alumni name and program are required.' });
+    const list = loadCollection<any>('alumni_catalog.json', ALUMNI_STORIES as any[]);
+    const item = {
+      id: `alum-${Date.now()}`,
+      name: String(name).trim(),
+      program: String(program).trim(),
+      batch: String(batch || '2025').trim(),
+      role: String(role || 'Senior Specialist').trim(),
+      company: String(company || 'Global Partner').trim(),
+      country: String(country || 'Pakistan').trim(),
+      quote: String(quote || '').trim()
+    };
+    list.unshift(item);
+    saveCollection('alumni_catalog.json', list);
+    appendAuditLog('Alumni Story Added', 'Alumni', `Added: ${item.name}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.put('/api/alumni/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('alumni_catalog.json', ALUMNI_STORIES as any[]);
+    const idx = list.findIndex((a: any) => String(a.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Alumni record not found.' });
+    list[idx] = { ...list[idx], ...req.body, id: list[idx].id };
+    saveCollection('alumni_catalog.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.delete('/api/alumni/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('alumni_catalog.json', ALUMNI_STORIES as any[]);
+    const filtered = list.filter((a: any) => String(a.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Alumni record not found.' });
+    saveCollection('alumni_catalog.json', filtered);
+    res.json({ success: true, message: 'Alumni record deleted.' });
   });
 
+  // Public Faculty Directory CRUD
   app.get('/api/faculty-directory', (req: Request, res: Response) => {
     const q = String(req.query.q || '').trim().toLowerCase();
+    const list = loadCollection<any>('faculty_directory_catalog.json', FACULTY_MEMBERS as any[]);
     const filtered = q
-      ? FACULTY_MEMBERS.filter((f: any) =>
+      ? list.filter((f: any) =>
           `${f.name} ${f.designation} ${f.department} ${f.specialization || ''}`.toLowerCase().includes(q)
         )
-      : FACULTY_MEMBERS;
-    res.json({ success: true, total: FACULTY_MEMBERS.length, count: filtered.length, data: filtered });
+      : list;
+    res.json({ success: true, total: list.length, count: filtered.length, data: filtered });
+  });
+  app.post('/api/faculty-directory', (req: Request, res: Response) => {
+    const { name, designation, department, specialization, qualification } = req.body || {};
+    if (!name || !department) return res.status(400).json({ success: false, message: 'Faculty name and department are required.' });
+    const list = loadCollection<any>('faculty_directory_catalog.json', FACULTY_MEMBERS as any[]);
+    const item = {
+      id: `fac-dir-${Date.now()}`,
+      name: String(name).trim(),
+      designation: String(designation || 'Assistant Professor').trim(),
+      department: String(department).trim(),
+      specialization: String(specialization || '').trim(),
+      qualification: String(qualification || 'PhD').trim()
+    };
+    list.unshift(item);
+    saveCollection('faculty_directory_catalog.json', list);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.put('/api/faculty-directory/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('faculty_directory_catalog.json', FACULTY_MEMBERS as any[]);
+    const idx = list.findIndex((f: any) => String(f.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Faculty profile not found.' });
+    list[idx] = { ...list[idx], ...req.body, id: list[idx].id };
+    saveCollection('faculty_directory_catalog.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.delete('/api/faculty-directory/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('faculty_directory_catalog.json', FACULTY_MEMBERS as any[]);
+    const filtered = list.filter((f: any) => String(f.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Faculty profile not found.' });
+    saveCollection('faculty_directory_catalog.json', filtered);
+    res.json({ success: true, message: 'Faculty profile deleted.' });
   });
 
+  // Payment Methods
   app.get('/api/payment-methods', (_req: Request, res: Response) => {
     res.json({
       success: true,
@@ -2646,12 +3125,558 @@ async function startServer() {
     });
   });
 
+  // ================= OFFICIAL DOWNLOADS HUB CRUD + SERVER FILE =================
+  app.get('/api/downloads', (_req: Request, res: Response) => {
+    const list = loadCollection<any>('downloads_catalog.json', INITIAL_DOWNLOADS_CATALOG);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/downloads', (req: Request, res: Response) => {
+    const { title, size, type, category } = req.body || {};
+    if (!title) return res.status(400).json({ success: false, message: 'Document title is required.' });
+    const list = loadCollection<any>('downloads_catalog.json', INITIAL_DOWNLOADS_CATALOG);
+    const item = {
+      id: `doc-${Date.now()}`,
+      title: String(title).trim(),
+      size: String(size || '1.5 MB').trim(),
+      type: String(type || 'PDF Document').trim(),
+      category: String(category || 'Academic').trim(),
+      downloadsCount: 0
+    };
+    list.unshift(item);
+    saveCollection('downloads_catalog.json', list);
+    appendAuditLog('Document Published', 'Downloads', `Published: ${item.title}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.post('/api/downloads/:id/download', (req: Request, res: Response) => {
+    const list = loadCollection<any>('downloads_catalog.json', INITIAL_DOWNLOADS_CATALOG);
+    const idx = list.findIndex((d: any) => String(d.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Document not found.' });
+    list[idx].downloadsCount = (Number(list[idx].downloadsCount) || 0) + 1;
+    saveCollection('downloads_catalog.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.get('/api/downloads/:id/file', (req: Request, res: Response) => {
+    const list = loadCollection<any>('downloads_catalog.json', INITIAL_DOWNLOADS_CATALOG);
+    const idx = list.findIndex((d: any) => String(d.id) === req.params.id);
+    if (idx === -1) return res.status(404).send('Document not found.');
+    const doc = list[idx];
+    list[idx].downloadsCount = (Number(doc.downloadsCount) || 0) + 1;
+    saveCollection('downloads_catalog.json', list);
+    const safeFile = String(doc.title).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'ZRA_Document';
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(doc.title)}</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:40px auto;padding:24px;color:#0f172a;line-height:1.6}h1{color:#8B0000;border-bottom:2px solid #8B0000;padding-bottom:8px}.meta{background:#f8fafc;border:1px solid #cbd5e1;padding:12px 16px;border-radius:8px;margin:16px 0;font-size:14px}.footer{margin-top:32px;font-size:12px;color:#475569;border-top:1px solid #e2e8f0;padding-top:12px}</style>
+</head><body><h1>ZAITOON ROOTS ACADEMY — OFFICIAL DOCUMENT</h1><h2>${escapeHtml(doc.title)}</h2>
+<div class="meta"><strong>Category:</strong> ${escapeHtml(doc.category)} | <strong>Format:</strong> ${escapeHtml(doc.type)} | <strong>Session:</strong> 2026-2027 | <strong>Issued:</strong> ${escapeHtml(new Date().toLocaleDateString())}</div>
+<p>This official academic resource packet is issued by the Office of the Registrar, Zaitoon Roots Academy (Islamabad, Lahore, Karachi &amp; Global Online Campus).</p>
+<ul><li>All admissions require verified transcripts and CNIC/B-Form copies.</li><li>Fee payments are settled exclusively via official ZRA Treasury channels.</li><li>24/7 credential verification is available at the ZRA Verification Desk.</li></ul>
+<div class="footer">Zaitoon Roots Academy • Helpline / WhatsApp: +92-344-7956085 • Email: mobigags@gmail.com</div></body></html>`;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="ZRA_${safeFile}.html"`);
+    res.send(html);
+  });
+  app.delete('/api/downloads/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('downloads_catalog.json', INITIAL_DOWNLOADS_CATALOG);
+    const filtered = list.filter((d: any) => String(d.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Document not found.' });
+    saveCollection('downloads_catalog.json', filtered);
+    res.json({ success: true, message: 'Document deleted.' });
+  });
+
+  // ================= DEPOSIT & WITHDRAW WALLET BACKEND APIs =================
+  app.get('/api/wallet', (_req: Request, res: Response) => {
+    const txns = loadCollection<any>('wallet_transactions.json', INITIAL_WALLET_TRANSACTIONS);
+    const balancePkr = computeWalletBalance(txns);
+    res.json({
+      success: true,
+      balancePkr,
+      openingBalancePkr: WALLET_OPENING_BALANCE_PKR,
+      count: txns.length,
+      transactions: txns
+    });
+  });
+  app.post('/api/wallet/deposit', (req: Request, res: Response) => {
+    const { amountPkr, method, accountTitle, accountNumber, purpose, transactionId } = req.body || {};
+    const amount = Number(amountPkr);
+    if (!Number.isFinite(amount) || amount < 100) {
+      return res.status(400).json({ success: false, message: 'Minimum deposit amount is Rs. 100.' });
+    }
+    if (!accountTitle || !accountNumber || !transactionId || String(transactionId).trim().length < 4) {
+      return res.status(400).json({ success: false, message: 'Name, phone number, and valid TID (4+ chars) are required.' });
+    }
+    const txns = loadCollection<any>('wallet_transactions.json', INITIAL_WALLET_TRANSACTIONS);
+    const newTxn = {
+      id: `TXN-${Date.now().toString().slice(-6)}`,
+      type: 'deposit',
+      amountPkr: Math.round(amount),
+      method: String(method || 'JazzCash (0344-7956085)').trim(),
+      accountTitle: String(accountTitle).trim(),
+      accountNumber: String(accountNumber).trim(),
+      purpose: String(purpose || 'Student Fee Advance (فیس ایڈوانس)').trim(),
+      status: 'Completed',
+      timestamp: new Date().toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' }),
+      referenceId: `ZRA-DEP-${Math.floor(100000 + Math.random() * 900000)}`,
+      notes: `TID: ${String(transactionId).trim().toUpperCase()} • Depositor: ${String(accountTitle).trim()}`
+    };
+    txns.unshift(newTxn);
+    saveCollection('wallet_transactions.json', txns);
+
+    // Sync to treasury ledger
+    const treasury = loadCollection<any>('treasury.json', INITIAL_TREASURY);
+    treasury.unshift({
+      id: newTxn.id,
+      type: 'deposit',
+      amount: newTxn.amountPkr,
+      gateway: newTxn.method,
+      accountTitle: newTxn.accountTitle,
+      accountNumber: newTxn.accountNumber,
+      referenceNumber: String(transactionId).trim().toUpperCase(),
+      studentName: newTxn.accountTitle,
+      date: newTxn.timestamp,
+      status: 'Completed',
+      notes: newTxn.notes,
+      purpose: newTxn.purpose
+    });
+    saveCollection('treasury.json', treasury);
+    appendAuditLog('Wallet Deposit Recorded', 'Wallet', `Rs. ${newTxn.amountPkr} deposited (${newTxn.referenceId})`);
+
+    res.status(201).json({ success: true, data: newTxn, balancePkr: computeWalletBalance(txns), transactions: txns });
+  });
+  app.post('/api/wallet/withdraw', (req: Request, res: Response) => {
+    const { amountPkr, method, accountTitle, accountNumber, purpose, studentRollNo } = req.body || {};
+    const amount = Number(amountPkr);
+    const txns = loadCollection<any>('wallet_transactions.json', INITIAL_WALLET_TRANSACTIONS);
+    const currentBalance = computeWalletBalance(txns);
+    if (!Number.isFinite(amount) || amount < 100) {
+      return res.status(400).json({ success: false, message: 'Minimum withdrawal amount is Rs. 100.' });
+    }
+    if (amount > currentBalance) {
+      return res.status(400).json({ success: false, message: `Insufficient balance. Available: Rs. ${currentBalance.toLocaleString()}` });
+    }
+    if (!accountTitle || !accountNumber) {
+      return res.status(400).json({ success: false, message: 'Account holder name and account number/IBAN are required.' });
+    }
+    const newTxn = {
+      id: `TXN-${Date.now().toString().slice(-6)}`,
+      type: 'withdraw',
+      amountPkr: Math.round(amount),
+      method: String(method || 'JazzCash').trim(),
+      accountTitle: String(accountTitle).trim(),
+      accountNumber: String(accountNumber).trim(),
+      purpose: String(purpose || 'Fee Refund (فیس ریفنڈ درخواست)').trim(),
+      status: 'Processing',
+      timestamp: new Date().toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' }),
+      referenceId: `ZRA-WTH-${Math.floor(100000 + Math.random() * 900000)}`,
+      notes: `Withdrawal requested${studentRollNo ? ` • Roll: ${String(studentRollNo).trim()}` : ''}`
+    };
+    txns.unshift(newTxn);
+    saveCollection('wallet_transactions.json', txns);
+
+    const treasury = loadCollection<any>('treasury.json', INITIAL_TREASURY);
+    treasury.unshift({
+      id: newTxn.id,
+      type: 'withdraw',
+      amount: newTxn.amountPkr,
+      gateway: newTxn.method,
+      accountTitle: newTxn.accountTitle,
+      accountNumber: newTxn.accountNumber,
+      referenceNumber: newTxn.referenceId,
+      studentName: newTxn.accountTitle,
+      studentRoll: String(studentRollNo || '').trim() || undefined,
+      date: newTxn.timestamp,
+      status: 'Pending Verification',
+      notes: newTxn.notes,
+      purpose: newTxn.purpose
+    });
+    saveCollection('treasury.json', treasury);
+    appendAuditLog('Wallet Withdrawal Requested', 'Wallet', `Rs. ${newTxn.amountPkr} withdrawal (${newTxn.referenceId})`);
+
+    res.status(201).json({ success: true, data: newTxn, balancePkr: computeWalletBalance(txns), transactions: txns });
+  });
+  app.post('/api/wallet/reset', (_req: Request, res: Response) => {
+    saveCollection('wallet_transactions.json', INITIAL_WALLET_TRANSACTIONS);
+    appendAuditLog('Wallet Reset to Seed', 'Wallet', 'Wallet transactions reset to initial sample ledger.');
+    res.json({
+      success: true,
+      balancePkr: computeWalletBalance(INITIAL_WALLET_TRANSACTIONS),
+      transactions: INITIAL_WALLET_TRANSACTIONS
+    });
+  });
+
+  // ================= APP LICENSE ACTIVATION APIs =================
+  app.get('/api/app-licenses', (_req: Request, res: Response) => {
+    const list = loadCollection<any>('app_licenses.json', INITIAL_APP_LICENSES);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/app-licenses/activate', (req: Request, res: Response) => {
+    const { method, senderDetail } = req.body || {};
+    const cleanInput = String(senderDetail || '').trim();
+    if (!cleanInput || cleanInput.length < 4) {
+      return res.status(400).json({ success: false, message: 'Valid JazzCash/EasyPaisa number or TID is required.' });
+    }
+    const passId = `ZRA-APP100-${crypto.randomBytes(3).toString('hex').toUpperCase()}-${Date.now().toString().slice(-4)}`;
+    const record = {
+      passId,
+      txId: cleanInput.toUpperCase(),
+      method: String(method || 'jazzcash').trim(),
+      amountPkr: 100,
+      status: 'Active',
+      activatedAt: new Date().toISOString()
+    };
+    const list = loadCollection<any>('app_licenses.json', INITIAL_APP_LICENSES);
+    list.unshift(record);
+    saveCollection('app_licenses.json', list);
+
+    const treasury = loadCollection<any>('treasury.json', INITIAL_TREASURY);
+    treasury.unshift({
+      id: passId,
+      type: 'deposit',
+      amount: 100,
+      gateway: record.method === 'easypaisa' ? 'EasyPaisa Wallet (0344-7956085)' : record.method === 'raast' ? 'Raast Instant Pay (03447956085)' : 'JazzCash Direct (0344-7956085)',
+      accountTitle: 'PWA App Installation Licensee',
+      accountNumber: cleanInput,
+      referenceNumber: record.txId,
+      studentName: 'App User',
+      date: new Date().toLocaleString(),
+      status: 'Completed',
+      notes: `ZRA Mobile App Download License (Rs. 100) • Verified TID: ${record.txId}`,
+      purpose: 'Mobile App Download License'
+    });
+    saveCollection('treasury.json', treasury);
+    appendAuditLog('App License Activated', 'Licensing', `Activated pass ${passId} (Rs. 100)`);
+    res.status(201).json({ success: true, data: record });
+  });
+  app.get('/api/app-licenses/verify/:passId', (req: Request, res: Response) => {
+    const list = loadCollection<any>('app_licenses.json', INITIAL_APP_LICENSES);
+    const match = list.find((l: any) => String(l.passId).toUpperCase() === req.params.passId.toUpperCase());
+    if (!match) return res.status(404).json({ success: false, valid: false, message: 'License pass not found.' });
+    res.json({ success: true, valid: true, data: match });
+  });
+
+  // ================= TEACHER LEAVES, ATTENDANCE & GRADEBOOK APIs =================
+  app.get('/api/teacher-leaves', (_req: Request, res: Response) => {
+    const list = loadCollection<any>('teacher_leaves.json', INITIAL_TEACHER_LEAVES);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/teacher-leaves', (req: Request, res: Response) => {
+    const { facultyName, leaveType, startDate, endDate, substituteTeacher, reason } = req.body || {};
+    if (!leaveType || !startDate || !endDate) {
+      return res.status(400).json({ success: false, message: 'Leave type, start date, and end date are required.' });
+    }
+    const list = loadCollection<any>('teacher_leaves.json', INITIAL_TEACHER_LEAVES);
+    const item = {
+      id: `ZRA-FAC-LV-${Date.now().toString().slice(-6)}`,
+      facultyName: String(facultyName || 'Faculty Member').trim(),
+      leaveType: String(leaveType).trim(),
+      startDate: String(startDate).trim(),
+      endDate: String(endDate).trim(),
+      substituteTeacher: String(substituteTeacher || 'Assigned by Dean').trim(),
+      reason: String(reason || '').trim(),
+      status: 'Pending Dean Approval',
+      createdAt: new Date().toISOString()
+    };
+    list.unshift(item);
+    saveCollection('teacher_leaves.json', list);
+    appendAuditLog('Faculty Leave Submitted', 'Teacher Portal', `${item.facultyName} requested ${item.leaveType}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.put('/api/teacher-leaves/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('teacher_leaves.json', INITIAL_TEACHER_LEAVES);
+    const idx = list.findIndex((l: any) => String(l.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Leave request not found.' });
+    list[idx] = { ...list[idx], ...req.body, id: list[idx].id };
+    saveCollection('teacher_leaves.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.delete('/api/teacher-leaves/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('teacher_leaves.json', INITIAL_TEACHER_LEAVES);
+    const filtered = list.filter((l: any) => String(l.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Leave request not found.' });
+    saveCollection('teacher_leaves.json', filtered);
+    res.json({ success: true, message: 'Leave request deleted.' });
+  });
+
+  app.get('/api/teacher-attendance', (_req: Request, res: Response) => {
+    const list = loadCollection<any>('teacher_attendance.json', INITIAL_TEACHER_ATTENDANCE);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/teacher-attendance', (req: Request, res: Response) => {
+    const { date, lectureNo, topic, records } = req.body || {};
+    if (!Array.isArray(records) || records.length === 0) {
+      return res.status(400).json({ success: false, message: 'Attendance records array is required.' });
+    }
+    const existing = loadCollection<any>('teacher_attendance.json', INITIAL_TEACHER_ATTENDANCE);
+    const targetDate = String(date || new Date().toISOString().slice(0, 10)).trim();
+    const targetLecture = String(lectureNo || '1').trim();
+    const targetTopic = String(topic || '').trim();
+    const cleaned = records.map((r: any, idx: number) => ({
+      id: r.id || `att-${targetDate}-${r.rollNumber || idx}`,
+      date: targetDate,
+      lectureNo: targetLecture,
+      topic: targetTopic,
+      rollNumber: String(r.rollNumber || '').trim(),
+      studentName: String(r.studentName || '').trim(),
+      status: ['Present', 'Absent', 'Late', 'Excused'].includes(r.status) ? r.status : 'Present',
+      remarks: String(r.remarks || '').trim()
+    }));
+    const otherDates = existing.filter((e: any) => !(e.date === targetDate && String(e.lectureNo) === targetLecture));
+    const merged = [...cleaned, ...otherDates];
+    saveCollection('teacher_attendance.json', merged);
+    appendAuditLog('Attendance Saved', 'Teacher Portal', `Saved ${cleaned.length} attendance rows for ${targetDate} (Lecture ${targetLecture})`);
+    res.json({ success: true, count: cleaned.length, data: cleaned });
+  });
+
+  app.get('/api/teacher-grades', (_req: Request, res: Response) => {
+    const list = loadCollection<any>('teacher_grades.json', INITIAL_TEACHER_GRADES);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.put('/api/teacher-grades', (req: Request, res: Response) => {
+    const { grades } = req.body || {};
+    if (!Array.isArray(grades)) return res.status(400).json({ success: false, message: 'Grades array is required.' });
+    const sanitized = grades.map((g: any, idx: number) => {
+      const quizMarks = Number(g.quizMarks) || 0;
+      const assignmentMarks = Number(g.assignmentMarks) || 0;
+      const midtermMarks = Number(g.midtermMarks) || 0;
+      const finalMarks = Number(g.finalMarks) || 0;
+      const totalMarks = quizMarks + assignmentMarks + midtermMarks + finalMarks;
+      const { grade, gpa } = computeGradeAndGpa(totalMarks);
+      return {
+        id: String(g.id || idx + 1),
+        rollNumber: String(g.rollNumber || '').trim(),
+        studentName: String(g.studentName || '').trim(),
+        quizMarks,
+        assignmentMarks,
+        midtermMarks,
+        finalMarks,
+        totalMarks,
+        grade,
+        gpa,
+        remarks: String(g.remarks || '').trim()
+      };
+    });
+    saveCollection('teacher_grades.json', sanitized);
+    appendAuditLog('Gradebook Saved', 'Teacher Portal', `Updated ${sanitized.length} student grade records.`);
+    res.json({ success: true, count: sanitized.length, data: sanitized });
+  });
+
+  // ================= CAMPUS TOURS, COUNSELING, ATTESTATIONS & LMS APIs =================
+  app.get('/api/campus-tours', (_req: Request, res: Response) => {
+    const list = loadCollection<any>('campus_tours.json', INITIAL_CAMPUS_TOURS);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/campus-tours', (req: Request, res: Response) => {
+    const { visitorName, visitorPhone, campus, preferredDate, guestsCount } = req.body || {};
+    if (!visitorName || !visitorPhone) {
+      return res.status(400).json({ success: false, message: 'Visitor name and phone number are required.' });
+    }
+    const list = loadCollection<any>('campus_tours.json', INITIAL_CAMPUS_TOURS);
+    const item = {
+      id: `TOUR-${Date.now().toString().slice(-6)}`,
+      visitorName: String(visitorName).trim(),
+      visitorPhone: String(visitorPhone).trim(),
+      campus: String(campus || 'Islamabad Central Flagship Campus').trim(),
+      preferredDate: String(preferredDate || 'Upcoming Weekend').trim(),
+      guestsCount: Number(guestsCount) || 1,
+      status: 'Confirmed',
+      createdAt: new Date().toISOString()
+    };
+    list.unshift(item);
+    saveCollection('campus_tours.json', list);
+    appendAuditLog('Campus Tour Booked', 'Campus Tour', `${item.visitorName} booked ${item.campus}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.put('/api/campus-tours/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('campus_tours.json', INITIAL_CAMPUS_TOURS);
+    const idx = list.findIndex((t: any) => String(t.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Tour booking not found.' });
+    list[idx] = { ...list[idx], ...req.body, id: list[idx].id };
+    saveCollection('campus_tours.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.delete('/api/campus-tours/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('campus_tours.json', INITIAL_CAMPUS_TOURS);
+    const filtered = list.filter((t: any) => String(t.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Tour booking not found.' });
+    saveCollection('campus_tours.json', filtered);
+    res.json({ success: true, message: 'Tour booking deleted.' });
+  });
+
+  app.get('/api/counseling-bookings', (_req: Request, res: Response) => {
+    const list = loadCollection<any>('counseling_bookings.json', INITIAL_COUNSELING_BOOKINGS);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/counseling-bookings', (req: Request, res: Response) => {
+    const { name, phone, currentEducation, preferredMode } = req.body || {};
+    if (!name || !phone) {
+      return res.status(400).json({ success: false, message: 'Name and phone number are required.' });
+    }
+    const list = loadCollection<any>('counseling_bookings.json', INITIAL_COUNSELING_BOOKINGS);
+    const item = {
+      id: `CNS-${Date.now().toString().slice(-6)}`,
+      name: String(name).trim(),
+      phone: String(phone).trim(),
+      currentEducation: String(currentEducation || 'Intermediate').trim(),
+      preferredMode: String(preferredMode || 'Online Zoom Video Session').trim(),
+      status: 'Scheduled',
+      createdAt: new Date().toISOString()
+    };
+    list.unshift(item);
+    saveCollection('counseling_bookings.json', list);
+    appendAuditLog('Counseling Booked', 'Career Counselor', `${item.name} booked ${item.preferredMode}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.put('/api/counseling-bookings/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('counseling_bookings.json', INITIAL_COUNSELING_BOOKINGS);
+    const idx = list.findIndex((c: any) => String(c.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Booking not found.' });
+    list[idx] = { ...list[idx], ...req.body, id: list[idx].id };
+    saveCollection('counseling_bookings.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.delete('/api/counseling-bookings/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('counseling_bookings.json', INITIAL_COUNSELING_BOOKINGS);
+    const filtered = list.filter((c: any) => String(c.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Booking not found.' });
+    saveCollection('counseling_bookings.json', filtered);
+    res.json({ success: true, message: 'Booking deleted.' });
+  });
+
+  app.get('/api/attestations', (_req: Request, res: Response) => {
+    const list = loadCollection<any>('attestation_requests.json', INITIAL_ATTESTATION_REQUESTS);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/attestations', (req: Request, res: Response) => {
+    const { verificationCode, requesterName, contact, notes } = req.body || {};
+    if (!verificationCode || !contact) {
+      return res.status(400).json({ success: false, message: 'Verification ID and contact info are required.' });
+    }
+    const list = loadCollection<any>('attestation_requests.json', INITIAL_ATTESTATION_REQUESTS);
+    const item = {
+      id: `ATT-${Date.now().toString().slice(-6)}`,
+      verificationCode: String(verificationCode).trim().toUpperCase(),
+      requesterName: String(requesterName || 'Verification Requester').trim(),
+      contact: String(contact).trim(),
+      notes: String(notes || '').trim(),
+      status: 'Pending Review',
+      createdAt: new Date().toISOString()
+    };
+    list.unshift(item);
+    saveCollection('attestation_requests.json', list);
+    appendAuditLog('Attestation Requested', 'Verification', `ID ${item.verificationCode} requested by ${item.requesterName}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.put('/api/attestations/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('attestation_requests.json', INITIAL_ATTESTATION_REQUESTS);
+    const idx = list.findIndex((a: any) => String(a.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'Attestation request not found.' });
+    list[idx] = { ...list[idx], ...req.body, id: list[idx].id };
+    saveCollection('attestation_requests.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.delete('/api/attestations/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('attestation_requests.json', INITIAL_ATTESTATION_REQUESTS);
+    const filtered = list.filter((a: any) => String(a.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Attestation request not found.' });
+    saveCollection('attestation_requests.json', filtered);
+    res.json({ success: true, message: 'Attestation request deleted.' });
+  });
+
+  app.get('/api/lms-records', (req: Request, res: Response) => {
+    const roll = String(req.query.roll || '').trim().toLowerCase();
+    const list = loadCollection<any>('lms_records.json', INITIAL_LMS_RECORDS);
+    const filtered = roll ? list.filter((r: any) => String(r.studentRoll || '').toLowerCase().includes(roll)) : list;
+    res.json({ success: true, total: list.length, count: filtered.length, data: filtered });
+  });
+  app.post('/api/lms-records', (req: Request, res: Response) => {
+    const { studentRoll, studentName, courseTitle, itemType, title, notes, status } = req.body || {};
+    if (!title) return res.status(400).json({ success: false, message: 'LMS record title is required.' });
+    const list = loadCollection<any>('lms_records.json', INITIAL_LMS_RECORDS);
+    const item = {
+      id: `LMS-${Date.now().toString().slice(-6)}`,
+      studentRoll: String(studentRoll || 'GUEST').trim(),
+      studentName: String(studentName || 'Student').trim(),
+      courseTitle: String(courseTitle || 'General Module').trim(),
+      itemType: String(itemType || 'assignment').trim(),
+      title: String(title).trim(),
+      notes: String(notes || '').trim(),
+      status: String(status || 'Submitted').trim(),
+      score: 'Pending',
+      createdAt: new Date().toISOString()
+    };
+    list.unshift(item);
+    saveCollection('lms_records.json', list);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.put('/api/lms-records/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('lms_records.json', INITIAL_LMS_RECORDS);
+    const idx = list.findIndex((r: any) => String(r.id) === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, message: 'LMS record not found.' });
+    list[idx] = { ...list[idx], ...req.body, id: list[idx].id };
+    saveCollection('lms_records.json', list);
+    res.json({ success: true, data: list[idx] });
+  });
+  app.delete('/api/lms-records/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('lms_records.json', INITIAL_LMS_RECORDS);
+    const filtered = list.filter((r: any) => String(r.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'LMS record not found.' });
+    saveCollection('lms_records.json', filtered);
+    res.json({ success: true, message: 'LMS record deleted.' });
+  });
+
+  // ================= GOOGLE ECOSYSTEM & USER PREFERENCES APIs =================
+  app.get('/api/google-ecosystem', (_req: Request, res: Response) => {
+    const rows = loadCollection<any>('google_ecosystem.json', INITIAL_GOOGLE_ECOSYSTEM);
+    res.json({ success: true, data: rows[0] || INITIAL_GOOGLE_ECOSYSTEM[0] });
+  });
+  app.put('/api/google-ecosystem', (req: Request, res: Response) => {
+    const { publisherId, googleAdsId, activeDomainId } = req.body || {};
+    const rows = loadCollection<any>('google_ecosystem.json', INITIAL_GOOGLE_ECOSYSTEM);
+    const current = rows[0] || INITIAL_GOOGLE_ECOSYSTEM[0];
+    const next = {
+      ...current,
+      id: 'global-google',
+      publisherId: publisherId !== undefined ? String(publisherId).trim() : current.publisherId,
+      googleAdsId: googleAdsId !== undefined ? String(googleAdsId).trim() : current.googleAdsId,
+      activeDomainId: activeDomainId !== undefined ? Number(activeDomainId) || 1 : current.activeDomainId,
+      updatedAt: new Date().toISOString()
+    };
+    saveCollection('google_ecosystem.json', [next]);
+    saveSiteSettings({ googleAdsensePublisherId: next.publisherId, googleAdsCustomerId: next.googleAdsId });
+    appendAuditLog('Google Ecosystem Updated', 'SEO & Ads', `Updated Publisher/Ads config for domain #${next.activeDomainId}`);
+    res.json({ success: true, data: next });
+  });
+
+  app.get('/api/preferences', (_req: Request, res: Response) => {
+    const rows = loadCollection<any>('user_preferences.json', INITIAL_USER_PREFERENCES);
+    res.json({ success: true, data: rows[0] || INITIAL_USER_PREFERENCES[0] });
+  });
+  app.put('/api/preferences', (req: Request, res: Response) => {
+    const { theme, cookieConsent, adConsent, analyticsConsent } = req.body || {};
+    const rows = loadCollection<any>('user_preferences.json', INITIAL_USER_PREFERENCES);
+    const current = rows[0] || INITIAL_USER_PREFERENCES[0];
+    const next = {
+      ...current,
+      id: 'default-prefs',
+      theme: ['dark', 'light', 'crimson'].includes(theme) ? theme : current.theme,
+      cookieConsent: cookieConsent !== undefined ? String(cookieConsent).trim() : current.cookieConsent,
+      adConsent: typeof adConsent === 'boolean' ? adConsent : current.adConsent,
+      analyticsConsent: typeof analyticsConsent === 'boolean' ? analyticsConsent : current.analyticsConsent,
+      updatedAt: new Date().toISOString()
+    };
+    saveCollection('user_preferences.json', [next]);
+    res.json({ success: true, data: next });
+  });
+
+  // ================= UNIFIED GLOBAL SEARCH ACROSS ALL PERSISTENT COLLECTIONS =================
   app.get('/api/search', (req: Request, res: Response) => {
     const q = String(req.query.q || '').trim().toLowerCase();
     const degrees = loadDegreesCatalog();
     const diplomas = loadDiplomasCatalog();
     const subjects = readCollectionData('world_subjects');
     const schoolClasses = readCollectionData('school_classes');
+    const library = readCollectionData('library_catalog');
+    const newsEvents = readCollectionData('news_events_catalog');
+    const downloads = readCollectionData('downloads_catalog');
+    const campuses = readCollectionData('campuses_catalog');
 
     const match = (s: any) => !q || String(s || '').toLowerCase().includes(q);
 
@@ -2661,8 +3686,10 @@ async function startServer() {
       diplomas: diplomas.filter((d: any) => match(d.title) || match(d.code) || match(d.category)).slice(0, 12),
       subjects: subjects.filter((s: any) => match(s.title) || match(s.code) || match(s.category)).slice(0, 12),
       schoolClasses: schoolClasses.filter((c: any) => match(c.name) || match(c.wing) || match(c.grade)).slice(0, 10),
-      library: LIBRARY_BOOKS.filter((b: any) => match(b.title) || match(b.author) || match(b.category)).slice(0, 8),
-      newsEvents: NEWS_EVENTS_DATA.filter((n: any) => match(n.title) || match(n.summary)).slice(0, 6)
+      library: library.filter((b: any) => match(b.title) || match(b.author) || match(b.subject) || match(b.category)).slice(0, 8),
+      newsEvents: newsEvents.filter((n: any) => match(n.title) || match(n.summary)).slice(0, 6),
+      downloads: downloads.filter((d: any) => match(d.title) || match(d.category)).slice(0, 6),
+      campuses: campuses.filter((c: any) => match(c.name) || match(c.city)).slice(0, 6)
     };
 
     const totalHits = Object.values(results).reduce((sum, arr) => sum + arr.length, 0);
@@ -3110,12 +4137,12 @@ async function startServer() {
     const apis = [
       // System & HTTPS
       { group: 'System & HTTPS', method: 'GET', path: '/api/health', description: 'Live server, HTTPS, DB & backup health check' },
-      { group: 'System & HTTPS', method: 'GET', path: '/api/stats', description: 'Aggregate statistics across all 15 collections' },
+      { group: 'System & HTTPS', method: 'GET', path: '/api/stats', description: 'Aggregate statistics across all 33 collections' },
       { group: 'System & HTTPS', method: 'GET', path: '/api/security-status', description: 'HTTPS, HSTS, headers & backup status' },
       { group: 'System & HTTPS', method: 'GET', path: '/api/directory/links', description: 'Complete pages, SEO & API directory JSON' },
       { group: 'System & HTTPS', method: 'GET', path: '/api/openapi.json', description: 'OpenAPI 3.0 specification for all APIs' },
       { group: 'System & HTTPS', method: 'GET', path: '/api/search?q=ai', description: 'Unified global search across all modules' },
-      { group: 'System & HTTPS', method: 'POST', path: '/api/auth/login', description: 'Admin signed token authentication' },
+      { group: 'System & HTTPS', method: 'GET/POST', path: '/api/auth/login', description: 'Admin signed token authentication (+ /status, /verify, /logout)' },
       { group: 'System & HTTPS', method: 'GET', path: '/api/audit-logs', description: 'Executive audit & security logs' },
       // Degrees, College, Arts & Sciences
       { group: 'Degrees & College', method: 'GET/POST/PUT/DELETE', path: '/api/degrees', description: 'Full CRUD for all 124+ world, college, arts & science degrees' },
@@ -3132,39 +4159,51 @@ async function startServer() {
       { group: 'School & Subjects', method: 'GET/POST/PUT/DELETE', path: '/api/subjects', description: 'All world individual subjects CRUD' },
       { group: 'School & Subjects', method: 'GET/POST/PUT/DELETE', path: '/api/subject-enrollments', description: 'Student self-selected subjects enrollments CRUD' },
       { group: 'School & Subjects', method: 'GET/POST/PUT/DELETE', path: '/api/custom-plans', description: 'Custom degrees, diplomas, courses & subjects plans CRUD' },
-      // Forms, Portals & Treasury
-      { group: 'Portals & Forms', method: 'GET/POST/PUT/DELETE', path: '/api/admissions', description: 'Online admission applications CRUD' },
-      { group: 'Portals & Forms', method: 'GET/POST/PUT/DELETE', path: '/api/treasury', description: 'Deposits, fees & withdrawal records CRUD' },
-      { group: 'Portals & Forms', method: 'GET/POST/PATCH/DELETE', path: '/api/contacts', description: 'Contact form inquiries CRUD' },
-      { group: 'Portals & Forms', method: 'GET/POST/PUT/DELETE', path: '/api/faculty', description: 'Faculty job applications & dossiers CRUD' },
-      { group: 'Portals & Forms', method: 'GET/POST', path: '/api/verifications', description: 'Degree & certificate verification registry' },
-      { group: 'Portals & Forms', method: 'GET', path: '/api/verifications/ZRA-2022-CS-041', description: 'Lookup single verification by roll number or ID' },
-      // Academy Content & Services
+      // Forms, Portals, Wallet & Treasury
+      { group: 'Portals & Finance', method: 'GET/POST/PUT/DELETE', path: '/api/admissions', description: 'Online admission applications CRUD' },
+      { group: 'Portals & Finance', method: 'GET/POST/PUT/DELETE', path: '/api/treasury', description: 'Deposits, fees & withdrawal records CRUD' },
+      { group: 'Portals & Finance', method: 'GET/POST', path: '/api/wallet', description: 'Persistent wallet balance & deposit/withdraw/reset ledger' },
+      { group: 'Portals & Finance', method: 'GET/POST', path: '/api/app-licenses', description: 'Rs. 100 PWA App license activation & verification' },
+      { group: 'Portals & Finance', method: 'GET/POST/PATCH/DELETE', path: '/api/contacts', description: 'Contact form inquiries CRUD' },
+      { group: 'Portals & Finance', method: 'GET/POST/PUT/DELETE', path: '/api/faculty', description: 'Faculty job applications & dossiers CRUD' },
+      { group: 'Portals & Finance', method: 'GET/POST/PUT/DELETE', path: '/api/teacher-leaves', description: 'Faculty leave & duty replacement requests CRUD' },
+      { group: 'Portals & Finance', method: 'GET/POST', path: '/api/teacher-attendance', description: 'Persistent teacher daily attendance register' },
+      { group: 'Portals & Finance', method: 'GET/PUT', path: '/api/teacher-grades', description: 'Persistent teacher gradebook marks & GPA' },
+      { group: 'Portals & Finance', method: 'GET/POST/PUT/DELETE', path: '/api/campus-tours', description: 'Guided campus tour bookings CRUD' },
+      { group: 'Portals & Finance', method: 'GET/POST/PUT/DELETE', path: '/api/counseling-bookings', description: '1-on-1 career counseling appointments CRUD' },
+      { group: 'Portals & Finance', method: 'GET/POST/PUT/DELETE', path: '/api/attestations', description: 'Urgent degree attestation requests CRUD' },
+      { group: 'Portals & Finance', method: 'GET/POST/PUT/DELETE', path: '/api/lms-records', description: 'LMS assignments, submissions & downloads tracker CRUD' },
+      { group: 'Portals & Finance', method: 'GET/POST', path: '/api/verifications', description: 'Degree & certificate verification registry' },
+      { group: 'Portals & Finance', method: 'GET', path: '/api/verifications/ZRA-2022-CS-041', description: 'Lookup single verification by roll number or ID' },
+      // Academy Content CMS (All Persistent CRUD)
       { group: 'Academy Content', method: 'GET', path: '/api/academy/info', description: 'Academy overview, contact, totals & campuses' },
-      { group: 'Academy Content', method: 'GET', path: '/api/campuses', description: 'All campus locations & details' },
-      { group: 'Academy Content', method: 'GET', path: '/api/calendar', description: 'Academic calendar & exam dates' },
-      { group: 'Academy Content', method: 'GET', path: '/api/library', description: 'Digital E-Library books catalog' },
-      { group: 'Academy Content', method: 'GET', path: '/api/news-events', description: 'News, convocations & events feed' },
-      { group: 'Academy Content', method: 'GET', path: '/api/alumni', description: 'Global alumni hall of fame stories' },
-      { group: 'Academy Content', method: 'GET', path: '/api/faculty-directory', description: 'Public PhD faculty profiles directory' },
+      { group: 'Academy Content', method: 'GET/POST/PUT/DELETE', path: '/api/campuses', description: 'All campus locations CRUD' },
+      { group: 'Academy Content', method: 'GET/POST/PUT/DELETE', path: '/api/calendar', description: 'Academic calendar & exam dates CRUD' },
+      { group: 'Academy Content', method: 'GET/POST/PUT/DELETE', path: '/api/library', description: 'Digital E-Library books CRUD + download counter' },
+      { group: 'Academy Content', method: 'GET/POST/PUT/DELETE', path: '/api/news-events', description: 'News, convocations & events CRUD' },
+      { group: 'Academy Content', method: 'GET/POST/PUT/DELETE', path: '/api/alumni', description: 'Global alumni hall of fame CRUD' },
+      { group: 'Academy Content', method: 'GET/POST/PUT/DELETE', path: '/api/faculty-directory', description: 'Public PhD faculty profiles CRUD' },
+      { group: 'Academy Content', method: 'GET/POST/DELETE', path: '/api/downloads', description: 'Official downloads catalog CRUD + server file download' },
       { group: 'Academy Content', method: 'GET', path: '/api/payment-methods', description: 'All accepted payment gateways & fee purposes' },
-      // Backups, Settings & Vault
-      { group: 'Backups & Vault', method: 'GET', path: '/api/backups', description: 'List server backups, config & collection metadata' },
-      { group: 'Backups & Vault', method: 'GET/PUT', path: '/api/backups/config', description: 'Read or update auto-backup schedule & retention' },
-      { group: 'Backups & Vault', method: 'POST', path: '/api/backups/create', description: 'Create full master or selective SHA-256 backup' },
-      { group: 'Backups & Vault', method: 'GET', path: '/api/backups/snapshot', description: 'Download live full JSON master snapshot' },
-      { group: 'Backups & Vault', method: 'GET', path: '/api/backups/export-json/degrees_catalog', description: 'Export single collection as JSON' },
-      { group: 'Backups & Vault', method: 'GET', path: '/api/backups/inspect/:filename', description: 'Preview collections & checksums inside a backup' },
-      { group: 'Backups & Vault', method: 'POST', path: '/api/backups/verify', description: 'Verify master & per-collection SHA-256 integrity' },
-      { group: 'Backups & Vault', method: 'GET', path: '/api/backups/download/:filename', description: 'Download specific saved server backup' },
-      { group: 'Backups & Vault', method: 'POST', path: '/api/backups/restore', description: 'Selective/merge/replace restore with auto safety backup' },
-      { group: 'Backups & Vault', method: 'POST', path: '/api/backups/run-cleanup', description: 'Prune old backups beyond retention limit' },
-      { group: 'Backups & Vault', method: 'DELETE', path: '/api/backups/:filename', description: 'Delete saved backup archive' },
-      { group: 'Backups & Vault', method: 'GET/PUT', path: '/api/site-settings', description: 'Persistent site & feature settings' },
-      { group: 'Backups & Vault', method: 'GET', path: '/api/feature-vault/latest', description: 'Latest saved client feature vault snapshot' },
-      { group: 'Backups & Vault', method: 'POST', path: '/api/feature-vault/sync', description: 'Sync browser feature settings to server vault' },
+      // Settings, Ecosystem, Preferences & Backups
+      { group: 'Settings & Backups', method: 'GET/PUT', path: '/api/google-ecosystem', description: 'Persistent Google AdSense & Ads configuration' },
+      { group: 'Settings & Backups', method: 'GET/PUT', path: '/api/preferences', description: 'Persistent theme & cookie consent preferences' },
+      { group: 'Settings & Backups', method: 'GET', path: '/api/backups', description: 'List server backups, config & all 33 collections metadata' },
+      { group: 'Settings & Backups', method: 'GET/PUT', path: '/api/backups/config', description: 'Read or update auto-backup schedule & retention' },
+      { group: 'Settings & Backups', method: 'POST', path: '/api/backups/create', description: 'Create full master or selective SHA-256 backup' },
+      { group: 'Settings & Backups', method: 'GET', path: '/api/backups/snapshot', description: 'Download live full JSON master snapshot' },
+      { group: 'Settings & Backups', method: 'GET', path: '/api/backups/export-json/degrees_catalog', description: 'Export single collection as JSON' },
+      { group: 'Settings & Backups', method: 'GET', path: '/api/backups/inspect/:filename', description: 'Preview collections & checksums inside a backup' },
+      { group: 'Settings & Backups', method: 'POST', path: '/api/backups/verify', description: 'Verify master & per-collection SHA-256 integrity' },
+      { group: 'Settings & Backups', method: 'GET', path: '/api/backups/download/:filename', description: 'Download specific saved server backup' },
+      { group: 'Settings & Backups', method: 'POST', path: '/api/backups/restore', description: 'Selective/merge/replace restore with auto safety backup' },
+      { group: 'Settings & Backups', method: 'POST', path: '/api/backups/run-cleanup', description: 'Prune old backups beyond retention limit' },
+      { group: 'Settings & Backups', method: 'DELETE', path: '/api/backups/:filename', description: 'Delete saved backup archive' },
+      { group: 'Settings & Backups', method: 'GET/PUT', path: '/api/site-settings', description: 'Persistent site & feature settings' },
+      { group: 'Settings & Backups', method: 'GET', path: '/api/feature-vault/latest', description: 'Latest saved client feature vault snapshot' },
+      { group: 'Settings & Backups', method: 'POST', path: '/api/feature-vault/sync', description: 'Sync browser feature settings to server vault' },
       // Exports
-      { group: 'Exports', method: 'GET', path: '/api/export-csv/degrees_catalog', description: 'Export any of the 15 collections as UTF-8 CSV' }
+      { group: 'Exports', method: 'GET', path: '/api/export-csv/degrees_catalog', description: 'Export any of the 33 collections as UTF-8 CSV' }
     ].map((a) => ({ ...a, url: `${baseUrl}${a.path}` }));
 
     res.json({
@@ -3222,6 +4261,27 @@ async function startServer() {
       '/api/faculty': { get: { summary: 'List faculty applications', tags: ['Faculty'] }, post: { summary: 'Submit faculty application', tags: ['Faculty'] } },
       '/api/verifications': { get: { summary: 'List verifications', tags: ['Verification'] }, post: { summary: 'Add verification record', tags: ['Verification'] } },
       '/api/verifications/{id}': { get: { summary: 'Lookup verification by roll number or ID', tags: ['Verification'] } },
+      '/api/wallet': { get: { summary: 'Get server-computed wallet balance & transactions', tags: ['Finance'] } },
+      '/api/wallet/deposit': { post: { summary: 'Record deposit & sync treasury', tags: ['Finance'] } },
+      '/api/wallet/withdraw': { post: { summary: 'Request withdrawal with server balance check', tags: ['Finance'] } },
+      '/api/app-licenses': { get: { summary: 'List activated app licenses', tags: ['Licensing'] } },
+      '/api/app-licenses/activate': { post: { summary: 'Activate Rs. 100 PWA app license', tags: ['Licensing'] } },
+      '/api/app-licenses/verify/{passId}': { get: { summary: 'Verify app license pass', tags: ['Licensing'] } },
+      '/api/teacher-leaves': { get: { summary: 'List teacher leaves', tags: ['Teacher Portal'] }, post: { summary: 'Submit leave request', tags: ['Teacher Portal'] } },
+      '/api/teacher-attendance': { get: { summary: 'Get attendance register', tags: ['Teacher Portal'] }, post: { summary: 'Save daily attendance', tags: ['Teacher Portal'] } },
+      '/api/teacher-grades': { get: { summary: 'Get gradebook', tags: ['Teacher Portal'] }, put: { summary: 'Save gradebook marks & GPA', tags: ['Teacher Portal'] } },
+      '/api/campus-tours': { get: { summary: 'List tour bookings', tags: ['Campus'] }, post: { summary: 'Book campus tour', tags: ['Campus'] } },
+      '/api/counseling-bookings': { get: { summary: 'List counseling bookings', tags: ['Counseling'] }, post: { summary: 'Book counseling session', tags: ['Counseling'] } },
+      '/api/attestations': { get: { summary: 'List attestation requests', tags: ['Verification'] }, post: { summary: 'Request degree attestation', tags: ['Verification'] } },
+      '/api/lms-records': { get: { summary: 'List LMS records', tags: ['LMS'] }, post: { summary: 'Submit LMS activity/assignment', tags: ['LMS'] } },
+      '/api/downloads': { get: { summary: 'List official documents', tags: ['Downloads'] }, post: { summary: 'Publish document', tags: ['Downloads'] } },
+      '/api/downloads/{id}/file': { get: { summary: 'Download official document HTML', tags: ['Downloads'] } },
+      '/api/google-ecosystem': { get: { summary: 'Get Google AdSense/Ads config', tags: ['SEO & Ads'] }, put: { summary: 'Update Google AdSense/Ads config', tags: ['SEO & Ads'] } },
+      '/api/preferences': { get: { summary: 'Get theme & cookie preferences', tags: ['Preferences'] }, put: { summary: 'Save theme & cookie preferences', tags: ['Preferences'] } },
+      '/api/auth/status': { get: { summary: 'Check admin auth mode', tags: ['Security'] } },
+      '/api/auth/login': { post: { summary: 'Authenticate admin & issue signed token', tags: ['Security'] } },
+      '/api/auth/verify': { post: { summary: 'Verify Bearer session token', tags: ['Security'] } },
+      '/api/auth/logout': { post: { summary: 'End admin session', tags: ['Security'] } },
       '/api/backups': { get: { summary: 'List backups & config', tags: ['Backups'] } },
       '/api/backups/config': { get: { summary: 'Get auto-backup config', tags: ['Backups'] }, put: { summary: 'Update auto-backup config', tags: ['Backups'] } },
       '/api/backups/create': { post: { summary: 'Create full or selective SHA-256 backup', tags: ['Backups'] } },
@@ -3232,14 +4292,14 @@ async function startServer() {
       '/api/site-settings': { get: { summary: 'Get persistent site settings', tags: ['Settings'] }, put: { summary: 'Update site settings', tags: ['Settings'] } },
       '/api/feature-vault/latest': { get: { summary: 'Get latest client feature vault snapshot', tags: ['Vault'] } },
       '/api/feature-vault/sync': { post: { summary: 'Sync browser feature keys to vault', tags: ['Vault'] } },
-      '/api/export-csv/{collection}': { get: { summary: 'Export collection as UTF-8 CSV', tags: ['Exports'] } }
+      '/api/export-csv/{collection}': { get: { summary: 'Export any of the 33 collections as UTF-8 CSV', tags: ['Exports'] } }
     };
     res.json({
       openapi: '3.0.3',
       info: {
         title: 'Zaitoon Roots Academy Full-Stack API',
-        version: '3.0.0',
-        description: 'Complete HTTPS-ready REST API covering all 31 pages, 124+ degrees, College Life, Arts & Sciences, diplomas, school wing PG-10th, world subjects, custom plans, admissions, treasury, backups, and security.'
+        version: '4.0.0',
+        description: 'Complete HTTPS-ready REST API with 33 persistent atomic JSON collections covering every page, form, portal, wallet, license, CMS catalog, backup vault, and setting.'
       },
       servers: [{ url: serverUrl }],
       paths
@@ -3329,66 +4389,40 @@ async function startServer() {
         backups: {
           totalSnapshots: backups.length,
           latestBackupAt: backups[0]?.createdAt || null
+        },
+        extendedModules: {
+          totalCollections: Object.keys(getCollectionRegistry()).length,
+          walletBalancePkr: computeWalletBalance(readCollectionData('wallet_transactions')),
+          walletTransactions: readCollectionData('wallet_transactions').length,
+          appLicenses: readCollectionData('app_licenses').length,
+          teacherLeaves: readCollectionData('teacher_leaves').length,
+          teacherAttendanceRows: readCollectionData('teacher_attendance').length,
+          teacherGradesRows: readCollectionData('teacher_grades').length,
+          campusTours: readCollectionData('campus_tours').length,
+          counselingBookings: readCollectionData('counseling_bookings').length,
+          attestationRequests: readCollectionData('attestation_requests').length,
+          lmsRecords: readCollectionData('lms_records').length,
+          libraryBooks: readCollectionData('library_catalog').length,
+          newsEvents: readCollectionData('news_events_catalog').length,
+          downloadsCatalog: readCollectionData('downloads_catalog').length,
+          campuses: readCollectionData('campuses_catalog').length,
+          calendarEvents: readCollectionData('calendar_catalog').length,
+          alumniStories: readCollectionData('alumni_catalog').length,
+          facultyDirectory: readCollectionData('faculty_directory_catalog').length
         }
       }
     });
   });
 
-  // REST API: Export Collection as CSV
+  // REST API: Export Any of the 33 Collections as CSV
   app.get('/api/export-csv/:collection', (req: Request, res: Response) => {
     const { collection } = req.params;
-    let data: any[] = [];
-    const filename = `${collection}_export_${Date.now()}.csv`;
-
-    switch (collection) {
-      case 'admissions':
-        data = loadCollection('admissions.json', INITIAL_ADMISSIONS);
-        break;
-      case 'treasury':
-        data = loadCollection('treasury.json', INITIAL_TREASURY);
-        break;
-      case 'contacts':
-        data = loadCollection('contacts.json', INITIAL_CONTACTS);
-        break;
-      case 'faculty':
-        data = loadCollection('faculty.json', INITIAL_FACULTY);
-        break;
-      case 'verifications':
-        data = loadCollection('verifications.json', INITIAL_VERIFICATIONS);
-        break;
-      case 'school_students':
-        data = loadCollection('school_students.json', INITIAL_SCHOOL_STUDENTS);
-        break;
-      case 'school_classes':
-        data = loadCollection('school_classes.json', SCHOOL_CLASSES_SEED);
-        break;
-      case 'world_subjects':
-        data = loadCollection('world_subjects.json', WORLD_SUBJECTS_SEED);
-        break;
-      case 'subject_enrollments':
-        data = loadCollection('subject_enrollments.json', INITIAL_SUBJECT_ENROLLMENTS);
-        break;
-      case 'custom_plans':
-        data = loadCollection('custom_plans.json', INITIAL_CUSTOM_PLANS);
-        break;
-      case 'degrees_catalog':
-        data = loadDegreesCatalog();
-        break;
-      case 'diplomas_catalog':
-        data = loadDiplomasCatalog();
-        break;
-      case 'audit_logs':
-        data = loadCollection('audit_logs.json', INITIAL_AUDIT_LOGS);
-        break;
-      case 'site_settings':
-        data = readCollectionData('site_settings');
-        break;
-      case 'feature_vault':
-        data = readCollectionData('feature_vault');
-        break;
-      default:
-        return res.status(400).send('Invalid collection name.');
+    const registry = getCollectionRegistry();
+    if (!registry[collection]) {
+      return res.status(400).send('Invalid collection name.');
     }
+    const data = readCollectionData(collection);
+    const filename = `${collection}_export_${Date.now()}.csv`;
 
     if (!data.length) {
       return res.status(200).send('No records found.');

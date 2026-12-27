@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PageId } from '../types';
 import { ALUMNI_STORIES } from '../data/academyData';
 import { Award, Globe, Building, ArrowRight, Sparkles, CheckCircle2, UserCheck } from 'lucide-react';
+import { apiClient } from '../utils/apiClient';
 
 interface AlumniPageProps {
   onNavigate: (page: PageId) => void;
@@ -9,6 +10,15 @@ interface AlumniPageProps {
 
 export const AlumniPage: React.FC<AlumniPageProps> = ({ onNavigate }) => {
   const [joinedDirectory, setJoinedDirectory] = useState(false);
+  const [alumniStories, setAlumniStories] = useState(ALUMNI_STORIES);
+
+  useEffect(() => {
+    apiClient.getAlumniStories()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) setAlumniStories(rows);
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="bg-slate-50 min-h-screen py-10 font-sans text-slate-900">
@@ -44,7 +54,7 @@ export const AlumniPage: React.FC<AlumniPageProps> = ({ onNavigate }) => {
 
         {/* Hall of Fame Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {ALUMNI_STORIES.map((alumnus) => (
+          {alumniStories.map((alumnus) => (
             <div
               key={alumnus.id}
               className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between"

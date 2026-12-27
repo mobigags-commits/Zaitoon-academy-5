@@ -79,17 +79,15 @@ export const VerificationPage: React.FC<VerificationPageProps> = ({ onNavigate }
     e.preventDefault();
     setIsSubmittingAttestation(true);
     try {
-      await apiClient.createContact({
-        name: attestationName || 'Credential Verification Requester',
-        email: attestationContact.includes('@') ? attestationContact : 'verification@applicant.edu',
-        phone: attestationContact,
-        subject: `Urgent Degree Verification Request: ${searchCode}`,
-        message: `Official Attestation Request for Roll/ID: ${searchCode}. Candidate Details: ${attestationNotes}`
+      await apiClient.createAttestation({
+        verificationCode: searchCode,
+        requesterName: attestationName || 'Credential Verification Requester',
+        contact: attestationContact,
+        notes: attestationNotes
       });
       setAttestationSubmitted(true);
     } catch (err) {
       console.error(err);
-      setAttestationSubmitted(true);
     } finally {
       setIsSubmittingAttestation(false);
     }

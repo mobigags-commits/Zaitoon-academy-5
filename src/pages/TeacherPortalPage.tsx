@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PageId, TeacherApplication, StudentGradeRecord, AttendanceRecord } from '../types';
 import {
   GraduationCap,
@@ -134,23 +134,38 @@ export const TeacherPortalPage: React.FC<TeacherPortalPageProps> = ({ onNavigate
   const [leaveTrackingId, setLeaveTrackingId] = useState('');
   const [isSubmittingLeave, setIsSubmittingLeave] = useState(false);
 
+  useEffect(() => {
+    apiClient.getTeacherGrades()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) setStudentGrades(rows);
+      })
+      .catch(() => {});
+    apiClient.getTeacherAttendance()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) {
+          const latestDate = rows[0].date;
+          setAttendanceList(rows.filter((r: any) => r.date === latestDate).slice(0, 12));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const handleLeaveSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmittingLeave(true);
     try {
-      const res = await apiClient.createContact({
-        name: `Faculty: ${selectedProfile === 'tariq' ? 'Dr. Muhammad Tariq Khan' : 'Dr. Fatima Zahra'}`,
-        email: 'faculty.leave@zra.edu.pk',
-        phone: '0344-7956085',
-        subject: `Faculty Leave Request: ${leaveType}`,
-        message: `Duration: ${leaveStartDate} to ${leaveEndDate} • Substitute Teacher: ${substituteTeacher} • Reason: ${leaveReason}`
+      const res = await apiClient.createTeacherLeave({
+        facultyName: selectedProfile === 'tariq' ? 'Dr. Muhammad Tariq Khan' : 'Dr. Fatima Zahra',
+        leaveType,
+        startDate: leaveStartDate,
+        endDate: leaveEndDate,
+        substituteTeacher,
+        reason: leaveReason
       });
-      setLeaveTrackingId(res?.data?.id || `ZRA-FAC-LV-${Math.floor(1000 + Math.random() * 9000)}`);
+      setLeaveTrackingId(res?.data?.id || `ZRA-FAC-LV-${Date.now().toString().slice(-4)}`);
       setLeaveSubmitted(true);
     } catch (err) {
       console.error(err);
-      setLeaveTrackingId(`ZRA-FAC-LV-${Math.floor(1000 + Math.random() * 9000)}`);
-      setLeaveSubmitted(true);
     } finally {
       setIsSubmittingLeave(false);
     }
@@ -1320,7 +1335,13 @@ export const TeacherPortalPage: React.FC<TeacherPortalPageProps> = ({ onNavigate
                   </select>
 
                   <button
-                    onClick={() => {
+                    onClick={async () => {
+                      try {
+                        const res = await apiClient.saveTeacherGrades(studentGrades);
+                        if (res?.data) setStudentGrades(res.data);
+                      } catch (err) {
+                        console.error(err);
+                      }
                       setGradesSavedMessage(true);
                       setTimeout(() => setGradesSavedMessage(false), 3500);
                     }}
@@ -1538,7 +1559,17 @@ export const TeacherPortalPage: React.FC<TeacherPortalPageProps> = ({ onNavigate
                   </button>
 
                   <button
-                    onClick={() => {
+                    onClick={async () => {
+                      try {
+                        await apiClient.saveTeacherAttendance({
+                          date: attendanceDate,
+                          lectureNo: attendanceLectureNo,
+                          topic: attendanceTopic,
+                          records: attendanceList
+                        });
+                      } catch (err) {
+                        console.error(err);
+                      }
                       setAttendanceSaved(true);
                       setTimeout(() => setAttendanceSaved(false), 3000);
                     }}

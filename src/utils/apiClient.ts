@@ -816,26 +816,224 @@ class ApiClient {
     return this.request<any>('/api/directory/links');
   }
 
-  // Export CSV Helper
-  getExportUrl(
-    collection:
-      | 'admissions'
-      | 'treasury'
-      | 'contacts'
-      | 'faculty'
-      | 'verifications'
-      | 'school_students'
-      | 'school_classes'
-      | 'world_subjects'
-      | 'subject_enrollments'
-      | 'custom_plans'
-      | 'degrees_catalog'
-      | 'diplomas_catalog'
-      | 'audit_logs'
-      | 'site_settings'
-      | 'feature_vault'
-  ) {
-    return `/api/export-csv/${collection}`;
+  // Auth Helpers
+  async getAuthStatus() {
+    return this.request<{ success: boolean; envPinConfigured: boolean; mode: string }>('/api/auth/status');
+  }
+
+  async verifyAdminToken(token: string) {
+    return this.request<{ success: boolean; valid: boolean; role?: string }>('/api/auth/verify', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+  }
+
+  async logoutAdmin() {
+    return this.request<{ success: boolean }>('/api/auth/logout', { method: 'POST' });
+  }
+
+  // Wallet Deposit & Withdraw Backend APIs
+  async getWallet() {
+    return this.request<{ success: boolean; balancePkr: number; openingBalancePkr: number; count: number; transactions: any[] }>('/api/wallet');
+  }
+
+  async depositWallet(payload: { amountPkr: number; method: string; accountTitle: string; accountNumber: string; purpose: string; transactionId: string }) {
+    return this.request<{ success: boolean; data: any; balancePkr: number; transactions: any[] }>('/api/wallet/deposit', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async withdrawWallet(payload: { amountPkr: number; method: string; accountTitle: string; accountNumber: string; purpose: string; studentRollNo?: string }) {
+    return this.request<{ success: boolean; data: any; balancePkr: number; transactions: any[] }>('/api/wallet/withdraw', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async resetWallet() {
+    return this.request<{ success: boolean; balancePkr: number; transactions: any[] }>('/api/wallet/reset', {
+      method: 'POST'
+    });
+  }
+
+  // App License Activation Backend APIs
+  async getAppLicenses() {
+    return this.request<{ success: boolean; count: number; data: any[] }>('/api/app-licenses');
+  }
+
+  async activateAppLicense(payload: { method: string; senderDetail: string }) {
+    return this.request<{ success: boolean; data: any }>('/api/app-licenses/activate', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  // Teacher Leaves, Attendance & Grades Backend APIs
+  async getTeacherLeaves() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/teacher-leaves');
+    return res.data || [];
+  }
+
+  async createTeacherLeave(payload: { facultyName: string; leaveType: string; startDate: string; endDate: string; substituteTeacher: string; reason: string }) {
+    return this.request<{ success: boolean; data: any }>('/api/teacher-leaves', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async getTeacherAttendance() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/teacher-attendance');
+    return res.data || [];
+  }
+
+  async saveTeacherAttendance(payload: { date: string; lectureNo: string; topic: string; records: any[] }) {
+    return this.request<{ success: boolean; count: number; data: any[] }>('/api/teacher-attendance', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async getTeacherGrades() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/teacher-grades');
+    return res.data || [];
+  }
+
+  async saveTeacherGrades(grades: any[]) {
+    return this.request<{ success: boolean; count: number; data: any[] }>('/api/teacher-grades', {
+      method: 'PUT',
+      body: JSON.stringify({ grades })
+    });
+  }
+
+  // Campus Tours, Counseling, Attestations & LMS Backend APIs
+  async getCampusTours() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/campus-tours');
+    return res.data || [];
+  }
+
+  async createCampusTour(payload: { visitorName: string; visitorPhone: string; campus: string; preferredDate: string; guestsCount: number }) {
+    return this.request<{ success: boolean; data: any }>('/api/campus-tours', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async getCounselingBookings() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/counseling-bookings');
+    return res.data || [];
+  }
+
+  async createCounselingBooking(payload: { name: string; phone: string; currentEducation: string; preferredMode: string }) {
+    return this.request<{ success: boolean; data: any }>('/api/counseling-bookings', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async getAttestations() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/attestations');
+    return res.data || [];
+  }
+
+  async createAttestation(payload: { verificationCode: string; requesterName: string; contact: string; notes: string }) {
+    return this.request<{ success: boolean; data: any }>('/api/attestations', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async getLmsRecords(roll?: string) {
+    const qs = roll ? `?roll=${encodeURIComponent(roll)}` : '';
+    const res = await this.request<{ success: boolean; data: any[] }>(`/api/lms-records${qs}`);
+    return res.data || [];
+  }
+
+  async createLmsRecord(payload: { studentRoll?: string; studentName?: string; courseTitle?: string; itemType?: string; title: string; notes?: string; status?: string }) {
+    return this.request<{ success: boolean; data: any }>('/api/lms-records', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  // Persistent CMS Content Catalogs
+  async getDownloadsCatalog() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/downloads');
+    return res.data || [];
+  }
+
+  async trackDocumentDownload(id: string) {
+    return this.request<{ success: boolean; data: any }>(`/api/downloads/${encodeURIComponent(id)}/download`, { method: 'POST' });
+  }
+
+  getDocumentFileUrl(id: string) {
+    return `/api/downloads/${encodeURIComponent(id)}/file`;
+  }
+
+  async getLibraryBooks() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/library');
+    return res.data || [];
+  }
+
+  async trackLibraryDownload(id: string) {
+    return this.request<{ success: boolean; data: any }>(`/api/library/${encodeURIComponent(id)}/download`, { method: 'POST' });
+  }
+
+  async getNewsEvents() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/news-events');
+    return res.data || [];
+  }
+
+  async getCampuses() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/campuses');
+    return res.data || [];
+  }
+
+  async getCalendarEvents() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/calendar');
+    return res.data || [];
+  }
+
+  async getAlumniStories() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/alumni');
+    return res.data || [];
+  }
+
+  async getFacultyDirectory() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/faculty-directory');
+    return res.data || [];
+  }
+
+  // Google Ecosystem & User Preferences
+  async getGoogleEcosystem() {
+    const res = await this.request<{ success: boolean; data: any }>('/api/google-ecosystem');
+    return res.data;
+  }
+
+  async updateGoogleEcosystem(payload: { publisherId?: string; googleAdsId?: string; activeDomainId?: number }) {
+    const res = await this.request<{ success: boolean; data: any }>('/api/google-ecosystem', {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+    return res.data;
+  }
+
+  async getPreferences() {
+    const res = await this.request<{ success: boolean; data: any }>('/api/preferences');
+    return res.data;
+  }
+
+  async updatePreferences(payload: { theme?: string; cookieConsent?: string; adConsent?: boolean; analyticsConsent?: boolean }) {
+    const res = await this.request<{ success: boolean; data: any }>('/api/preferences', {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+    return res.data;
+  }
+
+  // Export CSV Helper (supports all 33 collections)
+  getExportUrl(collection: string) {
+    return `/api/export-csv/${encodeURIComponent(collection)}`;
   }
 }
 

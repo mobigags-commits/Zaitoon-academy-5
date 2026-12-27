@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PageId } from '../types';
 import { FACULTY_MEMBERS } from '../data/academyData';
 import { Users, Mail, BookOpen, Award, Globe, Search, Send, CheckCircle2, GraduationCap } from 'lucide-react';
+import { apiClient } from '../utils/apiClient';
 
 interface FacultyPageProps {
   onNavigate: (page: PageId) => void;
@@ -10,8 +11,17 @@ interface FacultyPageProps {
 export const FacultyPage: React.FC<FacultyPageProps> = ({ onNavigate }) => {
   const [facultySearch, setFacultySearch] = useState('');
   const [messageSentId, setMessageSentId] = useState<string | null>(null);
+  const [facultyList, setFacultyList] = useState(FACULTY_MEMBERS);
 
-  const filteredFaculty = FACULTY_MEMBERS.filter(
+  useEffect(() => {
+    apiClient.getFacultyDirectory()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) setFacultyList(rows);
+      })
+      .catch(() => {});
+  }, []);
+
+  const filteredFaculty = facultyList.filter(
     f =>
       f.name.toLowerCase().includes(facultySearch.toLowerCase()) ||
       f.department.toLowerCase().includes(facultySearch.toLowerCase()) ||

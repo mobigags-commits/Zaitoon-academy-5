@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PageId } from '../types';
 import { ACADEMIC_CALENDAR_DATES } from '../data/academyData';
 import { Calendar, Clock, Download, CheckCircle2, AlertCircle, Bell, ArrowRight } from 'lucide-react';
+import { apiClient } from '../utils/apiClient';
 
 interface AcademicCalendarPageProps {
   onNavigate: (page: PageId) => void;
@@ -10,10 +11,19 @@ interface AcademicCalendarPageProps {
 export const AcademicCalendarPage: React.FC<AcademicCalendarPageProps> = ({ onNavigate }) => {
   const [selectedTerm, setSelectedTerm] = useState<string>('All');
   const [remindedItem, setRemindedItem] = useState<string | null>(null);
+  const [calendarDates, setCalendarDates] = useState(ACADEMIC_CALENDAR_DATES);
+
+  useEffect(() => {
+    apiClient.getCalendarEvents()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) setCalendarDates(rows);
+      })
+      .catch(() => {});
+  }, []);
 
   const terms = ['All', 'Fall Semester 2026', 'Spring Semester 2027', 'Annual 2027'];
 
-  const filteredEvents = ACADEMIC_CALENDAR_DATES.filter(
+  const filteredEvents = calendarDates.filter(
     e => selectedTerm === 'All' || e.term === selectedTerm
   );
 

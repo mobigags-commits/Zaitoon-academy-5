@@ -1,0 +1,13 @@
+[
+  {
+    "id": "ZRA-FAC-LV-2026-001",
+    "facultyName": "Dr. Muhammad Tariq Khan",
+    "leaveType": "Academic / Conference Duty Leave",
+    "startDate": "2026-10-20",
+    "endDate": "2026-10-22",
+    "substituteTeacher": "Dr. Fatima Zahra (Associate Prof)",
+    "reason": "Keynote presentation at IEEE International AI Symposium on Foundation Models",
+    "status": "Approved",
+    "createdAt": "2026-10-10T09:00:00.000Z"
+  }
+]

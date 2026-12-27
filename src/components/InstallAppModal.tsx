@@ -83,7 +83,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
     setTimeout(() => setCopiedKey(null), 2500);
   };
 
-  const handleVerifyPayment = (e: React.FormEvent) => {
+  const handleVerifyPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setVerificationError('');
 
@@ -94,35 +94,25 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
     }
 
     setIsVerifying(true);
-    const generatedPassId = `ZRA-APP100-${Math.random().toString(36).substring(2, 7).toUpperCase()}-${Date.now().toString().slice(-4)}`;
-
-    // Save to permanent Treasury database
-    apiClient.createTransaction({
-      id: generatedPassId,
-      type: 'deposit',
-      amount: 100,
-      gateway: selectedMethod === 'jazzcash' ? 'JazzCash Direct (0344-7956085)' : selectedMethod === 'easypaisa' ? 'EasyPaisa Wallet (0344-7956085)' : 'Raast Instant Pay (03447956085)',
-      accountTitle: 'PWA App Installation Licensee',
-      accountNumber: cleanInput,
-      referenceNumber: cleanInput.toUpperCase(),
-      studentName: 'App User',
-      date: new Date().toLocaleString(),
-      status: 'Completed',
-      notes: `ZRA Mobile App Download License (Rs. 100) • Verified TID: ${cleanInput.toUpperCase()}`,
-      purpose: 'Mobile App Download License'
-    }).catch(console.error);
-
-    setTimeout(() => {
+    try {
+      const res = await apiClient.activateAppLicense({
+        method: selectedMethod,
+        senderDetail: cleanInput
+      });
+      const passId = res?.data?.passId || `ZRA-APP100-${Date.now().toString().slice(-6)}`;
       localStorage.setItem('zra_app_license_paid', 'true');
       localStorage.setItem('zra_app_license_txid', cleanInput.toUpperCase());
-      localStorage.setItem('zra_app_license_pass', generatedPassId);
-      localStorage.setItem('zra_app_license_date', new Date().toISOString());
+      localStorage.setItem('zra_app_license_pass', passId);
+      localStorage.setItem('zra_app_license_date', res?.data?.activatedAt || new Date().toISOString());
 
       setIsLicensePaid(true);
       setLicenseTxId(cleanInput.toUpperCase());
-      setIsVerifying(false);
       setActiveTab('auto');
-    }, 1000);
+    } catch (err: any) {
+      setVerificationError(err?.message || 'License activation failed. Please try again.');
+    } finally {
+      setIsVerifying(false);
+    }
   };
 
   const handleInstallClick = async () => {

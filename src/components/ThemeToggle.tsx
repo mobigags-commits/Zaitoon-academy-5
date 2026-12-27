@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Sun, Moon, Sparkles } from 'lucide-react';
+import { apiClient } from '../utils/apiClient';
 
 export type SiteTheme = 'dark' | 'light' | 'crimson';
 
@@ -39,9 +40,9 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '', varian
   }, [theme]);
 
   const cycleTheme = () => {
-    if (theme === 'dark') setTheme('light');
-    else if (theme === 'light') setTheme('crimson');
-    else setTheme('dark');
+    const next: SiteTheme = theme === 'dark' ? 'light' : theme === 'light' ? 'crimson' : 'dark';
+    setTheme(next);
+    apiClient.updatePreferences({ theme: next }).catch(() => {});
   };
 
   const getThemeLabel = () => {

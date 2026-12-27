@@ -147,6 +147,14 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
     a.remove();
     URL.revokeObjectURL(url);
     setDownloadNotice('Lecture notes downloaded!');
+    apiClient.createLmsRecord({
+      studentRoll: studentPlan?.rollNumber || 'GUEST',
+      studentName: studentPlan?.studentName || 'LMS Student',
+      courseTitle: 'Active LMS Course',
+      itemType: 'lecture_download',
+      title: `Lecture Slides: ${activeLectureTitle}`,
+      status: 'Completed'
+    }).catch(() => {});
     setTimeout(() => setDownloadNotice(null), 3000);
   };
 
@@ -170,6 +178,14 @@ export const LMSPortalPage: React.FC<LMSPortalPageProps> = ({ onNavigate }) => {
     a.remove();
     URL.revokeObjectURL(url);
     setDownloadNotice('Jupyter Notebook (.ipynb) downloaded!');
+    apiClient.createLmsRecord({
+      studentRoll: studentPlan?.rollNumber || 'GUEST',
+      studentName: studentPlan?.studentName || 'LMS Student',
+      courseTitle: 'Active LMS Course',
+      itemType: 'notebook_download',
+      title: `Jupyter Notebook: ${activeLectureTitle}`,
+      status: 'Completed'
+    }).catch(() => {});
     setTimeout(() => setDownloadNotice(null), 3000);
   };
 

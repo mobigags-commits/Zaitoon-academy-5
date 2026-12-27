@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PageId, LibraryBook } from '../types';
 import { LIBRARY_BOOKS } from '../data/academyData';
 import { BookOpen, Search, Download, FileText, CheckCircle2, Bookmark, Eye, Sparkles } from 'lucide-react';
+import { apiClient } from '../utils/apiClient';
 
 interface LibraryPageProps {
   onNavigate: (page: PageId) => void;
@@ -11,10 +12,19 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onNavigate }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState<string>('All');
   const [downloadedBookId, setDownloadedBookId] = useState<string | null>(null);
+  const [books, setBooks] = useState<LibraryBook[]>(LIBRARY_BOOKS);
+
+  useEffect(() => {
+    apiClient.getLibraryBooks()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) setBooks(rows);
+      })
+      .catch(() => {});
+  }, []);
 
   const types = ['All', 'E-Book', 'Research Paper', 'Lecture Notes', 'Past Paper'];
 
-  const filteredBooks = LIBRARY_BOOKS.filter((b) => {
+  const filteredBooks = books.filter((b) => {
     const matchSearch =
       b.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       b.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -25,6 +35,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onNavigate }) => {
   });
 
   const handleDownload = (bk: LibraryBook) => {
+    apiClient.trackLibraryDownload(String(bk.id)).catch(() => {});
     const safeName = bk.title.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
     const content = `====================================================================
 ZAITOON ROOTS ACADEMY — CENTRAL DIGITAL E-LIBRARY & ARCHIVE
