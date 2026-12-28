@@ -475,6 +475,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenInstallModal, 
             <span>•</span>
             <a href="/api/search?q=ai" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:underline">Search API</a>
             <span>•</span>
+            <a href="/api/data-saving/status" target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">Data Matrix API</a>
+            <span>•</span>
             <a href="/api/health" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">HTTPS/DB Health</a>
             {onOpenInstallModal && (
               <>

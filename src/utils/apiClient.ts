@@ -999,6 +999,107 @@ class ApiClient {
     return res.data || [];
   }
 
+  async createAlumni(payload: {
+    name: string;
+    degree: string;
+    batch?: string;
+    currentRole?: string;
+    company?: string;
+    country?: string;
+    testimonial?: string;
+    image?: string;
+  }) {
+    return this.request<{ success: boolean; data: any }>('/api/alumni', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async getCalendarReminders() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/calendar-reminders');
+    return res.data || [];
+  }
+
+  async saveCalendarReminder(payload: { eventTitle: string; date?: string; term?: string; email?: string }) {
+    return this.request<{ success: boolean; alreadyExists?: boolean; data: any }>('/api/calendar-reminders', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async deleteCalendarReminder(id: string) {
+    return this.request<{ success: boolean; message?: string }>(`/api/calendar-reminders/${encodeURIComponent(id)}`, {
+      method: 'DELETE'
+    });
+  }
+
+  async getFacultyMessages() {
+    const res = await this.request<{ success: boolean; data: any[] }>('/api/faculty-messages');
+    return res.data || [];
+  }
+
+  async sendFacultyMessage(payload: {
+    facultyId: string;
+    facultyName: string;
+    senderName?: string;
+    senderEmail?: string;
+    message: string;
+  }) {
+    return this.request<{ success: boolean; data: any }>('/api/faculty-messages', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async getCustomPlanDraft() {
+    const res = await this.request<{ success: boolean; data: any }>('/api/custom-plan-draft');
+    return res.data;
+  }
+
+  async saveCustomPlanDraft(draft: {
+    degreeIds: string[];
+    customDegrees: string[];
+    diplomaIds: string[];
+    customDiplomas: string[];
+    courseIds: string[];
+    customCourses: string[];
+    subjectIds: string[];
+    customSubjects: string[];
+  }) {
+    return this.request<{ success: boolean; data: any }>('/api/custom-plan-draft', {
+      method: 'PUT',
+      body: JSON.stringify(draft)
+    });
+  }
+
+  async clearCustomPlanDraft() {
+    return this.request<{ success: boolean; data: any }>('/api/custom-plan-draft', {
+      method: 'DELETE'
+    });
+  }
+
+  async getDataSavingStatus() {
+    return this.request<{
+      success: boolean;
+      httpsReady: boolean;
+      totalCollections: number;
+      totalRecords: number;
+      totalBackups: number;
+      latestBackupAt: string | null;
+      totalRegisteredRoutes: number;
+      storageEngine: string;
+      collections: Array<{
+        key: string;
+        label: string;
+        file: string;
+        recordsCount: number;
+        persistedOnServer: boolean;
+        csvExportUrl: string;
+        jsonExportUrl: string;
+      }>;
+    }>('/api/data-saving/status');
+  }
+
   async getFacultyDirectory() {
     const res = await this.request<{ success: boolean; data: any[] }>('/api/faculty-directory');
     return res.data || [];
@@ -1031,7 +1132,7 @@ class ApiClient {
     return res.data;
   }
 
-  // Export CSV Helper (supports all 33 collections)
+  // Export CSV Helper (supports all 36 collections)
   getExportUrl(collection: string) {
     return `/api/export-csv/${encodeURIComponent(collection)}`;
   }

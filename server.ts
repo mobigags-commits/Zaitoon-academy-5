@@ -856,6 +856,23 @@ const INITIAL_USER_PREFERENCES = [
   }
 ];
 
+const INITIAL_CALENDAR_REMINDERS: any[] = [];
+const INITIAL_FACULTY_MESSAGES: any[] = [];
+const INITIAL_CUSTOM_PLAN_DRAFTS = [
+  {
+    id: 'active-draft',
+    degreeIds: [] as string[],
+    customDegrees: [] as string[],
+    diplomaIds: [] as string[],
+    customDiplomas: [] as string[],
+    courseIds: [] as string[],
+    customCourses: [] as string[],
+    subjectIds: [] as string[],
+    customSubjects: [] as string[],
+    updatedAt: new Date().toISOString()
+  }
+];
+
 function escapeHtml(value: any): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -920,7 +937,10 @@ const COLLECTION_PRIMARY_KEYS: Record<string, string> = {
   downloads_catalog: 'id',
   faculty_directory_catalog: 'id',
   google_ecosystem: 'id',
-  user_preferences: 'id'
+  user_preferences: 'id',
+  calendar_reminders: 'id',
+  faculty_messages: 'id',
+  custom_plan_drafts: 'id'
 };
 
 const ALLOWED_BROWSER_KEYS = new Set([
@@ -1005,7 +1025,10 @@ function getCollectionRegistry() {
     downloads_catalog: { file: 'downloads_catalog.json', seed: INITIAL_DOWNLOADS_CATALOG, label: 'Official Downloads Hub' },
     faculty_directory_catalog: { file: 'faculty_directory_catalog.json', seed: FACULTY_MEMBERS as any[], label: 'Public PhD Faculty Profiles' },
     google_ecosystem: { file: 'google_ecosystem.json', seed: INITIAL_GOOGLE_ECOSYSTEM, label: 'Google AdSense & Ads Config' },
-    user_preferences: { file: 'user_preferences.json', seed: INITIAL_USER_PREFERENCES, label: 'Theme & Cookie Preferences' }
+    user_preferences: { file: 'user_preferences.json', seed: INITIAL_USER_PREFERENCES, label: 'Theme & Cookie Preferences' },
+    calendar_reminders: { file: 'calendar_reminders.json', seed: INITIAL_CALENDAR_REMINDERS, label: 'Academic Calendar Reminders' },
+    faculty_messages: { file: 'faculty_messages.json', seed: INITIAL_FACULTY_MESSAGES, label: 'Faculty Direct Messages' },
+    custom_plan_drafts: { file: 'custom_plan_drafts.json', seed: INITIAL_CUSTOM_PLAN_DRAFTS, label: 'Custom Plan Builder Drafts' }
   } as Record<string, { file: string; seed: any[]; label: string }>;
 }
 
@@ -3037,22 +3060,34 @@ async function startServer() {
     res.json({ success: true, count: list.length, data: list });
   });
   app.post('/api/alumni', (req: Request, res: Response) => {
-    const { name, program, batch, role, company, country, quote } = req.body || {};
-    if (!name || !program) return res.status(400).json({ success: false, message: 'Alumni name and program are required.' });
+    const { name, program, degree, batch, role, currentRole, company, country, quote, testimonial, image } = req.body || {};
+    const finalName = String(name || '').trim();
+    const finalDegree = String(degree || program || '').trim();
+    if (!finalName || !finalDegree) return res.status(400).json({ success: false, message: 'Alumni name and degree/program are required.' });
+    const finalRole = String(currentRole || role || 'Alumni Scholar').trim();
+    const finalTestimonial = String(testimonial || quote || 'Proud graduate of Zaitoon Roots Academy.').trim();
+    const safeImage =
+      typeof image === 'string' && /^https?:\/\//i.test(image.trim())
+        ? image.trim()
+        : `https://ui-avatars.com/api/?name=${encodeURIComponent(finalName)}&background=b45309&color=ffffff&size=400&bold=true`;
     const list = loadCollection<any>('alumni_catalog.json', ALUMNI_STORIES as any[]);
     const item = {
       id: `alum-${Date.now()}`,
-      name: String(name).trim(),
-      program: String(program).trim(),
+      name: finalName,
+      degree: finalDegree,
+      program: finalDegree,
       batch: String(batch || '2025').trim(),
-      role: String(role || 'Senior Specialist').trim(),
+      currentRole: finalRole,
+      role: finalRole,
       company: String(company || 'Global Partner').trim(),
       country: String(country || 'Pakistan').trim(),
-      quote: String(quote || '').trim()
+      testimonial: finalTestimonial,
+      quote: finalTestimonial,
+      image: safeImage
     };
     list.unshift(item);
     saveCollection('alumni_catalog.json', list);
-    appendAuditLog('Alumni Story Added', 'Alumni', `Added: ${item.name}`);
+    appendAuditLog('Alumni Registered', 'Alumni', `Registered alumnus: ${item.name} (${item.degree})`);
     res.status(201).json({ success: true, data: item });
   });
   app.put('/api/alumni/:id', (req: Request, res: Response) => {
@@ -4078,6 +4113,134 @@ async function startServer() {
     });
   });
 
+  // ================= CALENDAR REMINDERS, FACULTY MESSAGES & CUSTOM PLAN DRAFT APIs =================
+  app.get('/api/calendar-reminders', (_req: Request, res: Response) => {
+    const list = loadCollection<any>('calendar_reminders.json', INITIAL_CALENDAR_REMINDERS);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/calendar-reminders', (req: Request, res: Response) => {
+    const { eventTitle, date, term, email } = req.body || {};
+    if (!eventTitle || !String(eventTitle).trim()) {
+      return res.status(400).json({ success: false, message: 'Event title is required.' });
+    }
+    const list = loadCollection<any>('calendar_reminders.json', INITIAL_CALENDAR_REMINDERS);
+    const existing = list.find((r: any) => String(r.eventTitle).toLowerCase() === String(eventTitle).trim().toLowerCase());
+    if (existing) return res.json({ success: true, alreadyExists: true, data: existing });
+    const item = {
+      id: `rem-${Date.now()}`,
+      eventTitle: String(eventTitle).trim(),
+      date: String(date || '').trim(),
+      term: String(term || 'Session 2026-27').trim(),
+      email: String(email || '').trim(),
+      createdAt: new Date().toISOString()
+    };
+    list.unshift(item);
+    saveCollection('calendar_reminders.json', list);
+    appendAuditLog('Calendar Reminder Saved', 'Calendar', `Saved reminder: ${item.eventTitle}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.delete('/api/calendar-reminders/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('calendar_reminders.json', INITIAL_CALENDAR_REMINDERS);
+    const filtered = list.filter((r: any) => String(r.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Reminder not found.' });
+    saveCollection('calendar_reminders.json', filtered);
+    res.json({ success: true, message: 'Reminder removed.' });
+  });
+
+  app.get('/api/faculty-messages', (_req: Request, res: Response) => {
+    const list = loadCollection<any>('faculty_messages.json', INITIAL_FACULTY_MESSAGES);
+    res.json({ success: true, count: list.length, data: list });
+  });
+  app.post('/api/faculty-messages', (req: Request, res: Response) => {
+    const { facultyId, facultyName, senderName, senderEmail, message } = req.body || {};
+    if (!facultyId || !message || !String(message).trim()) {
+      return res.status(400).json({ success: false, message: 'Faculty ID and message are required.' });
+    }
+    const list = loadCollection<any>('faculty_messages.json', INITIAL_FACULTY_MESSAGES);
+    const item = {
+      id: `fmsg-${Date.now()}`,
+      facultyId: String(facultyId).trim(),
+      facultyName: String(facultyName || 'Faculty Member').trim(),
+      senderName: String(senderName || 'Prospective Student').trim(),
+      senderEmail: String(senderEmail || '').trim(),
+      message: String(message).trim(),
+      status: 'Delivered to Faculty Desk',
+      createdAt: new Date().toISOString()
+    };
+    list.unshift(item);
+    saveCollection('faculty_messages.json', list);
+    appendAuditLog('Faculty Message Sent', 'Faculty', `Message sent to ${item.facultyName}`);
+    res.status(201).json({ success: true, data: item });
+  });
+  app.delete('/api/faculty-messages/:id', (req: Request, res: Response) => {
+    const list = loadCollection<any>('faculty_messages.json', INITIAL_FACULTY_MESSAGES);
+    const filtered = list.filter((m: any) => String(m.id) !== req.params.id);
+    if (filtered.length === list.length) return res.status(404).json({ success: false, message: 'Message not found.' });
+    saveCollection('faculty_messages.json', filtered);
+    res.json({ success: true, message: 'Faculty message deleted.' });
+  });
+
+  app.get('/api/custom-plan-draft', (_req: Request, res: Response) => {
+    const rows = loadCollection<any>('custom_plan_drafts.json', INITIAL_CUSTOM_PLAN_DRAFTS);
+    res.json({ success: true, data: rows[0] || INITIAL_CUSTOM_PLAN_DRAFTS[0] });
+  });
+  app.put('/api/custom-plan-draft', (req: Request, res: Response) => {
+    const body = req.body || {};
+    const toStrArr = (v: any) => (Array.isArray(v) ? Array.from(new Set(v.map((x) => String(x || '').trim()).filter(Boolean))) : []);
+    const next = {
+      id: 'active-draft',
+      degreeIds: toStrArr(body.degreeIds),
+      customDegrees: toStrArr(body.customDegrees),
+      diplomaIds: toStrArr(body.diplomaIds),
+      customDiplomas: toStrArr(body.customDiplomas),
+      courseIds: toStrArr(body.courseIds),
+      customCourses: toStrArr(body.customCourses),
+      subjectIds: toStrArr(body.subjectIds),
+      customSubjects: toStrArr(body.customSubjects),
+      updatedAt: new Date().toISOString()
+    };
+    saveCollection('custom_plan_drafts.json', [next]);
+    res.json({ success: true, data: next });
+  });
+  app.delete('/api/custom-plan-draft', (_req: Request, res: Response) => {
+    const empty = { ...INITIAL_CUSTOM_PLAN_DRAFTS[0], updatedAt: new Date().toISOString() };
+    saveCollection('custom_plan_drafts.json', [empty]);
+    res.json({ success: true, data: empty });
+  });
+
+  // Unified Data Saving Matrix across ALL 36 Collections
+  app.get('/api/data-saving/status', (req: Request, res: Response) => {
+    const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https');
+    const host = String(req.headers.host || 'zaitoon-academy-5.vercel.app');
+    const baseUrl = `${proto}://${host}`;
+    const registry = getCollectionRegistry();
+    const backups = listDatabaseBackups();
+    const collections = Object.entries(registry).map(([key, cfg]) => {
+      const records = readCollectionData(key);
+      return {
+        key,
+        label: cfg.label,
+        file: cfg.file,
+        recordsCount: records.length,
+        persistedOnServer: true,
+        csvExportUrl: `${baseUrl}/api/export-csv/${key}`,
+        jsonExportUrl: `${baseUrl}/api/backups/export-json/${key}`
+      };
+    });
+    const totalRecords = collections.reduce((sum, c) => sum + c.recordsCount, 0);
+    res.json({
+      success: true,
+      httpsReady: true,
+      totalCollections: collections.length,
+      totalRecords,
+      totalBackups: backups.length,
+      latestBackupAt: backups[0]?.createdAt || null,
+      totalRegisteredRoutes: getRegisteredApiRouteCount(),
+      storageEngine: 'Atomic File-Backed JSON DB + SHA-256 Snapshot Vault',
+      collections
+    });
+  });
+
   app.get('/api/directory/links', (req: Request, res: Response) => {
     const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https');
     const host = String(req.headers.host || 'zaitoon-academy-5.vercel.app');
@@ -4137,7 +4300,8 @@ async function startServer() {
     const apis = [
       // System & HTTPS
       { group: 'System & HTTPS', method: 'GET', path: '/api/health', description: 'Live server, HTTPS, DB & backup health check' },
-      { group: 'System & HTTPS', method: 'GET', path: '/api/stats', description: 'Aggregate statistics across all 33 collections' },
+      { group: 'System & HTTPS', method: 'GET', path: '/api/stats', description: 'Aggregate statistics across all 36 collections' },
+      { group: 'System & HTTPS', method: 'GET', path: '/api/data-saving/status', description: 'Complete data-saving matrix across all 36 collections' },
       { group: 'System & HTTPS', method: 'GET', path: '/api/security-status', description: 'HTTPS, HSTS, headers & backup status' },
       { group: 'System & HTTPS', method: 'GET', path: '/api/directory/links', description: 'Complete pages, SEO & API directory JSON' },
       { group: 'System & HTTPS', method: 'GET', path: '/api/openapi.json', description: 'OpenAPI 3.0 specification for all APIs' },
@@ -4188,7 +4352,10 @@ async function startServer() {
       // Settings, Ecosystem, Preferences & Backups
       { group: 'Settings & Backups', method: 'GET/PUT', path: '/api/google-ecosystem', description: 'Persistent Google AdSense & Ads configuration' },
       { group: 'Settings & Backups', method: 'GET/PUT', path: '/api/preferences', description: 'Persistent theme & cookie consent preferences' },
-      { group: 'Settings & Backups', method: 'GET', path: '/api/backups', description: 'List server backups, config & all 33 collections metadata' },
+      { group: 'Settings & Backups', method: 'GET/PUT/DELETE', path: '/api/custom-plan-draft', description: 'Persistent custom plan builder draft storage' },
+      { group: 'Settings & Backups', method: 'GET/POST/DELETE', path: '/api/calendar-reminders', description: 'Saved academic calendar event reminders' },
+      { group: 'Settings & Backups', method: 'GET/POST/DELETE', path: '/api/faculty-messages', description: 'Saved direct messages sent to faculty members' },
+      { group: 'Settings & Backups', method: 'GET', path: '/api/backups', description: 'List server backups, config & all 36 collections metadata' },
       { group: 'Settings & Backups', method: 'GET/PUT', path: '/api/backups/config', description: 'Read or update auto-backup schedule & retention' },
       { group: 'Settings & Backups', method: 'POST', path: '/api/backups/create', description: 'Create full master or selective SHA-256 backup' },
       { group: 'Settings & Backups', method: 'GET', path: '/api/backups/snapshot', description: 'Download live full JSON master snapshot' },
@@ -4203,7 +4370,7 @@ async function startServer() {
       { group: 'Settings & Backups', method: 'GET', path: '/api/feature-vault/latest', description: 'Latest saved client feature vault snapshot' },
       { group: 'Settings & Backups', method: 'POST', path: '/api/feature-vault/sync', description: 'Sync browser feature settings to server vault' },
       // Exports
-      { group: 'Exports', method: 'GET', path: '/api/export-csv/degrees_catalog', description: 'Export any of the 33 collections as UTF-8 CSV' }
+      { group: 'Exports', method: 'GET', path: '/api/export-csv/degrees_catalog', description: 'Export any of the 36 collections as UTF-8 CSV' }
     ].map((a) => ({ ...a, url: `${baseUrl}${a.path}` }));
 
     res.json({
@@ -4292,14 +4459,20 @@ async function startServer() {
       '/api/site-settings': { get: { summary: 'Get persistent site settings', tags: ['Settings'] }, put: { summary: 'Update site settings', tags: ['Settings'] } },
       '/api/feature-vault/latest': { get: { summary: 'Get latest client feature vault snapshot', tags: ['Vault'] } },
       '/api/feature-vault/sync': { post: { summary: 'Sync browser feature keys to vault', tags: ['Vault'] } },
-      '/api/export-csv/{collection}': { get: { summary: 'Export any of the 33 collections as UTF-8 CSV', tags: ['Exports'] } }
+      '/api/data-saving/status': { get: { summary: 'Live persistence matrix for all 36 collections', tags: ['System'] } },
+      '/api/calendar-reminders': { get: { summary: 'List saved calendar reminders', tags: ['Calendar'] }, post: { summary: 'Save event reminder', tags: ['Calendar'] } },
+      '/api/calendar-reminders/{id}': { delete: { summary: 'Remove calendar reminder', tags: ['Calendar'] } },
+      '/api/faculty-messages': { get: { summary: 'List messages sent to faculty', tags: ['Faculty'] }, post: { summary: 'Send & save faculty message', tags: ['Faculty'] } },
+      '/api/faculty-messages/{id}': { delete: { summary: 'Delete faculty message', tags: ['Faculty'] } },
+      '/api/custom-plan-draft': { get: { summary: 'Get active custom plan draft', tags: ['Custom Plans'] }, put: { summary: 'Save custom plan draft', tags: ['Custom Plans'] }, delete: { summary: 'Clear custom plan draft', tags: ['Custom Plans'] } },
+      '/api/export-csv/{collection}': { get: { summary: 'Export any of the 36 collections as UTF-8 CSV', tags: ['Exports'] } }
     };
     res.json({
       openapi: '3.0.3',
       info: {
         title: 'Zaitoon Roots Academy Full-Stack API',
-        version: '4.0.0',
-        description: 'Complete HTTPS-ready REST API with 33 persistent atomic JSON collections covering every page, form, portal, wallet, license, CMS catalog, backup vault, and setting.'
+        version: '4.1.0',
+        description: 'Complete HTTPS-ready REST API with 36 persistent atomic JSON collections covering every page, button, draft, reminder, message, form, portal, wallet, license, CMS catalog, backup vault, and setting.'
       },
       servers: [{ url: serverUrl }],
       paths
@@ -4414,7 +4587,7 @@ async function startServer() {
     });
   });
 
-  // REST API: Export Any of the 33 Collections as CSV
+  // REST API: Export Any of the 36 Collections as CSV
   app.get('/api/export-csv/:collection', (req: Request, res: Response) => {
     const { collection } = req.params;
     const registry = getCollectionRegistry();
@@ -4425,7 +4598,9 @@ async function startServer() {
     const filename = `${collection}_export_${Date.now()}.csv`;
 
     if (!data.length) {
-      return res.status(200).send('No records found.');
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      return res.status(200).send('');
     }
 
     // Collect union of all keys across all records so optional fields are never dropped
@@ -4445,8 +4620,10 @@ async function startServer() {
             let val = row[fieldName];
             if (val === undefined || val === null) val = '';
             if (typeof val === 'object') val = JSON.stringify(val);
-            val = String(val).replace(/"/g, '""');
-            return `"${val}"`;
+            let safe = String(val);
+            if (/^[=+\-@\t\r]/.test(safe)) safe = `'${safe}`;
+            safe = safe.replace(/"/g, '""');
+            return `"${safe}"`;
           })
           .join(',')
       )

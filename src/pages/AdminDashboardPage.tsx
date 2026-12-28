@@ -2645,7 +2645,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                   </span>
                 </h4>
                 <p className="text-slate-400 leading-relaxed">
-                  Create permanent server-side backups covering all 13 database collections (degrees, college programs, diplomas, subjects, school classes, students, custom plans, admissions, treasury, faculty, contacts, verifications & audit logs).
+                  Create permanent server-side backups covering all 36 database collections (degrees, college programs, diplomas, subjects, school classes, students, custom plans, drafts, reminders, faculty messages, admissions, treasury, wallet, licenses, CMS catalogs, settings, feature vault, verifications &amp; audit logs).
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -2676,6 +2676,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ onNaviga
                   <a href={apiClient.getExportUrl('degrees_catalog')} className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300 font-semibold">CSV: All Degrees</a>
                   <a href={apiClient.getExportUrl('diplomas_catalog')} className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300 font-semibold">CSV: Diplomas</a>
                   <a href={apiClient.getExportUrl('audit_logs')} className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-300 font-semibold">CSV: Audit Logs</a>
+                  <a href="/api/data-saving/status" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-emerald-950/60 border border-emerald-700 hover:border-emerald-400 text-emerald-300 font-semibold">JSON: Data Saving Matrix (36)</a>
                   {confirmResetDemo ? (
                     <>
                       <button

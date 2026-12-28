@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { apiClient } from './apiClient';
 
 export interface CustomPlanDraft {
   degreeIds: string[];
@@ -25,31 +26,43 @@ const EMPTY_DRAFT: CustomPlanDraft = {
   customSubjects: []
 };
 
+let syncTimer: ReturnType<typeof setTimeout> | null = null;
+let hasHydratedFromServer = false;
+
+function normalizeDraft(parsed: any): CustomPlanDraft {
+  return {
+    degreeIds: Array.isArray(parsed?.degreeIds) ? parsed.degreeIds : [],
+    customDegrees: Array.isArray(parsed?.customDegrees) ? parsed.customDegrees : [],
+    diplomaIds: Array.isArray(parsed?.diplomaIds) ? parsed.diplomaIds : [],
+    customDiplomas: Array.isArray(parsed?.customDiplomas) ? parsed.customDiplomas : [],
+    courseIds: Array.isArray(parsed?.courseIds) ? parsed.courseIds : [],
+    customCourses: Array.isArray(parsed?.customCourses) ? parsed.customCourses : [],
+    subjectIds: Array.isArray(parsed?.subjectIds) ? parsed.subjectIds : [],
+    customSubjects: Array.isArray(parsed?.customSubjects) ? parsed.customSubjects : []
+  };
+}
+
 export function loadCustomPlanDraft(): CustomPlanDraft {
   if (typeof window === 'undefined') return EMPTY_DRAFT;
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
     if (!raw) return EMPTY_DRAFT;
-    const parsed = JSON.parse(raw);
-    return {
-      degreeIds: Array.isArray(parsed.degreeIds) ? parsed.degreeIds : [],
-      customDegrees: Array.isArray(parsed.customDegrees) ? parsed.customDegrees : [],
-      diplomaIds: Array.isArray(parsed.diplomaIds) ? parsed.diplomaIds : [],
-      customDiplomas: Array.isArray(parsed.customDiplomas) ? parsed.customDiplomas : [],
-      courseIds: Array.isArray(parsed.courseIds) ? parsed.courseIds : [],
-      customCourses: Array.isArray(parsed.customCourses) ? parsed.customCourses : [],
-      subjectIds: Array.isArray(parsed.subjectIds) ? parsed.subjectIds : [],
-      customSubjects: Array.isArray(parsed.customSubjects) ? parsed.customSubjects : []
-    };
+    return normalizeDraft(JSON.parse(raw));
   } catch {
     return EMPTY_DRAFT;
   }
 }
 
-export function saveCustomPlanDraft(next: CustomPlanDraft): void {
+export function saveCustomPlanDraft(next: CustomPlanDraft, skipRemote = false): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(DRAFT_KEY, JSON.stringify(next));
   window.dispatchEvent(new CustomEvent(DRAFT_EVENT, { detail: next }));
+  if (!skipRemote) {
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      apiClient.saveCustomPlanDraft(next).catch(() => {});
+    }, 350);
+  }
 }
 
 export function toggleDraftCatalogItem(
@@ -79,7 +92,14 @@ export function addDraftCustomText(
 }
 
 export function clearCustomPlanDraft(): void {
-  saveCustomPlanDraft(EMPTY_DRAFT);
+  if (syncTimer) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+  }
+  saveCustomPlanDraft(EMPTY_DRAFT, true);
+  if (typeof window !== 'undefined') {
+    apiClient.clearCustomPlanDraft().catch(() => {});
+  }
 }
 
 export function countDraftItems(draft: CustomPlanDraft): number {
@@ -107,6 +127,25 @@ export function useCustomPlanDraft() {
     const sync = () => setDraft(loadCustomPlanDraft());
     window.addEventListener(DRAFT_EVENT, sync);
     window.addEventListener('storage', sync);
+
+    if (!hasHydratedFromServer) {
+      hasHydratedFromServer = true;
+      apiClient.getCustomPlanDraft()
+        .then((remote) => {
+          if (!remote) return;
+          const remoteDraft = normalizeDraft(remote);
+          const localDraft = loadCustomPlanDraft();
+          const remoteCount = countDraftItems(remoteDraft);
+          const localCount = countDraftItems(localDraft);
+          if (remoteCount > 0 && localCount === 0) {
+            saveCustomPlanDraft(remoteDraft, true);
+          } else if (localCount > 0 && remoteCount === 0) {
+            apiClient.saveCustomPlanDraft(localDraft).catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }
+
     return () => {
       window.removeEventListener(DRAFT_EVENT, sync);
       window.removeEventListener('storage', sync);

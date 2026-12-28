@@ -1,0 +1,35 @@
+[
+  {
+    "id": "alm-1",
+    "name": "Engr. Haris Arshad",
+    "degree": "BS Artificial Intelligence, Class of 2022",
+    "batch": "2018-2022",
+    "currentRole": "Staff Machine Learning Engineer",
+    "company": "Google Cloud (London, UK)",
+    "country": "United Kingdom",
+    "testimonial": "Zaitoon Roots Academy provided me with rigorous mathematical foundations and world-class GPU clusters. The mentorship from distinguished PhD faculty prepared me directly for competitive Silicon Valley engineering challenges.",
+    "image": "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=400&auto=format&fit=crop&q=80"
+  },
+  {
+    "id": "alm-2",
+    "name": "Dr. Fatima Tariq Gillani",
+    "degree": "Doctor of Physical Therapy (DPT), Class of 2021",
+    "batch": "2016-2021",
+    "currentRole": "Consultant Clinical Neuro-Physiotherapist",
+    "company": "King Faisal Specialist Hospital (Riyadh)",
+    "country": "Saudi Arabia",
+    "testimonial": "The hands-on hospital rotations and five years of clinical immersion at Zaitoon Teaching Hospital gave me the confidence to pass international clinical licensing examinations on my first attempt.",
+    "image": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=400&auto=format&fit=crop&q=80"
+  },
+  {
+    "id": "alm-3",
+    "name": "Bilal Hassan Siddiqui",
+    "degree": "BBA Hons (Fintech Specialization), Class of 2023",
+    "batch": "2019-2023",
+    "currentRole": "VP of Product Innovation",
+    "company": "Emirates NBD Digital Banking (Dubai)",
+    "country": "United Arab Emirates",
+    "testimonial": "The entrepreneurship incubation center and case studies at Zaitoon Roots gave us real business acumen. Today, our fintech solutions process millions of daily transactions across the GCC.",
+    "image": "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=400&auto=format&fit=crop&q=80"
+  }
+]

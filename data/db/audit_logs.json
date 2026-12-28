@@ -1,5 +1,32 @@
 [
   {
+    "id": "LOG-1798489100858",
+    "timestamp": "2026-12-28 20:18:20",
+    "action": "Faculty Message Sent",
+    "actor": "Super Admin",
+    "module": "Faculty",
+    "status": "Success",
+    "details": "Message sent to Dr. Test"
+  },
+  {
+    "id": "LOG-1798489100842",
+    "timestamp": "2026-12-28 20:18:20",
+    "action": "Calendar Reminder Saved",
+    "actor": "Super Admin",
+    "module": "Calendar",
+    "status": "Success",
+    "details": "Saved reminder: Smoke Test Exam"
+  },
+  {
+    "id": "LOG-1798489100827",
+    "timestamp": "2026-12-28 20:18:20",
+    "action": "Alumni Registered",
+    "actor": "Super Admin",
+    "module": "Alumni",
+    "status": "Success",
+    "details": "Registered alumnus: Smoke Test Alumnus (BS Computer Science)"
+  },
+  {
     "id": "LOG-1798414695335",
     "timestamp": "2026-12-27 23:38:15",
     "action": "Attestation Requested",
